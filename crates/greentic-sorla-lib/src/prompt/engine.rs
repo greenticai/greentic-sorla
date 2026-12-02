@@ -2781,6 +2781,33 @@ fn answers_response_schema_json() -> serde_json::Value {
         }
       }
     },
+    "events": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "record": { "type": "string" },
+              "kind": { "type": ["string", "null"] },
+              "emits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": { "type": "string" },
+                    "type": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "output": { "type": "object", "additionalProperties": true }
   },
   "required": ["schema_version", "flow", "output_dir", "package", "providers", "records", "actions", "events", "projections", "policies", "approvals", "migrations", "agent_endpoints", "output"]
@@ -5249,6 +5276,35 @@ mod tests {
                 .unwrap()
                 .contains(&serde_json::json!("records"))
         );
+    }
+
+    #[test]
+    fn answer_response_event_fields_match_parser_after_normalization() {
+        let LlmResponseFormat::JsonSchema { schema, .. } = answer_response_format() else {
+            panic!("answers should request a JSON schema response format");
+        };
+        let field_schema = &schema["properties"]["events"]["properties"]["items"]["items"]["properties"]
+            ["emits"]["items"];
+        assert_eq!(field_schema["type"], "object");
+        assert_eq!(field_schema["additionalProperties"], false);
+        assert_eq!(field_schema["properties"]["name"]["type"], "string");
+        assert_eq!(field_schema["properties"]["type"]["type"], "string");
+        let required = field_schema["required"].as_array().unwrap();
+        assert!(required.contains(&serde_json::json!("name")));
+        assert!(required.contains(&serde_json::json!("type")));
+
+        let mut answers = serde_json::json!({
+            "events": {"enabled": true, "items": [{
+                "name": "product_published", "record": "product",
+                "kind": "commercial_event",
+                "emits": [{"name": "product_id", "type": "uuid"}]
+            }]}
+        });
+        normalize_answers_json_for_validation(&mut answers);
+        let events: crate::EventAnswers =
+            serde_json::from_value(answers["events"].clone()).unwrap();
+        assert_eq!(events.items[0].emits[0].name, "product_id");
+        assert_eq!(events.items[0].emits[0].type_name, "uuid");
     }
 
     #[test]
