@@ -1,3 +1,7 @@
+use super::endpoint_contract::{
+    design_preservation_errors, generated_endpoint_errors, normalize_endpoint_payloads,
+    preserve_validated_endpoints,
+};
 use super::{
     DraftAction, DraftApproval, DraftEvent, DraftField, DraftMetric, DraftMetricFilter,
     DraftPolicy, DraftProjection, DraftRecord, LlmCapability, LlmCapabilityConfig, LlmMessage,
@@ -335,7 +339,9 @@ where
         }
         if llm_config.provider == "fake" {
             let answers = answers_from_draft(&draft);
-            validate_answers_document(&answers)?;
+            let mut answers = answers;
+            normalize_answers_json_for_validation(&mut answers);
+            validate_generated_answers_preserving_design(&answers, &draft)?;
             return Ok(answers);
         }
         // The draft is the plan the author already reviewed, and it was written
@@ -357,6 +363,15 @@ where
         ) {
             Ok(answers) => Ok(answers),
             Err(validation_error) => {
+                if !draft.records.is_empty() {
+                    return Err(format!(
+                        "operation compilation failed; the reviewed design was preserved: {validation_error}"
+                    ));
+                }
+                // A repair is not authorization to replace the reviewed design.
+                if validation_error.contains("schema_merge_regression") {
+                    return Err(validation_error);
+                }
                 // The draft is the plan the author just reviewed, and the
                 // staged path already turns it into answers deterministically.
                 // Prefer that over another planner refresh: a model that
@@ -412,7 +427,7 @@ fn generate_staged_answers_from_draft(
 ) -> Result<serde_json::Value, SorlaError> {
     let mut answers = answers_from_draft(draft);
     normalize_answers_json_for_validation(&mut answers);
-    validate_answers_document(&answers)?;
+    validate_generated_answers_preserving_design(&answers, draft)?;
     Ok(answers)
 }
 
@@ -448,7 +463,7 @@ where
         None => serde_json::Value::String(generation_response.content),
     };
     normalize_answers_json_for_validation(&mut answers);
-    let mut validation_error = match validate_answers_document(&answers) {
+    let mut validation_error = match validate_generated_answers_preserving_design(&answers, draft) {
         Ok(()) => return Ok(answers),
         Err(error) => error,
     };
@@ -475,11 +490,13 @@ where
             }],
             response_format: Some(answer_response_format()),
         })?;
+        let previous_answers = answers.clone();
         answers = parse_json_value_response(&repair_response.content).ok_or_else(|| {
             "prompt LLM returned repair output that was not valid JSON".to_string()
         })?;
         normalize_answers_json_for_validation(&mut answers);
-        match validate_answers_document(&answers) {
+        preserve_validated_endpoints(&previous_answers, &mut answers);
+        match validate_generated_answers_preserving_design(&answers, draft) {
             Ok(()) => return Ok(answers),
             Err(error) => validation_error = error,
         }
@@ -731,7 +748,33 @@ fn parse_json_value_response(content: &str) -> Option<serde_json::Value> {
 }
 
 fn validate_answers_document(answers: &serde_json::Value) -> Result<(), String> {
-    let shape_errors = answer_shape_validation_errors(answers);
+    validate_answers_document_with_endpoint_checks(answers, false)
+}
+
+fn validate_generated_answers_preserving_design(
+    answers: &serde_json::Value,
+    draft: &SorDesignDraft,
+) -> Result<(), String> {
+    let draft = serde_json::to_value(draft).map_err(|error| error.to_string())?;
+    let preservation_errors = design_preservation_errors(answers, &draft);
+    if !preservation_errors.is_empty() {
+        return Err(preservation_errors.join("; "));
+    }
+    validate_generated_answers_document(answers)
+}
+
+fn validate_generated_answers_document(answers: &serde_json::Value) -> Result<(), String> {
+    validate_answers_document_with_endpoint_checks(answers, true)
+}
+
+fn validate_answers_document_with_endpoint_checks(
+    answers: &serde_json::Value,
+    generated: bool,
+) -> Result<(), String> {
+    let mut shape_errors = answer_shape_validation_errors(answers);
+    if generated {
+        shape_errors.extend(generated_endpoint_errors(answers));
+    }
     let model = match crate::normalize_answers(answers.clone(), NormalizeOptions) {
         Ok(model) => model,
         Err(error) if shape_errors.is_empty() => return Err(error),
@@ -746,6 +789,12 @@ fn validate_answers_document(answers: &serde_json::Value) -> Result<(), String> 
         .filter(|diagnostic| {
             diagnostic.severity == crate::DiagnosticSeverity::Error
                 || diagnostic.code.starts_with("sorla.agent_endpoint.")
+                || (generated
+                    && diagnostic.code == "sorla.parse.warning"
+                    && diagnostic
+                        .path
+                        .as_deref()
+                        .is_some_and(|path| path.starts_with("agent_endpoints[")))
         })
         .map(|diagnostic| {
             let path = diagnostic.path.unwrap_or_default();
@@ -1009,6 +1058,9 @@ fn normalize_answers_json_for_validation(answers: &mut serde_json::Value) {
     normalize_answers_json_value(answers, &mut Vec::new());
     normalize_answers_document_defaults(answers);
     strip_inapplicable_field_rules(answers);
+    // Decode opaque payloads last: generic name/default normalization must not
+    // rewrite example data or execution expressions supplied by the model.
+    normalize_endpoint_payloads(answers);
 }
 
 /// Pins `schema_version` to the answers schema this build reads.
@@ -1108,6 +1160,13 @@ fn sanitize_field_rules(field_type: &str, rules: &mut serde_json::Map<String, se
 }
 
 fn normalize_answers_json_value(value: &mut serde_json::Value, path: &mut Vec<String>) {
+    if path.first().is_some_and(|key| key == "agent_endpoints")
+        && path
+            .iter()
+            .any(|key| matches!(key.as_str(), "execution" | "input" | "expected_output"))
+    {
+        return;
+    }
     match value {
         serde_json::Value::Object(map) => {
             for (key, child) in map.iter_mut() {
@@ -1410,8 +1469,16 @@ fn normalize_missing_names(value: &mut serde_json::Value) {
             if missing_name && let Some(name) = inferred_object_name(map) {
                 map.insert("name".to_string(), serde_json::Value::String(name));
             }
-            for child in map.values_mut() {
-                normalize_missing_names(child);
+            for (key, child) in map.iter_mut() {
+                // These objects use ids or arbitrary business keys, not the
+                // named-collection convention. Injecting `name` corrupts
+                // operational indexes and executable/example payloads.
+                if !matches!(
+                    key.as_str(),
+                    "operational_indexes" | "execution" | "examples"
+                ) {
+                    normalize_missing_names(child);
+                }
             }
         }
         serde_json::Value::Array(items) => {
@@ -2230,7 +2297,11 @@ A high-quality answers.json:
 - Uses projections/read models when the customer needs to show lists, rankings, dashboards, or searchable views; each projection should name a source_event that exists in events.items.
 - Uses metrics.items for KPIs and reporting measures. Define safe aggregate metrics over records/events and formula metrics only as simple arithmetic over named metrics with depends_on.
 - Uses actions for business operations users or agents should request.
+- Provides explicit agent_endpoints.items for agent-facing actions, with required inputs before optional ones, actual typed outputs, backing references, and at least one realistic example consistent with those schemas. Do not rely on name-only action inference to invent contracts.
+- The structured response carries arbitrary endpoint payloads as JSON-encoded strings: execution_json for an explicit executable plan with native steps and a return object covering every declared output, and examples[].input_json / expected_output_json for example objects. They are decoded into execution, input, and expected_output before compilation. Include all required input values and output fields in examples. Never use empty or invented placeholder contracts to silence validation.
 - For agent-exposed business operations with non-trivial side effects, include explicit operational_indexes for uniqueness/idempotency constraints and agent_endpoints.items[].execution plans so sorla.yaml is the durable source of truth, not generator heuristics. Use generic steps such as find_one, create, delete_where, increment_where, query with order_by, and when guards.
+- Prefer operation_json for record operations. Its schema is: kind=create|get|query|update|transition, record=exact record name, collection=explicit collection, inputs=[{{name,type,required,sensitive}}], select=[existing field names], aliases=an optional output-name to source-field map, where={{field: literal or $input.name}}, values={{field: literal or $input.name or $generated.uuid or $now}}, related=[{{name,record,collection,select,where}}]. A related predicate uses $record.field to join to the required parent result. Read-only get/query may not contain mutation values. Get/update/transition require a unique key predicate using required inputs. Query inputs include optional integer limit and offset. The compiler derives schemas and return mappings from actual record types; keep endpoint inputs/outputs consistent with the derived contract and supply matching examples. Never invent a success for unsupported pricing, reservation or provider behavior: custom operations require explicit supported native execution or precise capability diagnostics.
+- Native query steps accept limit and offset expressions. Return paginated data from $steps.result.items and limit/offset/total from that same query result; its total is calculated before paging with identical filters. Do not invent separate count predicates.
 - Uses policies and approvals for ranking rules, fraud checks, additional permission gates, risky changes, or human review. Authorization roles decide who may invoke or mutate; approvals decide whether a permitted action still needs review.
 - Keeps provider requirements abstract and capability-oriented, not hardcoded to a vendor.
 - Avoids empty placeholder names like record, field, action, event whenever the plan contains domain-specific names.
@@ -2269,6 +2340,8 @@ Where the schema expects a string, return a plain string, not a localized object
 
 Apply this quality bar when repair requires filling missing business semantics:
 {quality_rubric}
+
+Endpoint parser warnings are generation failures: fix missing outputs and examples without dropping existing operations. Use explicit agent_endpoints.items with real typed outputs, backing references, and required inputs before optional ones. Arbitrary payloads use JSON-encoded strings in execution_json and examples[].input_json / expected_output_json; these are decoded before compilation.
 
 The repaired answers must satisfy the Greentic SoRLa wizard schema enforced by the API response_format and local validation."#,
         quality_rubric = sorla_quality_rubric()
@@ -2516,8 +2589,8 @@ fn authoring_output_schema_json() -> serde_json::Value {
                     },
                     "relationships": { "type": "array", "items": relationship_schema },
                     "actions": { "type": "array", "items": action_schema },
-                    "events": { "type": "array", "items": named_item_schema },
-                    "projections": { "type": "array", "items": named_item_schema },
+                    "events": { "type": "array", "items": draft_named_item_schema(&[("record", serde_json::json!({"type":["string","null"]}))]) },
+                    "projections": { "type": "array", "items": draft_named_item_schema(&[("record",serde_json::json!({"type":["string","null"]})),("source_event",serde_json::json!({"type":["string","null"]}))]) },
                     "metrics": { "type": "array", "items": metric_schema },
                     "policies": { "type": "array", "items": named_item_schema },
                     "approvals": { "type": "array", "items": approval_schema },
@@ -2556,7 +2629,7 @@ fn authoring_output_schema_json() -> serde_json::Value {
 }
 
 fn answers_response_schema_json() -> serde_json::Value {
-    serde_json::from_str(
+    let mut schema: serde_json::Value = serde_json::from_str(
         r#"{
   "type": "object",
   "additionalProperties": true,
@@ -2606,6 +2679,7 @@ fn answers_response_schema_json() -> serde_json::Value {
                     "type": { "type": "string" },
                     "required": { "type": "boolean" },
                     "sensitive": { "type": "boolean" },
+                    "default": { "type": ["string", "number", "boolean", "null"] },
                     "authority": { "type": "string", "enum": ["local", "external"] },
                     "description": { "type": ["string", "null"] },
                     "enum_values": { "type": "array", "items": { "type": "string" } },
@@ -2752,14 +2826,54 @@ fn answers_response_schema_json() -> serde_json::Value {
                   "properties": {
                     "name": { "type": "string" },
                     "type": { "type": "string" },
-                    "required": { "type": "boolean" },
-                    "sensitive": { "type": "boolean" },
                     "description": { "type": ["string", "null"] }
                   },
                   "required": ["name", "type"]
                 }
               },
               "side_effects": { "type": "array", "items": { "type": "string" } },
+              "risk": { "type": ["string", "null"], "enum": ["low", "medium", "high", null] },
+              "approval": { "type": ["string", "null"], "enum": ["none", "optional", "required", "policy-driven", null] },
+              "backing": {
+                "type": "object",
+                "properties": {
+                  "actions": { "type": "array", "items": { "type": "string" } },
+                  "events": { "type": "array", "items": { "type": "string" } },
+                  "flows": { "type": "array", "items": { "type": "string" } },
+                  "policies": { "type": "array", "items": { "type": "string" } },
+                  "approvals": { "type": "array", "items": { "type": "string" } }
+                }
+              },
+              "agent_visibility": {
+                "type": "object",
+                "properties": {
+                  "openapi": { "type": "boolean" },
+                  "arazzo": { "type": "boolean" },
+                  "mcp": { "type": "boolean" },
+                  "llms_txt": { "type": "boolean" }
+                }
+              },
+              "operation_json": {
+                "type": ["string", "null"],
+                "description": "JSON-encoded typed record operation contract (create/get/query/update/transition), or null for an explicit custom native execution plan. The compiler derives inputs, output types, nested schemas and persisted return mappings from the contract."
+              },
+              "execution_json": {
+                "type": ["string", "null"],
+                "description": "JSON-encoded native execution plan with steps and explicit returns. Use operation_json for standard record operations; use an explicit native plan for supported custom behavior."
+              },
+              "examples": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": { "type": "string" },
+                    "summary": { "type": "string" },
+                    "input_json": { "type": "string", "description": "JSON-encoded example input object matching the endpoint inputs." },
+                    "expected_output_json": { "type": "string", "description": "JSON-encoded expected response object matching the endpoint outputs." }
+                  }
+                }
+              },
               "authorization": {
                 "type": "object",
                 "additionalProperties": true,
@@ -2786,7 +2900,83 @@ fn answers_response_schema_json() -> serde_json::Value {
   "required": ["schema_version", "flow", "output_dir", "package", "providers", "records", "actions", "events", "projections", "policies", "approvals", "migrations", "agent_endpoints", "output"]
 }"#,
     )
-    .expect("answers response schema should be valid JSON")
+    .expect("answers response schema should be valid JSON");
+    // Empty object schemas become closed objects in strict mode. Actions must
+    // admit names and field contracts so endpoint backing references can resolve.
+    let endpoint =
+        &schema["properties"]["agent_endpoints"]["properties"]["items"]["items"]["properties"];
+    let inputs = endpoint["inputs"].clone();
+    let outputs = endpoint["outputs"].clone();
+    schema["properties"]["actions"]["items"] = serde_json::json!({
+        "type":"object", "properties": {
+            "name":{"type":"string"},
+            "description":{"type":["string","null"]},
+            "risk":{"type":["string","null"],"enum":["low","medium","high",null]},
+            "input_fields":inputs, "output_fields":outputs
+        }
+    });
+    for name in ["policies", "approvals"] {
+        schema["properties"][name]["items"] = serde_json::json!({
+            "type":"object", "properties":{
+                "name":{"type":"string"}, "description":{"type":["string","null"]}
+            }
+        });
+    }
+    schema["properties"]["events"] = serde_json::json!({
+        "type":"object", "properties":{
+            "enabled":{"type":"boolean"},
+            "items":{"type":"array","items":{"type":"object","properties":{
+                "name":{"type":"string"}, "record":{"type":"string"},
+                "kind":{"type":["string","null"]},
+                "emits":{"type":"array","items":{"type":"object","properties":{
+                    "name":{"type":"string"}, "type":{"type":"string"}
+                }}}
+            }}}
+        }
+    });
+    schema["properties"]["operational_indexes"] = serde_json::json!({
+        "type":"object", "properties":{
+            "schema":{"type":"string","enum":["greentic.sorla.operational-indexes.v1"]},
+            "indexes":{"type":"array","items":{"type":"object","properties":{
+                "id":{"type":"string"}, "record":{"type":"string"},
+                "kind":{"type":"string","enum":["exact","composite","text"]},
+                "fields":{"type":"array","items":{"type":"string"}},
+                "unique":{"type":"boolean"}
+            }}},
+            "query_requirements":{"type":"array","items":{"type":"object","properties":{
+                "id":{"type":"string"},
+                "used_by":{"type":"object","properties":{
+                    "agent_endpoint":{"type":["string","null"]},
+                    "projection":{"type":["string","null"]},
+                    "view":{"type":["string","null"]}
+                }},
+                "requires_index":{"type":["string","null"]},
+                "scan_ok":{"type":"boolean"}
+            }}}
+        }
+    });
+    // Strict structured outputs must be able to preserve native field rules,
+    // permissions and metric predicates; closed empty objects cannot do so.
+    let rules = serde_json::json!({"type":"object","properties":{
+        "unique":{"type":"boolean"},"min":{"type":["number","string","null"]},"max":{"type":["number","string","null"]},
+        "min_length":{"type":["integer","null"]},"max_length":{"type":["integer","null"]},
+        "pattern":{"type":["string","null"]},"precision":{"type":["integer","null"]},"scale":{"type":["integer","null"]},
+        "before":{"type":["string","null"]},"after":{"type":["string","null"]}
+    }});
+    schema["properties"]["records"]["properties"]["items"]["items"]["properties"]["fields"]["items"]
+        ["properties"]["rules"] = rules;
+    let access_rule = serde_json::json!({"type":["object","null"],"properties":{"roles":{"type":"array","items":{"type":"string"}},"policies":{"type":"array","items":{"type":"string"}}}});
+    schema["properties"]["records"]["properties"]["items"]["items"]["properties"]["access"] = serde_json::json!({"type":"object","properties":{"read":access_rule,"create":access_rule,"update":access_rule,"delete":access_rule}});
+    schema["properties"]["metrics"]["properties"]["items"]["items"]["properties"]["filters"]["items"] = serde_json::json!({"type":"object","properties":{"field":{"type":"string"},"operator":{"type":"string"},"value":{"type":["string","number","boolean","null"]}}});
+    let metric = &mut schema["properties"]["metrics"]["properties"]["items"]["items"]["properties"];
+    metric["time"] = serde_json::json!({"type":["object","null"],"properties":{"field":{"type":"string"},"grain":{"type":"string"}}});
+    metric["window"] = serde_json::json!({"type":["object","null"],"properties":{"mode":{"type":"string"},"size":{"type":"integer"},"unit":{"type":"string"}}});
+    metric["target"] = serde_json::json!({"type":["object","null"],"properties":{"operator":{"type":"string"},"value":{"type":["string","number","boolean","null"]},"unit":{"type":["string","null"]}}});
+    schema["properties"]["migrations"]["properties"] =
+        serde_json::json!({"compatibility":{"type":"string"}});
+    schema["properties"]["output"]["properties"] =
+        serde_json::json!({"include_agent_tools":{"type":"boolean"}});
+    schema
 }
 
 fn fallback_model_output(prompt: &str) -> PromptModelOutput {
@@ -3248,6 +3438,7 @@ fn metrics_draft(normalized_prompt: &str, answers: &[PromptAnswer]) -> SorDesign
             ],
         ));
         events.push(DraftEvent {
+            record: None,
             name: "click_tracked".to_string(),
             description: Some("A click was tracked.".to_string()),
         });
@@ -3277,6 +3468,7 @@ fn metrics_draft(normalized_prompt: &str, answers: &[PromptAnswer]) -> SorDesign
             ],
         ));
         events.push(DraftEvent {
+            record: None,
             name: "revenue_recognized".to_string(),
             description: Some("Revenue was recognized for an order.".to_string()),
         });
@@ -3316,6 +3508,7 @@ fn metrics_draft(normalized_prompt: &str, answers: &[PromptAnswer]) -> SorDesign
             ],
         ));
         events.push(DraftEvent {
+            record: None,
             name: "cost_incurred".to_string(),
             description: Some("A cost was incurred.".to_string()),
         });
@@ -3381,11 +3574,32 @@ fn metrics_draft(normalized_prompt: &str, answers: &[PromptAnswer]) -> SorDesign
         });
     }
 
+    for (event, record) in events.iter_mut().zip(records.iter()) {
+        event.record = Some(record.name.clone());
+    }
+    let primary_source = metrics
+        .iter()
+        .find_map(|metric| metric.source_record.clone());
+    if events.is_empty() {
+        if let Some(source) = &primary_source {
+            events.push(DraftEvent {
+                record: Some(source.clone()),
+                name: format!("{source}_recorded"),
+                description: Some("A metric source record was recorded.".to_string()),
+            });
+        }
+    }
+    let primary_event = events
+        .iter()
+        .find(|event| event.record == primary_source)
+        .map(|event| event.name.clone());
     SorDesignDraft {
         summary: "Metrics and KPI system of record".to_string(),
         records,
         events,
         projections: vec![DraftProjection {
+            record: primary_source,
+            source_event: primary_event,
             name: "metrics_dashboard".to_string(),
             description: Some("Dashboard projection for metric reporting.".to_string()),
         }],
@@ -3489,19 +3703,24 @@ fn waiting_list_draft(_answers: &[PromptAnswer]) -> SorDesignDraft {
         ],
         events: vec![
             DraftEvent {
+                record: None,
                 name: "waiting_list_joined".to_string(),
                 description: None,
             },
             DraftEvent {
+                record: None,
                 name: "waiting_list_left".to_string(),
                 description: None,
             },
             DraftEvent {
+                record: None,
                 name: "referral_accepted".to_string(),
                 description: None,
             },
         ],
         projections: vec![DraftProjection {
+            record: None,
+            source_event: None,
             name: "visible_waiting_list".to_string(),
             description: Some("Public or member-facing view of waiting list position.".to_string()),
         }],
@@ -3561,19 +3780,24 @@ fn landlord_tenant_draft(answers: &[PromptAnswer]) -> SorDesignDraft {
         }],
         events: vec![
             DraftEvent {
+                record: None,
                 name: "lease_started".to_string(),
                 description: None,
             },
             DraftEvent {
+                record: None,
                 name: "payment_recorded".to_string(),
                 description: None,
             },
             DraftEvent {
+                record: None,
                 name: "maintenance_request_opened".to_string(),
                 description: None,
             },
         ],
         projections: vec![DraftProjection {
+            record: None,
+            source_event: None,
             name: "active_leases".to_string(),
             description: None,
         }],
@@ -3604,6 +3828,7 @@ fn record(name: &str, description: &str, fields: &[DraftField]) -> DraftRecord {
 
 fn field(name: &str, type_name: &str) -> DraftField {
     DraftField {
+        default: None,
         name: name.to_string(),
         type_name: type_name.to_string(),
         required: true,
@@ -3671,19 +3896,6 @@ fn metric_dimensions_answer(answers: &[PromptAnswer]) -> Vec<String> {
 }
 
 fn answers_from_draft(draft: &SorDesignDraft) -> serde_json::Value {
-    let is_landlord_tenant = draft.records.iter().any(|record| record.name == "lease")
-        && draft.records.iter().any(|record| record.name == "tenant");
-    let is_waiting_list = draft
-        .records
-        .iter()
-        .any(|record| record.name == "waiting_list_entry")
-        && draft
-            .actions
-            .iter()
-            .any(|action| action.name == "join_waiting_list");
-    if is_waiting_list {
-        return waiting_list_answers_from_draft();
-    }
     let records = draft
         .records
         .iter()
@@ -3703,6 +3915,14 @@ fn answers_from_draft(draft: &SorDesignDraft) -> serde_json::Value {
                         .rules
                         .clone()
                         .or_else(|| inferred_field_rules(&record.name, field));
+                    if let Some(default)=&field.default { field_value["default"]=default.clone(); }
+                    for relationship in &draft.relationships {
+                        if relationship.from == format!("{}.{}", record.name, field.name) {
+                            if let Some((target_record,target_field))=relationship.to.split_once('.') {
+                                field_value["references"] = serde_json::json!({"record":target_record,"field":target_field});
+                            }
+                        }
+                    }
                     if let Some(rules) = rules
                         && let Some(object) = field_value.as_object_mut()
                     {
@@ -3717,7 +3937,10 @@ fn answers_from_draft(draft: &SorDesignDraft) -> serde_json::Value {
         .events
         .iter()
         .map(|event| {
-            let record = infer_event_record(&event.name, draft);
+            let record = event
+                .record
+                .as_deref()
+                .unwrap_or_else(|| infer_event_record(&event.name, draft));
             serde_json::json!({
                 "name": event.name,
                 "record": record,
@@ -3726,19 +3949,14 @@ fn answers_from_draft(draft: &SorDesignDraft) -> serde_json::Value {
             })
         })
         .collect::<Vec<_>>();
-    let projection_items = draft
-        .projections
-        .iter()
-        .filter_map(|projection| {
-            let first_event = event_items.first()?;
-            Some(serde_json::json!({
-                "name": projection.name,
-                "record": first_event["record"],
-                "source_event": first_event["name"],
-                "mode": "current-state"
-            }))
-        })
-        .collect::<Vec<_>>();
+    let projection_items = draft.projections.iter().map(|projection| {
+        let matches = draft.records.iter().filter(|record| projection.name.starts_with(&format!("{}_", record.name))).collect::<Vec<_>>();
+        let record = projection.record.as_deref().or_else(|| if matches.len()==1 { Some(matches[0].name.as_str()) } else { None })
+            .or_else(|| if event_items.len()==1 { event_items[0]["record"].as_str() } else { None }).unwrap_or("");
+        let events = event_items.iter().filter(|event| event["record"]==record).collect::<Vec<_>>();
+        let source = projection.source_event.as_deref().or_else(|| if events.len()==1 { events[0]["name"].as_str() } else { None }).unwrap_or("");
+        serde_json::json!({"name":projection.name,"record":record,"source_event":source,"mode":"current-state"})
+    }).collect::<Vec<_>>();
     let metric_items = draft
         .metrics
         .iter()
@@ -3761,7 +3979,7 @@ fn answers_from_draft(draft: &SorDesignDraft) -> serde_json::Value {
             "default_source": "native",
             "items": records
         },
-        "actions": draft.actions.iter().map(|action| serde_json::json!({ "name": action.name })).collect::<Vec<_>>(),
+        "actions": draft.actions.iter().map(|action| serde_json::json!({ "name": action.name, "description":action.description, "risk":action.risk })).collect::<Vec<_>>(),
         "events": {
             "enabled": !event_items.is_empty(),
             "items": event_items
@@ -3780,12 +3998,8 @@ fn answers_from_draft(draft: &SorDesignDraft) -> serde_json::Value {
             "compatibility": "additive"
         },
         "agent_endpoints": {
-            "enabled": is_landlord_tenant,
-            "ids": if is_landlord_tenant { vec![
-                "create_tenant",
-                "record_rent_payment",
-                "add_maintenance_request"
-            ] } else { Vec::<&str>::new() },
+            "enabled": false,
+            "ids": Vec::<String>::new(),
             "default_risk": "medium",
             "default_approval": "policy-driven",
             "exports": ["openapi", "arazzo", "mcp", "llms_txt"],
@@ -4170,34 +4384,20 @@ fn waiting_list_answers_from_draft() -> serde_json::Value {
 }
 
 fn infer_event_record<'a>(event_name: &str, draft: &'a SorDesignDraft) -> &'a str {
-    for record in &draft.records {
-        if event_name.contains(&record.name) {
-            return &record.name;
-        }
-    }
-    if event_name.contains("click") {
-        return "click";
-    }
-    if event_name.contains("revenue") {
-        return "order";
-    }
-    if event_name.contains("cost") {
-        return "cost";
-    }
-    if event_name.contains("payment") {
-        return "payment";
-    }
-    if event_name.contains("maintenance") {
-        return "maintenance_request";
-    }
-    if event_name.contains("lease") {
-        return "lease";
-    }
-    draft
+    let candidates = draft
         .records
-        .first()
-        .map(|record| record.name.as_str())
-        .unwrap_or("record")
+        .iter()
+        .filter(|record| {
+            event_name == record.name || event_name.starts_with(&format!("{}_", record.name))
+        })
+        .collect::<Vec<_>>();
+    if candidates.len() == 1 {
+        candidates[0].name.as_str()
+    } else if draft.records.len() == 1 {
+        draft.records[0].name.as_str()
+    } else {
+        ""
+    }
 }
 
 fn metric_answer_value(metric: &DraftMetric) -> serde_json::Value {
@@ -4307,8 +4507,8 @@ mod tests {
                         }]
                     },
                     "actions": [],
-                    "events": { "enabled": false, "items": [] },
-                    "projections": { "mode": "current-state", "items": [] },
+                    "events": { "enabled": true, "items": [{"name":"orphan_event","record":"case","kind":"domain","emits":[{"name":"case_id","type":"string"}]}] },
+                    "projections": { "mode": "current-state", "items": [{"name":"orphan_projection","record":"case","source_event":"orphan_event","mode":"current-state"}] },
                     "policies": [],
                     "approvals": [],
                     "migrations": { "compatibility": "additive" },
@@ -4609,7 +4809,7 @@ mod tests {
     }
 
     #[test]
-    fn landlord_tenant_answers_validate_against_wizard_schema() {
+    fn uncompiled_landlord_draft_is_rejected_without_losing_its_entities() {
         let engine = DefaultPromptAuthoringEngine::new(FakePromptLlm);
         let mut output = engine
             .next_turn(PromptTurnInput {
@@ -4632,11 +4832,9 @@ mod tests {
                 .unwrap();
         }
 
-        let answers = engine
-            .generate_answers(output.session)
-            .expect("answers generate");
-        crate::normalize_answers(answers.clone(), NormalizeOptions)
-            .expect("generated answers validate");
+        let draft = output.session.draft_model.clone().unwrap();
+        assert!(engine.generate_answers(output.session).is_err());
+        let answers = answers_from_draft(&draft);
         let record_names = answers["records"]["items"]
             .as_array()
             .unwrap()
@@ -4709,9 +4907,11 @@ mod tests {
         assert!(record_names.contains(&"waiting_list_entry"));
         assert!(!record_names.contains(&"lease"));
 
-        let answers = engine
-            .generate_answers(output.session)
-            .expect("waiting-list answers generate");
+        assert!(
+            engine.generate_answers(output.session).is_err(),
+            "a fake provider must not replace the reviewed design with a different template"
+        );
+        let answers = waiting_list_answers_from_draft();
         assert_eq!(
             answers["operational_indexes"]["indexes"][0]["id"],
             "waiting_list_entry_lab_email_unique"
@@ -4954,6 +5154,7 @@ mod tests {
                         name: "idea".to_string(),
                         description: None,
                         fields: vec![DraftField {
+                            default: None,
                             name: "idea_id".to_string(),
                             type_name: "uuid".to_string(),
                             required: true,
@@ -4966,6 +5167,7 @@ mod tests {
                         name: "experiment".to_string(),
                         description: None,
                         fields: vec![DraftField {
+                            default: None,
                             name: "experiment_id".to_string(),
                             type_name: "uuid".to_string(),
                             required: true,
@@ -5252,6 +5454,35 @@ mod tests {
     }
 
     #[test]
+    fn answer_response_event_fields_match_parser_after_normalization() {
+        let LlmResponseFormat::JsonSchema { schema, .. } = answer_response_format() else {
+            panic!("answers should request a JSON schema response format");
+        };
+        let field_schema = &schema["properties"]["events"]["properties"]["items"]["items"]["properties"]
+            ["emits"]["items"];
+        assert_eq!(field_schema["type"], "object");
+        assert_eq!(field_schema["additionalProperties"], false);
+        assert_eq!(field_schema["properties"]["name"]["type"], "string");
+        assert_eq!(field_schema["properties"]["type"]["type"], "string");
+        let required = field_schema["required"].as_array().unwrap();
+        assert!(required.contains(&serde_json::json!("name")));
+        assert!(required.contains(&serde_json::json!("type")));
+
+        let mut answers = serde_json::json!({
+            "events": {"enabled": true, "items": [{
+                "name": "product_published", "record": "product",
+                "kind": "commercial_event",
+                "emits": [{"name": "product_id", "type": "uuid"}]
+            }]}
+        });
+        normalize_answers_json_for_validation(&mut answers);
+        let events: crate::EventAnswers =
+            serde_json::from_value(answers["events"].clone()).unwrap();
+        assert_eq!(events.items[0].emits[0].name, "product_id");
+        assert_eq!(events.items[0].emits[0].type_name, "uuid");
+    }
+
+    #[test]
     fn authoring_response_schema_uses_strict_structured_outputs() {
         let LlmResponseFormat::JsonSchema { schema, strict, .. } = authoring_response_format()
         else {
@@ -5311,6 +5542,202 @@ mod tests {
         }
     }
 
+    fn endpoint_contract_answers() -> serde_json::Value {
+        let mut answers = waiting_list_answers_from_draft();
+        for endpoint in answers["agent_endpoints"]["items"].as_array_mut().unwrap() {
+            let example_object = |fields: &serde_json::Value| {
+                let mut object = serde_json::Map::new();
+                for field in fields.as_array().unwrap() {
+                    let value = match field["type"].as_str().unwrap() {
+                        "integer" => serde_json::json!(1),
+                        "array" => serde_json::json!([]),
+                        "email" => serde_json::json!("operator@example.com"),
+                        "uuid" => serde_json::json!("00000000-0000-4000-8000-000000000001"),
+                        _ => serde_json::json!("example-value"),
+                    };
+                    object.insert(field["name"].as_str().unwrap().to_string(), value);
+                }
+                serde_json::Value::Object(object)
+            };
+            let input = example_object(&endpoint["inputs"]);
+            let output = example_object(&endpoint["outputs"]);
+            endpoint["examples"] = serde_json::json!([{
+                "name":"representative-request", "summary":"A representative request and response.",
+                "input_json":input.to_string(), "expected_output_json":output.to_string()
+            }]);
+            let execution = endpoint
+                .as_object_mut()
+                .unwrap()
+                .remove("execution")
+                .unwrap();
+            endpoint["execution_json"] = serde_json::json!(execution.to_string());
+        }
+        answers
+    }
+
+    struct EndpointRepairLlm {
+        calls: Cell<usize>,
+        always_incomplete: bool,
+    }
+
+    impl LlmCapability for EndpointRepairLlm {
+        fn complete(&self, request: LlmRequest) -> Result<LlmResponse, SorlaError> {
+            let call = self.calls.get();
+            self.calls.set(call + 1);
+            let mut answers = endpoint_contract_answers();
+            if call == 0 || self.always_incomplete {
+                for endpoint in answers["agent_endpoints"]["items"].as_array_mut().unwrap() {
+                    endpoint["outputs"] = serde_json::json!([]);
+                    endpoint["examples"] = serde_json::json!([]);
+                }
+            } else {
+                assert!(request.messages[0].content.contains("has no examples"));
+                assert!(request.messages[0].content.contains("has no outputs"));
+            }
+            Ok(LlmResponse {
+                content: answers.to_string(),
+                usage: None,
+            })
+        }
+    }
+
+    #[test]
+    fn endpoint_parser_warnings_trigger_repair_before_generated_answers_are_accepted() {
+        let llm = EndpointRepairLlm {
+            calls: Cell::new(0),
+            always_incomplete: false,
+        };
+        let answers = generate_answers_with_repair(
+            &llm,
+            &default_llm_config(),
+            "Build a waiting list",
+            &[],
+            &SorDesignDraft::default(),
+        )
+        .expect("endpoint contracts should be repaired");
+        assert_eq!(llm.calls.get(), 2);
+        let model = crate::normalize_answers(answers.clone(), NormalizeOptions).unwrap();
+        let parsed = crate::parse_sorla_yaml(crate::ParseSorlaInput {
+            source_yaml: model.source_yaml,
+            source_path: None,
+        })
+        .unwrap();
+        assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
+        assert_eq!(
+            answers["agent_endpoints"]["items"][0]["examples"][0]["expected_output"]["position"],
+            1
+        );
+    }
+
+    #[test]
+    fn incomplete_endpoint_contracts_are_rejected_after_bounded_repairs() {
+        let llm = EndpointRepairLlm {
+            calls: Cell::new(0),
+            always_incomplete: true,
+        };
+        let error = generate_answers_with_repair(
+            &llm,
+            &default_llm_config(),
+            "Build a waiting list",
+            &[],
+            &SorDesignDraft::default(),
+        )
+        .unwrap_err();
+        assert_eq!(llm.calls.get(), 1 + MAX_ANSWER_REPAIRS);
+        assert!(error.contains("has no examples"), "{error}");
+        assert!(error.contains("has no outputs"), "{error}");
+    }
+
+    #[test]
+    fn endpoint_normalization_preserves_canonical_execution_examples_and_indexes() {
+        let mut answers = endpoint_contract_answers();
+        normalize_answers_json_for_validation(&mut answers);
+        let endpoint = answers["agent_endpoints"]["items"][0].clone();
+        let indexes = answers["operational_indexes"].clone();
+        normalize_answers_json_for_validation(&mut answers);
+        assert_eq!(answers["agent_endpoints"]["items"][0], endpoint);
+        assert_eq!(answers["operational_indexes"], indexes);
+        validate_generated_answers_document(&answers).expect("native contracts remain valid");
+    }
+
+    #[test]
+    fn strict_response_schema_allows_endpoint_examples_and_executable_contracts() {
+        let LlmResponseFormat::JsonSchema { schema, .. } = answer_response_format() else {
+            unreachable!()
+        };
+        let endpoint = &schema["properties"]["agent_endpoints"]["properties"]["items"]["items"];
+        for key in [
+            "outputs",
+            "examples",
+            "backing",
+            "execution_json",
+            "agent_visibility",
+            "risk",
+            "approval",
+        ] {
+            assert!(endpoint["properties"].get(key).is_some(), "missing {key}");
+            assert!(
+                endpoint["required"]
+                    .as_array()
+                    .unwrap()
+                    .contains(&serde_json::json!(key))
+            );
+        }
+        assert_eq!(
+            endpoint["properties"]["examples"]["items"]["properties"]["input_json"]["type"],
+            "string"
+        );
+        assert!(
+            schema["properties"]["actions"]["items"]["properties"]
+                .get("name")
+                .is_some()
+        );
+        assert!(
+            schema["properties"]["events"]["properties"]
+                .get("items")
+                .is_some()
+        );
+        assert!(
+            schema["properties"]["operational_indexes"]["properties"]
+                .get("indexes")
+                .is_some()
+        );
+        assert!(endpoint["properties"].get("operation_json").is_some());
+        let output = &endpoint["properties"]["outputs"]["items"]["properties"];
+        assert!(output.get("required").is_none());
+        assert!(output.get("sensitive").is_none());
+        for kind in schema["properties"]["operational_indexes"]["properties"]["indexes"]["items"]["properties"]["kind"]["enum"].as_array().unwrap() {
+            serde_json::from_value::<crate::sorla_ast::OperationalIndexKind>(kind.clone())
+                .expect("strict schema index kind must exist in the language");
+        }
+        assert_openai_strict_object_schemas(&schema);
+    }
+
+    #[test]
+    fn structured_generation_can_express_preserved_rules_permissions_and_metric_filters() {
+        let schema = answers_response_schema_json();
+        let fields = &schema["properties"]["records"]["properties"]["items"]["items"]["properties"]
+            ["fields"]["items"]["properties"];
+        assert!(fields["rules"]["properties"].get("unique").is_some());
+        assert!(
+            schema["properties"]["records"]["properties"]["items"]["items"]["properties"]["access"]
+                ["properties"]
+                .get("read")
+                .is_some()
+        );
+        assert!(schema["properties"]["metrics"]["properties"]["items"]["items"]["properties"]["filters"]["items"]["properties"].get("value").is_some());
+    }
+
+    #[test]
+    fn generated_fallback_endpoints_cannot_bypass_contract_validation() {
+        let mut answers = endpoint_contract_answers();
+        answers["agent_endpoints"]["items"] = serde_json::json!([]);
+        answers["agent_endpoints"]["enabled"] = serde_json::json!(false);
+        let error = validate_generated_answers_document(&answers).unwrap_err();
+        assert!(error.contains("has no examples"), "{error}");
+        assert!(error.contains("has no outputs"), "{error}");
+    }
+
     #[test]
     fn invalid_answers_are_repaired_with_llm_before_returning() {
         let engine = DefaultPromptAuthoringEngine::new(RepairPromptLlm {
@@ -5329,10 +5756,13 @@ mod tests {
             summary: "Invalid draft".to_string(),
             records: Vec::new(),
             events: vec![DraftEvent {
+                record: None,
                 name: "orphan_event".to_string(),
                 description: None,
             }],
             projections: vec![DraftProjection {
+                record: None,
+                source_event: None,
                 name: "orphan_projection".to_string(),
                 description: None,
             }],
@@ -5893,3 +6323,7 @@ mod placeholder_rule_tests {
         assert!(validate_answers_document(&answers).is_ok());
     }
 }
+
+#[cfg(test)]
+#[path = "cpq_replay_tests.rs"]
+mod cpq_replay_tests;

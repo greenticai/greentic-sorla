@@ -20,6 +20,9 @@ pack-manifest = ["dep:greentic-types"]
 pack-zip = ["pack-manifest", "dep:greentic-pack", "dep:zip"]
 
 [dependencies]
+email_address.workspace = true
+url.workspace = true
+chrono.workspace = true
 ciborium.workspace = true
 greentic-pack = { workspace = true, optional = true }
 greentic-types = { workspace = true, optional = true }

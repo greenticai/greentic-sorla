@@ -1,0 +1,624 @@
+{
+  "actual_engine_accepted": true,
+  "actual_engine_error": null,
+  "compiled_record_count": 14,
+  "draft_action_count": 36,
+  "draft_record_count": 14,
+  "generated_endpoint_count": 36,
+  "llm_calls": 0,
+  "reason": "Runtime acceptance requires valid generated contracts; no manual CPQ execution plans substituted.",
+  "records_and_fields_preserved": true,
+  "runtime_executed": false,
+  "staged_generator_accepted": true,
+  "staged_generator_error": null,
+  "targets": [
+    {
+      "endpoint": "create_product_family",
+      "generated": {
+        "approval": "policy-driven",
+        "collection": "product_families",
+        "endpoint_id": "create_product_family",
+        "entity": "product_family",
+        "exports": {
+          "arazzo": true,
+          "llms_txt": true,
+          "mcp": true,
+          "openapi": true
+        },
+        "id": "create_product_family",
+        "input_schema": {
+          "properties": {
+            "active": {
+              "description": "Whether family is active; defaults to true.",
+              "type": "boolean"
+            },
+            "code": {
+              "description": "Unique family code.",
+              "type": "string"
+            },
+            "display_order": {
+              "description": "Display order; defaults to 0.",
+              "type": "integer"
+            },
+            "effective_from": {
+              "description": "Start date.",
+              "format": "date",
+              "type": "string"
+            },
+            "effective_to": {
+              "description": "End date.",
+              "format": "date",
+              "type": "string"
+            },
+            "id": {
+              "description": "Stable identifier.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "name": {
+              "description": "Family name.",
+              "type": "string"
+            },
+            "organisation_id": {
+              "description": "Owning organisation.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "parent_family_id": {
+              "description": "Optional parent family.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "active",
+            "code",
+            "display_order",
+            "name",
+            "organisation_id"
+          ],
+          "type": "object"
+        },
+        "inputs": [
+          "active",
+          "code",
+          "display_order",
+          "effective_from",
+          "effective_to",
+          "id",
+          "name",
+          "organisation_id",
+          "parent_family_id"
+        ],
+        "intent": "Run the create product family business action.",
+        "method": "POST",
+        "operation": "create",
+        "operation_id": "create_product_family",
+        "output_schema": {
+          "properties": {},
+          "type": "object"
+        },
+        "outputs": [],
+        "path": "/v1/agent/product_families/create",
+        "provider_binding": "store",
+        "risk": "medium",
+        "side_effects": [
+          "action.create_product_family"
+        ],
+        "title": "create product family"
+      },
+      "present_in_draft_actions": true
+    },
+    {
+      "endpoint": "update_product_family",
+      "generated": null,
+      "present_in_draft_actions": false
+    },
+    {
+      "endpoint": "create_product_definition",
+      "generated": {
+        "approval": "policy-driven",
+        "collection": "product_definitions",
+        "endpoint_id": "create_product_definition",
+        "entity": "product_definition",
+        "exports": {
+          "arazzo": true,
+          "llms_txt": true,
+          "mcp": true,
+          "openapi": true
+        },
+        "id": "create_product_definition",
+        "input_schema": {
+          "properties": {
+            "active": {
+              "description": "Whether product is active; defaults to true so active_products is non-zero.",
+              "type": "boolean"
+            },
+            "availability_policy_id": {
+              "description": "Availability model.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "configuration_schema_id": {
+              "description": "Configuration schema.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "effective_from": {
+              "description": "Start date.",
+              "format": "date",
+              "type": "string"
+            },
+            "effective_to": {
+              "description": "End date.",
+              "format": "date",
+              "type": "string"
+            },
+            "id": {
+              "description": "Stable identifier.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "lifecycle_status": {
+              "description": "Lifecycle status; create_product_definition defaults to active; indexed for search filtering.",
+              "type": "string"
+            },
+            "name": {
+              "description": "Product name.",
+              "type": "string"
+            },
+            "organisation_id": {
+              "description": "Owning organisation.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "pricing_policy_id": {
+              "description": "Default pricing model.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "product_code": {
+              "description": "Unique product code; indexed for search_products.",
+              "type": "string"
+            },
+            "product_family_id": {
+              "description": "Product family.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "product_type_value_id": {
+              "description": "Reference value classifying product type.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "version": {
+              "description": "Product version; defaults to 1.0.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "active",
+            "configuration_schema_id",
+            "lifecycle_status",
+            "name",
+            "organisation_id",
+            "product_code",
+            "product_family_id",
+            "product_type_value_id",
+            "version"
+          ],
+          "type": "object"
+        },
+        "inputs": [
+          "active",
+          "availability_policy_id",
+          "configuration_schema_id",
+          "effective_from",
+          "effective_to",
+          "id",
+          "lifecycle_status",
+          "name",
+          "organisation_id",
+          "pricing_policy_id",
+          "product_code",
+          "product_family_id",
+          "product_type_value_id",
+          "version"
+        ],
+        "intent": "Run the create product definition business action.",
+        "method": "POST",
+        "operation": "create",
+        "operation_id": "create_product_definition",
+        "output_schema": {
+          "properties": {},
+          "type": "object"
+        },
+        "outputs": [],
+        "path": "/v1/agent/product_definitions/create",
+        "provider_binding": "store",
+        "risk": "medium",
+        "side_effects": [
+          "action.create_product_definition"
+        ],
+        "title": "create product definition"
+      },
+      "present_in_draft_actions": true
+    },
+    {
+      "endpoint": "publish_product_version",
+      "generated": null,
+      "present_in_draft_actions": false
+    },
+    {
+      "endpoint": "get_product_family",
+      "generated": {
+        "approval": "policy-driven",
+        "collection": "product_families",
+        "endpoint_id": "get_product_family",
+        "entity": "product_family",
+        "exports": {
+          "arazzo": true,
+          "llms_txt": true,
+          "mcp": true,
+          "openapi": true
+        },
+        "id": "get_product_family",
+        "input_schema": {
+          "properties": {
+            "active": {
+              "description": "Whether family is active; defaults to true.",
+              "type": "boolean"
+            },
+            "code": {
+              "description": "Unique family code.",
+              "type": "string"
+            },
+            "display_order": {
+              "description": "Display order; defaults to 0.",
+              "type": "integer"
+            },
+            "effective_from": {
+              "description": "Start date.",
+              "format": "date",
+              "type": "string"
+            },
+            "effective_to": {
+              "description": "End date.",
+              "format": "date",
+              "type": "string"
+            },
+            "id": {
+              "description": "Stable identifier.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "name": {
+              "description": "Family name.",
+              "type": "string"
+            },
+            "organisation_id": {
+              "description": "Owning organisation.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "parent_family_id": {
+              "description": "Optional parent family.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "inputs": [
+          "active",
+          "code",
+          "display_order",
+          "effective_from",
+          "effective_to",
+          "id",
+          "name",
+          "organisation_id",
+          "parent_family_id"
+        ],
+        "intent": "Run the get product family business action.",
+        "method": "POST",
+        "operation": "query",
+        "operation_id": "get_product_family",
+        "output_schema": {
+          "properties": {},
+          "type": "object"
+        },
+        "outputs": [],
+        "path": "/v1/agent/product_families/query/get_product_family",
+        "provider_binding": "store",
+        "risk": "medium",
+        "side_effects": [
+          "action.get_product_family"
+        ],
+        "title": "get product family"
+      },
+      "present_in_draft_actions": true
+    },
+    {
+      "endpoint": "list_product_families",
+      "generated": {
+        "approval": "policy-driven",
+        "collection": "configuration_schemas",
+        "endpoint_id": "list_product_families",
+        "entity": "configuration_schema",
+        "exports": {
+          "arazzo": true,
+          "llms_txt": true,
+          "mcp": true,
+          "openapi": true
+        },
+        "id": "list_product_families",
+        "input_schema": {
+          "properties": {
+            "active": {
+              "description": "Whether product is active; defaults to true so active_products is non-zero.",
+              "type": "boolean"
+            },
+            "availability_policy_id": {
+              "description": "Availability model.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "configuration_schema_id": {
+              "description": "Configuration schema.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "effective_from": {
+              "description": "Start date.",
+              "format": "date",
+              "type": "string"
+            },
+            "effective_to": {
+              "description": "End date.",
+              "format": "date",
+              "type": "string"
+            },
+            "id": {
+              "description": "Stable identifier.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "lifecycle_status": {
+              "description": "Lifecycle status; create_product_definition defaults to active; indexed for search filtering.",
+              "type": "string"
+            },
+            "name": {
+              "description": "Product name.",
+              "type": "string"
+            },
+            "organisation_id": {
+              "description": "Owning organisation.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "pricing_policy_id": {
+              "description": "Default pricing model.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "product_code": {
+              "description": "Unique product code; indexed for search_products.",
+              "type": "string"
+            },
+            "product_family_id": {
+              "description": "Product family.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "product_type_value_id": {
+              "description": "Reference value classifying product type.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "version": {
+              "description": "Product version; defaults to 1.0.",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "inputs": [
+          "active",
+          "availability_policy_id",
+          "configuration_schema_id",
+          "effective_from",
+          "effective_to",
+          "id",
+          "lifecycle_status",
+          "name",
+          "organisation_id",
+          "pricing_policy_id",
+          "product_code",
+          "product_family_id",
+          "product_type_value_id",
+          "version"
+        ],
+        "intent": "Run the list product families business action.",
+        "method": "POST",
+        "operation": "query",
+        "operation_id": "list_product_families",
+        "output_schema": {
+          "properties": {},
+          "type": "object"
+        },
+        "outputs": [],
+        "path": "/v1/agent/configuration_schemas/query/list_product_families",
+        "provider_binding": "store",
+        "risk": "medium",
+        "side_effects": [
+          "action.list_product_families"
+        ],
+        "title": "list product families"
+      },
+      "present_in_draft_actions": true
+    },
+    {
+      "endpoint": "get_product",
+      "generated": {
+        "approval": "policy-driven",
+        "collection": "configuration_schemas",
+        "endpoint_id": "get_product",
+        "entity": "configuration_schema",
+        "exports": {
+          "arazzo": true,
+          "llms_txt": true,
+          "mcp": true,
+          "openapi": true
+        },
+        "id": "get_product",
+        "input_schema": {
+          "properties": {
+            "active": {
+              "description": "Whether product is active; defaults to true so active_products is non-zero.",
+              "type": "boolean"
+            },
+            "availability_policy_id": {
+              "description": "Availability model.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "configuration_schema_id": {
+              "description": "Configuration schema.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "effective_from": {
+              "description": "Start date.",
+              "format": "date",
+              "type": "string"
+            },
+            "effective_to": {
+              "description": "End date.",
+              "format": "date",
+              "type": "string"
+            },
+            "id": {
+              "description": "Stable identifier.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "lifecycle_status": {
+              "description": "Lifecycle status; create_product_definition defaults to active; indexed for search filtering.",
+              "type": "string"
+            },
+            "name": {
+              "description": "Product name.",
+              "type": "string"
+            },
+            "organisation_id": {
+              "description": "Owning organisation.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "pricing_policy_id": {
+              "description": "Default pricing model.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "product_code": {
+              "description": "Unique product code; indexed for search_products.",
+              "type": "string"
+            },
+            "product_family_id": {
+              "description": "Product family.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "product_type_value_id": {
+              "description": "Reference value classifying product type.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "version": {
+              "description": "Product version; defaults to 1.0.",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "inputs": [
+          "active",
+          "availability_policy_id",
+          "configuration_schema_id",
+          "effective_from",
+          "effective_to",
+          "id",
+          "lifecycle_status",
+          "name",
+          "organisation_id",
+          "pricing_policy_id",
+          "product_code",
+          "product_family_id",
+          "product_type_value_id",
+          "version"
+        ],
+        "intent": "Run the get product business action.",
+        "method": "POST",
+        "operation": "query",
+        "operation_id": "get_product",
+        "output_schema": {
+          "properties": {},
+          "type": "object"
+        },
+        "outputs": [],
+        "path": "/v1/agent/configuration_schemas/query/get_product",
+        "provider_binding": "store",
+        "risk": "medium",
+        "side_effects": [
+          "action.get_product"
+        ],
+        "title": "get product"
+      },
+      "present_in_draft_actions": true
+    },
+    {
+      "endpoint": "search_products",
+      "generated": {
+        "approval": "policy-driven",
+        "collection": "product_definitions",
+        "endpoint_id": "search_products",
+        "entity": "product_definition",
+        "exports": {
+          "arazzo": true,
+          "llms_txt": true,
+          "mcp": true,
+          "openapi": true
+        },
+        "id": "search_products",
+        "input_schema": {
+          "properties": {},
+          "required": [],
+          "type": "object"
+        },
+        "inputs": [],
+        "intent": "Run the search products business action.",
+        "method": "GET",
+        "operation": "query",
+        "operation_id": "search_products",
+        "output_schema": {
+          "properties": {},
+          "type": "object"
+        },
+        "outputs": [],
+        "path": "/v1/agent/product_definitions/query/search_products",
+        "provider_binding": "store",
+        "risk": "medium",
+        "side_effects": [
+          "action.search_products"
+        ],
+        "title": "search products"
+      },
+      "present_in_draft_actions": true
+    }
+  ],
+  "validation_error": "agent_endpoints[0].examples: agent endpoint `list_product_families` has no examples; agent_endpoints[0].outputs: agent endpoint `list_product_families` exposes agent-facing exports but has no outputs; agent_endpoints[10].examples: agent endpoint `check_solution_availability` has no examples; agent_endpoints[10].outputs: agent endpoint `check_solution_availability` exposes agent-facing exports but has no outputs; agent_endpoints[11].examples: agent endpoint `create_product_family` has no examples; agent_endpoints[11].outputs: agent endpoint `create_product_family` exposes agent-facing exports but has no outputs; agent_endpoints[12].examples: agent endpoint `create_product_definition` has no examples; agent_endpoints[12].outputs: agent endpoint `create_product_definition` exposes agent-facing exports but has no outputs; agent_endpoints[13].examples: agent endpoint `create_configuration_schema` has no examples; agent_endpoints[13].outputs: agent endpoint `create_configuration_schema` exposes agent-facing exports but has no outputs; agent_endpoints[14].examples: agent endpoint `create_attribute_definition` has no examples; agent_endpoints[14].outputs: agent endpoint `create_attribute_definition` exposes agent-facing exports but has no outputs; agent_endpoints[15].examples: agent endpoint `create_configuration_rule` has no examples; agent_endpoints[15].outputs: agent endpoint `create_configuration_rule` exposes agent-facing exports but has no outputs; agent_endpoints[16].examples: agent endpoint `create_price_book` has no examples; agent_endpoints[16].outputs: agent endpoint `create_price_book` exposes agent-facing exports but has no outputs; agent_endpoints[17].examples: agent endpoint `create_price_book_entry` has no examples; agent_endpoints[17].outputs: agent endpoint `create_price_book_entry` exposes agent-facing exports but has no outputs; agent_endpoints[18].examples: agent endpoint `create_customer` has no examples; agent_endpoints[18].outputs: agent endpoint `create_customer` exposes agent-facing exports but has no outputs; agent_endpoints[19].examples: agent endpoint `create_solution_configuration` has no examples; agent_endpoints[19].outputs: agent endpoint `create_solution_configuration` exposes agent-facing exports but has no outputs; agent_endpoints[1].examples: agent endpoint `get_product_family` has no examples; agent_endpoints[1].outputs: agent endpoint `get_product_family` exposes agent-facing exports but has no outputs; agent_endpoints[20].examples: agent endpoint `add_solution_configuration_line` has no examples; agent_endpoints[20].outputs: agent endpoint `add_solution_configuration_line` exposes agent-facing exports but has no outputs; agent_endpoints[21].examples: agent endpoint `set_solution_attribute_value` has no examples; agent_endpoints[21].outputs: agent endpoint `set_solution_attribute_value` exposes agent-facing exports but has no outputs; agent_endpoints[22].examples: agent endpoint `validate_solution_configuration` has no examples; agent_endpoints[22].outputs: agent endpoint `validate_solution_configuration` exposes agent-facing exports but has no outputs; agent_endpoints[23].examples: agent endpoint `calculate_solution_price` has no examples; agent_endpoints[23].outputs: agent endpoint `calculate_solution_price` exposes agent-facing exports but has no outputs; agent_endpoints[24].examples: agent endpoint `evaluate_solution_availability` has no examples; agent_endpoints[24].outputs: agent endpoint `evaluate_solution_availability` exposes agent-facing exports but has no outputs; agent_endpoints[25].examples: agent endpoint `determine_approval_requirements` has no examples; agent_endpoints[25].outputs: agent endpoint `determine_approval_requirements` exposes agent-facing exports but has no outputs; agent_endpoints[26].examples: agent endpoint `create_draft_quote` has no examples; agent_endpoints[26].outputs: agent endpoint `create_draft_quote` exposes agent-facing exports but has no outputs; agent_endpoints[27].examples: agent endpoint `submit_quote_for_approval` has no examples; agent_endpoints[27].outputs: agent endpoint `submit_quote_for_approval` exposes agent-facing exports but has no outputs; agent_endpoints[28].examples: agent endpoint `record_approval_decision` has no examples; agent_endpoints[28].outputs: agent endpoint `record_approval_decision` exposes agent-facing exports but has no outputs; agent_endpoints[29].examples: agent endpoint `issue_quote` has no examples; agent_endpoints[29].outputs: agent endpoint `issue_quote` exposes agent-facing exports but has no outputs; agent_endpoints[2].examples: agent endpoint `search_products` has no examples; agent_endpoints[2].outputs: agent endpoint `search_products` exposes agent-facing exports but has no outputs; agent_endpoints[30].examples: agent endpoint `accept_quote` has no examples; agent_endpoints[30].outputs: agent endpoint `accept_quote` exposes agent-facing exports but has no outputs; agent_endpoints[31].examples: agent endpoint `create_order_from_accepted_quote` has no examples; agent_endpoints[31].outputs: agent endpoint `create_order_from_accepted_quote` exposes agent-facing exports but has no outputs; agent_endpoints[32].examples: agent endpoint `reserve_solution_capacity` has no examples; agent_endpoints[32].outputs: agent endpoint `reserve_solution_capacity` exposes agent-facing exports but has no outputs; agent_endpoints[33].examples: agent endpoint `release_capacity_reservation` has no examples; agent_endpoints[33].outputs: agent endpoint `release_capacity_reservation` exposes agent-facing exports but has no outputs; agent_endpoints[34].examples: agent endpoint `create_fulfilment_request` has no examples; agent_endpoints[34].outputs: agent endpoint `create_fulfilment_request` exposes agent-facing exports but has no outputs; agent_endpoints[35].examples: agent endpoint `update_fulfilment_status` has no examples; agent_endpoints[35].outputs: agent endpoint `update_fulfilment_status` exposes agent-facing exports but has no outputs; agent_endpoints[3].examples: agent endpoint `get_product` has no examples; agent_endpoints[3].outputs: agent endpoint `get_product` exposes agent-facing exports but has no outputs; agent_endpoints[4].examples: agent endpoint `get_product_configuration_schema` has no examples; agent_endpoints[4].outputs: agent endpoint `get_product_configuration_schema` exposes agent-facing exports but has no outputs; agent_endpoints[5].examples: agent endpoint `get_applicable_configuration_questions` has no examples; agent_endpoints[5].outputs: agent endpoint `get_applicable_configuration_questions` exposes agent-facing exports but has no outputs; agent_endpoints[6].examples: agent endpoint `list_allowed_attribute_values` has no examples; agent_endpoints[6].outputs: agent endpoint `list_allowed_attribute_values` exposes agent-facing exports but has no outputs; agent_endpoints[7].examples: agent endpoint `get_pricing_calculation` has no examples; agent_endpoints[7].outputs: agent endpoint `get_pricing_calculation` exposes agent-facing exports but has no outputs; agent_endpoints[8].examples: agent endpoint `explain_pricing_calculation` has no examples; agent_endpoints[8].outputs: agent endpoint `explain_pricing_calculation` exposes agent-facing exports but has no outputs; agent_endpoints[9].examples: agent endpoint `get_product_availability` has no examples; agent_endpoints[9].outputs: agent endpoint `get_product_availability` exposes agent-facing exports but has no outputs"
+}

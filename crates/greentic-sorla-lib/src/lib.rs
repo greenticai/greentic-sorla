@@ -8431,6 +8431,11 @@ fn resolve_create_answers(answers: &AnswersDocument) -> Result<ResolvedAnswers, 
             );
         }
     }
+    for endpoint in &mut agent_endpoint_values.items {
+        endpoint
+            .inputs
+            .sort_by_key(|input| !input.required.unwrap_or(false));
+    }
     let resolved_record_items = normalize_record_items_for_source(
         &default_source,
         answers
@@ -8626,6 +8631,11 @@ fn resolve_update_answers(
                     .unwrap_or_else(|| previous.storage_category.clone()),
             );
         }
+    }
+    for endpoint in &mut agent_endpoint_values.items {
+        endpoint
+            .inputs
+            .sort_by_key(|input| !input.required.unwrap_or(false));
     }
     let resolved_record_items = normalize_record_items_for_source(
         &default_source,
@@ -8971,6 +8981,8 @@ fn normalize_endpoint_input_field(mut field: FieldAnswer) -> FieldAnswer {
     }
     field.references = None;
     field.authority = None;
+    field.default = serde_json::Value::Null;
+    field.rules = SorlaFieldValidationRulesView::default();
     field
 }
 
@@ -10970,6 +10982,17 @@ fn render_schema_fields(
             "        type: {}",
             yaml_scalar_string(&field.type_name)
         ));
+        if section.trim() == "outputs" {
+            // Endpoint outputs are name/type/description declarations, not
+            // record fields. Input flags and defaults are invalid in this AST.
+            if let Some(description) = &field.description {
+                lines.push(format!(
+                    "        description: {}",
+                    yaml_scalar_string(description)
+                ));
+            }
+            continue;
+        }
         if let Some(authority) = &field.authority {
             lines.push(format!(
                 "        authority: {}",
@@ -11149,11 +11172,24 @@ fn yaml_key(value: &str) -> String {
     if value
         .chars()
         .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '_' | '-'))
+        && yaml_plain_string(value)
     {
         value.to_string()
     } else {
-        yaml_scalar_string(value)
+        serde_json::to_string(value).expect("string serializes")
     }
+}
+
+fn yaml_plain_string(value: &str) -> bool {
+    if value.parse::<f64>().is_ok()
+        || matches!(
+            value.to_ascii_lowercase().as_str(),
+            "true" | "false" | "null" | "yes" | "no" | "on" | "off"
+        )
+    {
+        return false;
+    }
+    matches!(serde_yaml::from_str::<serde_yaml::Value>(value), Ok(serde_yaml::Value::String(parsed)) if parsed == value)
 }
 
 fn yaml_scalar_string(value: &str) -> String {
@@ -11161,10 +11197,7 @@ fn yaml_scalar_string(value: &str) -> String {
         && value
             .chars()
             .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '_' | '-' | '.' | '/' | '{' | '}'))
-        && !matches!(
-            value,
-            "true" | "false" | "null" | "yes" | "no" | "on" | "off"
-        )
+        && yaml_plain_string(value)
     {
         value.to_string()
     } else {
@@ -12756,6 +12789,98 @@ mod tests {
     }
 
     #[test]
+    fn create_and_update_generation_keep_required_endpoint_inputs_first() {
+        let input: serde_json::Value = serde_json::from_str(include_str!(
+            "../examples/answers/create_agent_endpoints.json"
+        ))
+        .unwrap();
+        let mut answers: AnswersDocument = serde_json::from_value(input).unwrap();
+        let fields = vec![
+            FieldAnswer {
+                name: "optional_a".into(),
+                type_name: "string".into(),
+                required: Some(false),
+                ..FieldAnswer::default()
+            },
+            FieldAnswer {
+                name: "required_a".into(),
+                type_name: "uuid".into(),
+                required: Some(true),
+                ..FieldAnswer::default()
+            },
+            FieldAnswer {
+                name: "optional_b".into(),
+                type_name: "integer".into(),
+                required: Some(false),
+                ..FieldAnswer::default()
+            },
+            FieldAnswer {
+                name: "required_b".into(),
+                type_name: "boolean".into(),
+                required: Some(true),
+                ..FieldAnswer::default()
+            },
+        ];
+        answers.agent_endpoints.as_mut().unwrap().items = vec![AgentEndpointItemAnswer {
+            id: "create_contact".into(),
+            title: "Create contact".into(),
+            intent: "Create a contact".into(),
+            inputs: fields.clone(),
+            ..AgentEndpointItemAnswer::default()
+        }];
+        let created = resolve_create_answers(&answers).unwrap();
+        let updated = resolve_update_answers(&answers, created.clone()).unwrap();
+        for resolved in [&created, &updated] {
+            let sorted = &resolved.agent_endpoint_items[0].inputs;
+            assert_eq!(
+                sorted
+                    .iter()
+                    .map(|field| field.name.as_str())
+                    .collect::<Vec<_>>(),
+                ["required_a", "required_b", "optional_a", "optional_b"]
+            );
+            for field in &fields {
+                assert!(sorted.contains(field), "input contract changed");
+            }
+        }
+    }
+
+    #[test]
+    fn endpoint_output_rendering_omits_record_and_input_only_properties() {
+        let mut lines = Vec::new();
+        render_schema_fields(
+            "    outputs",
+            &[FieldAnswer {
+                name: "site_id".into(),
+                type_name: "uuid".into(),
+                required: Some(true),
+                sensitive: Some(false),
+                default: serde_json::json!("unused"),
+                authority: Some("local".into()),
+                description: Some("The created site identifier.".into()),
+                ..FieldAnswer::default()
+            }],
+            &mut lines,
+            false,
+            None,
+            "agent_endpoints",
+            "create_site",
+        );
+        let output: serde_yaml::Value = serde_yaml::from_str(&lines.join("\n")).unwrap();
+        assert_eq!(output["outputs"][0]["name"].as_str(), Some("site_id"));
+        assert_eq!(
+            output["outputs"][0]["description"].as_str(),
+            Some("The created site identifier.")
+        );
+        for property in ["required", "sensitive", "default", "authority"] {
+            assert!(
+                output["outputs"][0].get(property).is_none(),
+                "invalid output property {property}"
+            );
+        }
+    }
+
+    #[test]
     fn action_endpoint_inference_uses_join_record_for_link_actions() {
         let action = NamedAnswer {
             name: "link_b_to_c".to_string(),
@@ -13201,7 +13326,7 @@ mod tests {
         let mut output = engine
             .next_turn(prompt::PromptTurnInput {
                 session,
-                user_message: "We manage rental properties for landlords and tenants.".to_string(),
+                user_message: "We handle customer onboarding cases.".to_string(),
             })
             .unwrap();
         for answer in [
@@ -13235,8 +13360,8 @@ mod tests {
                 .any(|path| path == "sorla.yaml")
         );
         let yaml = fs::read_to_string(output_dir.join("sorla.yaml")).unwrap();
-        assert!(yaml.contains("landlord"));
-        assert!(yaml.contains("maintenance_request"));
+        assert!(yaml.contains("case"));
+        assert!(!yaml.contains("landlord"));
         assert_eq!(
             summary.pack_path.as_deref(),
             Some("prompt-generated-sor.gtpack")
@@ -14295,6 +14420,7 @@ metrics:
         );
     }
 
+    #[cfg(feature = "pack-zip")]
     #[test]
     fn metrics_commerce_example_answers_are_deterministic() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -14589,6 +14715,7 @@ metrics:
             .expect("validation-doctor command parses");
     }
 
+    #[cfg(feature = "pack-zip")]
     #[test]
     fn public_facade_builds_preview_and_gtpack_bytes() {
         let answers_path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -14851,6 +14978,7 @@ metrics:
         );
     }
 
+    #[cfg(feature = "cli")]
     #[test]
     fn embedded_i18n_catalogs_are_available_without_filesystem_lookups() {
         let english = load_interactive_i18n("en").expect("embedded en locale should load");
@@ -16060,6 +16188,7 @@ metrics:
         assert!(model.source_yaml.contains("status: settled"));
     }
 
+    #[cfg(feature = "cli")]
     #[test]
     fn interactive_wizard_uses_qa_and_reuses_answers_pipeline() {
         let dir = unique_temp_dir();
@@ -16303,5 +16432,36 @@ metrics:
         }
         fs::create_dir_all(&path).unwrap();
         path
+    }
+}
+
+#[cfg(test)]
+mod executable_scalar_roundtrip_tests {
+    use super::*;
+    #[test]
+    fn yaml_execution_payloads_preserve_string_types_and_business_keys() {
+        for text in [
+            "1",
+            "01",
+            "1.0",
+            "-1",
+            "TRUE",
+            "false",
+            "null",
+            "Null",
+            "~",
+            ".nan",
+            "123e4",
+            "{}",
+            "[]",
+            "plain_name",
+            "2026-01-01",
+        ] {
+            let input = serde_json::json!({text:text,"version":text});
+            let mut lines = Vec::new();
+            render_json_value(&input, 0, &mut lines);
+            let restored: serde_json::Value = serde_yaml::from_str(&lines.join("\n")).unwrap();
+            assert_eq!(restored, input, "{text}");
+        }
     }
 }

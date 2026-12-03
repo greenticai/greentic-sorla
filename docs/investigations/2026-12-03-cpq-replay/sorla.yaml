@@ -1,0 +1,4560 @@
+package:
+  name: prompt-generated-sor
+  version: 0.1.0
+  i18n_key: examples.prompt_generated_sor.package
+records:
+  - name: organisation
+    i18n_key: examples.prompt_generated_sor.records.organisation
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.organisation.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: code
+        i18n_key: examples.prompt_generated_sor.records.organisation.fields.code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+          unique: true
+      - name: name
+        i18n_key: examples.prompt_generated_sor.records.organisation.fields.name
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 240
+      - name: default_currency_code
+        i18n_key: examples.prompt_generated_sor.records.organisation.fields.default_currency_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 3
+          max_length: 3
+      - name: default_language_code
+        i18n_key: examples.prompt_generated_sor.records.organisation.fields.default_language_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 2
+          max_length: 16
+      - name: timezone
+        i18n_key: examples.prompt_generated_sor.records.organisation.fields.timezone
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+      - name: active
+        i18n_key: examples.prompt_generated_sor.records.organisation.fields.active
+        type: boolean
+        required: true
+        sensitive: false
+  - name: product_family
+    i18n_key: examples.prompt_generated_sor.records.product_family
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.product_family.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.product_family.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: parent_family_id
+        i18n_key: examples.prompt_generated_sor.records.product_family.fields.parent_family_id
+        type: uuid
+        required: false
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: code
+        i18n_key: examples.prompt_generated_sor.records.product_family.fields.code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+          unique: true
+      - name: name
+        i18n_key: examples.prompt_generated_sor.records.product_family.fields.name
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 240
+      - name: display_order
+        i18n_key: examples.prompt_generated_sor.records.product_family.fields.display_order
+        type: integer
+        required: true
+        sensitive: false
+        rules:
+          min: 0
+      - name: active
+        i18n_key: examples.prompt_generated_sor.records.product_family.fields.active
+        type: boolean
+        required: true
+        sensitive: false
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.records.product_family.fields.effective_from
+        type: date
+        required: false
+        sensitive: false
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.records.product_family.fields.effective_to
+        type: date
+        required: false
+        sensitive: false
+  - name: product_definition
+    i18n_key: examples.prompt_generated_sor.records.product_definition
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: product_family_id
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.product_family_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: product_family
+          field: id
+      - name: product_code
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.product_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+          unique: true
+      - name: name
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.name
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 240
+      - name: product_type_value_id
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.product_type_value_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: lifecycle_status
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.lifecycle_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: configuration_schema_id
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.configuration_schema_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: configuration_schema
+          field: id
+      - name: availability_policy_id
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.availability_policy_id
+        type: uuid
+        required: false
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: pricing_policy_id
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.pricing_policy_id
+        type: uuid
+        required: false
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: version
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.version
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: active
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.active
+        type: boolean
+        required: true
+        sensitive: false
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.effective_from
+        type: date
+        required: false
+        sensitive: false
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.effective_to
+        type: date
+        required: false
+        sensitive: false
+  - name: product_variant
+    i18n_key: examples.prompt_generated_sor.records.product_variant
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.product_variant.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.product_variant.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: product_id
+        i18n_key: examples.prompt_generated_sor.records.product_variant.fields.product_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: variant_code
+        i18n_key: examples.prompt_generated_sor.records.product_variant.fields.variant_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+          unique: true
+      - name: name
+        i18n_key: examples.prompt_generated_sor.records.product_variant.fields.name
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 240
+      - name: attribute_values_json
+        i18n_key: examples.prompt_generated_sor.records.product_variant.fields.attribute_values_json
+        type: string
+        required: false
+        sensitive: false
+        rules:
+          min_length: 0
+          max_length: 4000
+      - name: config_schema_override_id
+        i18n_key: examples.prompt_generated_sor.records.product_variant.fields.config_schema_override_id
+        type: uuid
+        required: false
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: active
+        i18n_key: examples.prompt_generated_sor.records.product_variant.fields.active
+        type: boolean
+        required: true
+        sensitive: false
+  - name: configuration_schema
+    i18n_key: examples.prompt_generated_sor.records.configuration_schema
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.configuration_schema.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.configuration_schema.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: schema_code
+        i18n_key: examples.prompt_generated_sor.records.configuration_schema.fields.schema_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+          unique: true
+      - name: name
+        i18n_key: examples.prompt_generated_sor.records.configuration_schema.fields.name
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 240
+      - name: version
+        i18n_key: examples.prompt_generated_sor.records.configuration_schema.fields.version
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: lifecycle_status
+        i18n_key: examples.prompt_generated_sor.records.configuration_schema.fields.lifecycle_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: active
+        i18n_key: examples.prompt_generated_sor.records.configuration_schema.fields.active
+        type: boolean
+        required: true
+        sensitive: false
+  - name: price_book
+    i18n_key: examples.prompt_generated_sor.records.price_book
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: price_book_code
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.price_book_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+          unique: true
+      - name: name
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.name
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 240
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.currency_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 3
+          max_length: 3
+      - name: priority
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.priority
+        type: integer
+        required: true
+        sensitive: false
+        rules:
+          min: 0
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.effective_from
+        type: date
+        required: true
+        sensitive: false
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.effective_to
+        type: date
+        required: false
+        sensitive: false
+      - name: version
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.version
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: active
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.active
+        type: boolean
+        required: true
+        sensitive: false
+  - name: price_book_entry
+    i18n_key: examples.prompt_generated_sor.records.price_book_entry
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: price_book_id
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.price_book_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: price_book
+          field: id
+      - name: product_id
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.product_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: variant_id
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.variant_id
+        type: uuid
+        required: false
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: pricing_model_id
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.pricing_model_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: unit_price
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.unit_price
+        type: decimal
+        required: false
+        sensitive: false
+        rules:
+          min: 0
+          precision: 18
+          scale: 4
+      - name: billing_unit_id
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.billing_unit_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: charge_frequency
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.charge_frequency
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: active
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.active
+        type: boolean
+        required: true
+        sensitive: false
+  - name: customer
+    i18n_key: examples.prompt_generated_sor.records.customer
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.customer.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.customer.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: commercial_segment_id
+        i18n_key: examples.prompt_generated_sor.records.customer.fields.commercial_segment_id
+        type: uuid
+        required: false
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: legal_name
+        i18n_key: examples.prompt_generated_sor.records.customer.fields.legal_name
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 240
+      - name: organisation_type
+        i18n_key: examples.prompt_generated_sor.records.customer.fields.organisation_type
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+      - name: billing_currency_code
+        i18n_key: examples.prompt_generated_sor.records.customer.fields.billing_currency_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 3
+          max_length: 3
+      - name: status
+        i18n_key: examples.prompt_generated_sor.records.customer.fields.status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: active
+        i18n_key: examples.prompt_generated_sor.records.customer.fields.active
+        type: boolean
+        required: true
+        sensitive: false
+  - name: solution_configuration
+    i18n_key: examples.prompt_generated_sor.records.solution_configuration
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.solution_configuration.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.solution_configuration.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.records.solution_configuration.fields.customer_id
+        type: uuid
+        required: false
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: customer
+          field: id
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.records.solution_configuration.fields.currency_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 3
+          max_length: 3
+      - name: configuration_status
+        i18n_key: examples.prompt_generated_sor.records.solution_configuration.fields.configuration_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: version
+        i18n_key: examples.prompt_generated_sor.records.solution_configuration.fields.version
+        type: integer
+        required: true
+        sensitive: false
+        rules:
+          min: 1
+      - name: created_at
+        i18n_key: examples.prompt_generated_sor.records.solution_configuration.fields.created_at
+        type: datetime
+        required: true
+        sensitive: false
+      - name: modified_at
+        i18n_key: examples.prompt_generated_sor.records.solution_configuration.fields.modified_at
+        type: datetime
+        required: true
+        sensitive: false
+      - name: total_indicative_amount
+        i18n_key: examples.prompt_generated_sor.records.solution_configuration.fields.total_indicative_amount
+        type: decimal
+        required: false
+        sensitive: false
+        rules:
+          min: 0
+          precision: 18
+          scale: 4
+  - name: pricing_calculation
+    i18n_key: examples.prompt_generated_sor.records.pricing_calculation
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.pricing_calculation.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.pricing_calculation.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: solution_configuration_id
+        i18n_key: examples.prompt_generated_sor.records.pricing_calculation.fields.solution_configuration_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: solution_configuration
+          field: id
+      - name: configuration_version
+        i18n_key: examples.prompt_generated_sor.records.pricing_calculation.fields.configuration_version
+        type: integer
+        required: true
+        sensitive: false
+        rules:
+          min: 1
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.records.pricing_calculation.fields.currency_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 3
+          max_length: 3
+      - name: total_amount
+        i18n_key: examples.prompt_generated_sor.records.pricing_calculation.fields.total_amount
+        type: decimal
+        required: true
+        sensitive: false
+        rules:
+          min: 0
+          precision: 18
+          scale: 4
+      - name: calculated_at
+        i18n_key: examples.prompt_generated_sor.records.pricing_calculation.fields.calculated_at
+        type: datetime
+        required: true
+        sensitive: false
+      - name: calculation_status
+        i18n_key: examples.prompt_generated_sor.records.pricing_calculation.fields.calculation_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+  - name: quote
+    i18n_key: examples.prompt_generated_sor.records.quote
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: quote_number
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.quote_number
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+          unique: true
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.customer_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: customer
+          field: id
+      - name: solution_configuration_id
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.solution_configuration_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: solution_configuration
+          field: id
+      - name: configuration_version
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.configuration_version
+        type: integer
+        required: true
+        sensitive: false
+        rules:
+          min: 1
+      - name: pricing_calculation_id
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.pricing_calculation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: pricing_calculation
+          field: id
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.currency_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 3
+          max_length: 3
+      - name: quote_status
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.quote_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: revision_number
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.revision_number
+        type: integer
+        required: true
+        sensitive: false
+        rules:
+          min: 1
+      - name: created_at
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.created_at
+        type: datetime
+        required: true
+        sensitive: false
+      - name: issue_date
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.issue_date
+        type: date
+        required: false
+        sensitive: false
+      - name: expiry_date
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.expiry_date
+        type: date
+        required: false
+        sensitive: false
+      - name: approval_status
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.approval_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: contract_value
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.contract_value
+        type: decimal
+        required: false
+        sensitive: false
+        rules:
+          min: 0
+          precision: 18
+          scale: 4
+  - name: approval_request
+    i18n_key: examples.prompt_generated_sor.records.approval_request
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.approval_request.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.approval_request.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: quote_id
+        i18n_key: examples.prompt_generated_sor.records.approval_request.fields.quote_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: quote
+          field: id
+      - name: approval_policy_id
+        i18n_key: examples.prompt_generated_sor.records.approval_request.fields.approval_policy_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: request_status
+        i18n_key: examples.prompt_generated_sor.records.approval_request.fields.request_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: requested_at
+        i18n_key: examples.prompt_generated_sor.records.approval_request.fields.requested_at
+        type: datetime
+        required: true
+        sensitive: false
+      - name: requested_by
+        i18n_key: examples.prompt_generated_sor.records.approval_request.fields.requested_by
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 240
+  - name: order
+    i18n_key: examples.prompt_generated_sor.records.order
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.order.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.order.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: order_number
+        i18n_key: examples.prompt_generated_sor.records.order.fields.order_number
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+          unique: true
+      - name: accepted_quote_id
+        i18n_key: examples.prompt_generated_sor.records.order.fields.accepted_quote_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.records.order.fields.customer_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: customer
+          field: id
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.records.order.fields.currency_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 3
+          max_length: 3
+      - name: order_status
+        i18n_key: examples.prompt_generated_sor.records.order.fields.order_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: acceptance_timestamp
+        i18n_key: examples.prompt_generated_sor.records.order.fields.acceptance_timestamp
+        type: datetime
+        required: true
+        sensitive: false
+      - name: fulfilment_status
+        i18n_key: examples.prompt_generated_sor.records.order.fields.fulfilment_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+  - name: fulfilment_request
+    i18n_key: examples.prompt_generated_sor.records.fulfilment_request
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.fulfilment_request.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.fulfilment_request.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: order_id
+        i18n_key: examples.prompt_generated_sor.records.fulfilment_request.fields.order_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: order
+          field: id
+      - name: order_line_id
+        i18n_key: examples.prompt_generated_sor.records.fulfilment_request.fields.order_line_id
+        type: uuid
+        required: false
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: fulfilment_policy_id
+        i18n_key: examples.prompt_generated_sor.records.fulfilment_request.fields.fulfilment_policy_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: request_status
+        i18n_key: examples.prompt_generated_sor.records.fulfilment_request.fields.request_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: requested_at
+        i18n_key: examples.prompt_generated_sor.records.fulfilment_request.fields.requested_at
+        type: datetime
+        required: true
+        sensitive: false
+actions:
+  - name: list_product_families
+  - name: get_product_family
+  - name: search_products
+  - name: get_product
+  - name: get_product_configuration_schema
+  - name: get_applicable_configuration_questions
+  - name: list_allowed_attribute_values
+  - name: get_pricing_calculation
+  - name: explain_pricing_calculation
+  - name: get_product_availability
+  - name: check_solution_availability
+  - name: create_product_family
+  - name: create_product_definition
+  - name: create_configuration_schema
+  - name: create_attribute_definition
+  - name: create_configuration_rule
+  - name: create_price_book
+  - name: create_price_book_entry
+  - name: create_customer
+  - name: create_solution_configuration
+  - name: add_solution_configuration_line
+  - name: set_solution_attribute_value
+  - name: validate_solution_configuration
+  - name: calculate_solution_price
+  - name: evaluate_solution_availability
+  - name: determine_approval_requirements
+  - name: create_draft_quote
+  - name: submit_quote_for_approval
+  - name: record_approval_decision
+  - name: issue_quote
+  - name: accept_quote
+  - name: create_order_from_accepted_quote
+  - name: reserve_solution_capacity
+  - name: release_capacity_reservation
+  - name: create_fulfilment_request
+  - name: update_fulfilment_status
+events:
+  - name: product_published
+    i18n_key: examples.prompt_generated_sor.events.product_published
+    record: organisation
+    kind: domain
+    emits:
+      - name: organisation_id
+        type: uuid
+  - name: product_configuration_changed
+    i18n_key: examples.prompt_generated_sor.events.product_configuration_changed
+    record: organisation
+    kind: domain
+    emits:
+      - name: organisation_id
+        type: uuid
+  - name: price_book_published
+    i18n_key: examples.prompt_generated_sor.events.price_book_published
+    record: price_book
+    kind: domain
+    emits:
+      - name: price_book_id
+        type: uuid
+  - name: resource_availability_changed
+    i18n_key: examples.prompt_generated_sor.events.resource_availability_changed
+    record: organisation
+    kind: domain
+    emits:
+      - name: organisation_id
+        type: uuid
+  - name: quote_created
+    i18n_key: examples.prompt_generated_sor.events.quote_created
+    record: quote
+    kind: domain
+    emits:
+      - name: quote_id
+        type: uuid
+  - name: quote_approval_requested
+    i18n_key: examples.prompt_generated_sor.events.quote_approval_requested
+    record: quote
+    kind: domain
+    emits:
+      - name: quote_id
+        type: uuid
+  - name: quote_approved
+    i18n_key: examples.prompt_generated_sor.events.quote_approved
+    record: quote
+    kind: domain
+    emits:
+      - name: quote_id
+        type: uuid
+  - name: quote_issued
+    i18n_key: examples.prompt_generated_sor.events.quote_issued
+    record: quote
+    kind: domain
+    emits:
+      - name: quote_id
+        type: uuid
+  - name: quote_accepted
+    i18n_key: examples.prompt_generated_sor.events.quote_accepted
+    record: quote
+    kind: domain
+    emits:
+      - name: quote_id
+        type: uuid
+  - name: quote_expired
+    i18n_key: examples.prompt_generated_sor.events.quote_expired
+    record: quote
+    kind: domain
+    emits:
+      - name: quote_id
+        type: uuid
+  - name: reservation_expired
+    i18n_key: examples.prompt_generated_sor.events.reservation_expired
+    record: organisation
+    kind: domain
+    emits:
+      - name: organisation_id
+        type: uuid
+  - name: order_created
+    i18n_key: examples.prompt_generated_sor.events.order_created
+    record: order
+    kind: domain
+    emits:
+      - name: order_id
+        type: uuid
+  - name: fulfilment_status_changed
+    i18n_key: examples.prompt_generated_sor.events.fulfilment_status_changed
+    record: organisation
+    kind: domain
+    emits:
+      - name: organisation_id
+        type: uuid
+projections:
+  - name: product_catalogue_view
+    i18n_key: examples.prompt_generated_sor.projections.product_catalogue_view
+    record: organisation
+    source_event: product_published
+    mode: current-state
+  - name: product_family_list_view
+    i18n_key: examples.prompt_generated_sor.projections.product_family_list_view
+    record: organisation
+    source_event: product_published
+    mode: current-state
+  - name: product_search_view
+    i18n_key: examples.prompt_generated_sor.projections.product_search_view
+    record: organisation
+    source_event: product_published
+    mode: current-state
+  - name: product_configuration_schema_view
+    i18n_key: examples.prompt_generated_sor.projections.product_configuration_schema_view
+    record: organisation
+    source_event: product_published
+    mode: current-state
+  - name: pricing_calculation_detail_view
+    i18n_key: examples.prompt_generated_sor.projections.pricing_calculation_detail_view
+    record: organisation
+    source_event: product_published
+    mode: current-state
+  - name: applicable_configuration_question_list_view
+    i18n_key: examples.prompt_generated_sor.projections.applicable_configuration_question_list_view
+    record: organisation
+    source_event: product_published
+    mode: current-state
+  - name: allowed_attribute_value_list_view
+    i18n_key: examples.prompt_generated_sor.projections.allowed_attribute_value_list_view
+    record: organisation
+    source_event: product_published
+    mode: current-state
+  - name: configuration_question_view
+    i18n_key: examples.prompt_generated_sor.projections.configuration_question_view
+    record: organisation
+    source_event: product_published
+    mode: current-state
+  - name: pricing_explanation_view
+    i18n_key: examples.prompt_generated_sor.projections.pricing_explanation_view
+    record: organisation
+    source_event: product_published
+    mode: current-state
+  - name: availability_summary_view
+    i18n_key: examples.prompt_generated_sor.projections.availability_summary_view
+    record: organisation
+    source_event: product_published
+    mode: current-state
+  - name: quote_summary_view
+    i18n_key: examples.prompt_generated_sor.projections.quote_summary_view
+    record: organisation
+    source_event: product_published
+    mode: current-state
+  - name: order_fulfilment_view
+    i18n_key: examples.prompt_generated_sor.projections.order_fulfilment_view
+    record: organisation
+    source_event: product_published
+    mode: current-state
+  - name: approval_inbox_view
+    i18n_key: examples.prompt_generated_sor.projections.approval_inbox_view
+    record: organisation
+    source_event: product_published
+    mode: current-state
+record_hierarchy:
+  approval_request:
+    parent: organisation
+    field: organisation_id
+  configuration_schema:
+    parent: organisation
+    field: organisation_id
+  customer:
+    parent: organisation
+    field: organisation_id
+  fulfilment_request:
+    parent: organisation
+    field: organisation_id
+  order:
+    parent: organisation
+    field: organisation_id
+  organisation:
+    main: true
+  price_book:
+    parent: organisation
+    field: organisation_id
+  price_book_entry:
+    parent: organisation
+    field: organisation_id
+  pricing_calculation:
+    parent: organisation
+    field: organisation_id
+  product_definition:
+    parent: organisation
+    field: organisation_id
+  product_family:
+    parent: organisation
+    field: organisation_id
+  product_variant:
+    parent: organisation
+    field: organisation_id
+  quote:
+    parent: organisation
+    field: organisation_id
+  solution_configuration:
+    parent: organisation
+    field: organisation_id
+metrics:
+  - name: accepted_quotes
+    i18n_key: examples.prompt_generated_sor.metrics.accepted_quotes
+    label: "Accepted quotes"
+    description: "Count of quotes in accepted status."
+    source:
+      kind: record
+      name: quote
+    measure:
+      aggregate: count
+      field: id
+    filters:
+      - field: quote_status
+        operator: equals
+        value: accepted
+    time:
+      field: issue_date
+      grain: day
+    unit: quotes
+    dimensions:
+      - organisation_id
+      - customer_id
+    depends_on: []
+  - name: active_customers
+    i18n_key: examples.prompt_generated_sor.metrics.active_customers
+    label: "Active customers"
+    description: "Count of customers with status active."
+    source:
+      kind: record
+      name: customer
+    measure:
+      aggregate: count
+      field: id
+    filters:
+      - field: status
+        operator: equals
+        value: active
+    time:
+      field: occurred_at
+      grain: month
+    unit: customers
+    dimensions:
+      - organisation_id
+      - commercial_segment_id
+    depends_on: []
+  - name: active_product_families
+    i18n_key: examples.prompt_generated_sor.metrics.active_product_families
+    label: "Active product families"
+    description: "Count of active product families exposed by the catalogue read endpoints."
+    source:
+      kind: record
+      name: product_family
+    measure:
+      aggregate: count
+      field: id
+    filters:
+      - field: active
+        operator: equals
+        value: true
+    time:
+      field: effective_from
+      grain: day
+    unit: families
+    dimensions:
+      - organisation_id
+    depends_on: []
+  - name: active_products
+    i18n_key: examples.prompt_generated_sor.metrics.active_products
+    label: "Active products"
+    description: "Count of active product definitions."
+    source:
+      kind: record
+      name: product_definition
+    measure:
+      aggregate: count
+      field: id
+    filters:
+      - field: active
+        operator: equals
+        value: true
+    time:
+      field: effective_from
+      grain: day
+    unit: products
+    dimensions:
+      - organisation_id
+      - product_family_id
+    depends_on: []
+  - name: draft_quotes
+    i18n_key: examples.prompt_generated_sor.metrics.draft_quotes
+    label: "Draft quotes"
+    description: "Count of quotes in draft status."
+    source:
+      kind: record
+      name: quote
+    measure:
+      aggregate: count
+      field: id
+    filters:
+      - field: quote_status
+        operator: equals
+        value: draft
+    time:
+      field: created_at
+      grain: day
+    unit: quotes
+    dimensions:
+      - organisation_id
+      - customer_id
+    depends_on: []
+  - name: issued_quotes
+    i18n_key: examples.prompt_generated_sor.metrics.issued_quotes
+    label: "Issued quotes"
+    description: "Count of quotes in issued status."
+    source:
+      kind: record
+      name: quote
+    measure:
+      aggregate: count
+      field: id
+    filters:
+      - field: quote_status
+        operator: equals
+        value: issued
+    time:
+      field: issue_date
+      grain: day
+    unit: quotes
+    dimensions:
+      - organisation_id
+      - customer_id
+    depends_on: []
+  - name: open_fulfilment_requests
+    i18n_key: examples.prompt_generated_sor.metrics.open_fulfilment_requests
+    label: "Open fulfilment requests"
+    description: "Count of fulfilment requests in open status."
+    source:
+      kind: record
+      name: fulfilment_request
+    measure:
+      aggregate: count
+      field: id
+    filters:
+      - field: request_status
+        operator: equals
+        value: open
+    time:
+      field: requested_at
+      grain: day
+    unit: requests
+    dimensions:
+      - organisation_id
+      - order_id
+    depends_on: []
+  - name: orders_created
+    i18n_key: examples.prompt_generated_sor.metrics.orders_created
+    label: "Orders created"
+    description: "Count of orders in created status."
+    source:
+      kind: record
+      name: order
+    measure:
+      aggregate: count
+      field: id
+    filters:
+      - field: order_status
+        operator: equals
+        value: created
+    time:
+      field: acceptance_timestamp
+      grain: day
+    unit: orders
+    dimensions:
+      - organisation_id
+      - customer_id
+    depends_on: []
+  - name: pending_approvals
+    i18n_key: examples.prompt_generated_sor.metrics.pending_approvals
+    label: "Pending approvals"
+    description: "Count of approval requests in pending status."
+    source:
+      kind: record
+      name: approval_request
+    measure:
+      aggregate: count
+      field: id
+    filters:
+      - field: request_status
+        operator: equals
+        value: pending
+    time:
+      field: requested_at
+      grain: day
+    unit: requests
+    dimensions:
+      - organisation_id
+      - quote_id
+    depends_on: []
+  - name: valid_priced_amount
+    i18n_key: examples.prompt_generated_sor.metrics.valid_priced_amount
+    label: "Valid priced amount"
+    description: "Sum of total_amount for valid pricing calculations."
+    source:
+      kind: record
+      name: pricing_calculation
+    measure:
+      aggregate: sum
+      field: total_amount
+    filters:
+      - field: calculation_status
+        operator: equals
+        value: valid
+    time:
+      field: calculated_at
+      grain: day
+    dimensions:
+      - organisation_id
+      - currency_code
+    depends_on: []
+provider_requirements:
+  - category: storage
+    capabilities:
+      - event-log
+      - projections
+policies:
+  - name: organisation_isolation
+  - name: customer_isolation
+  - name: commercial_sensitivity
+  - name: approval_separation
+  - name: idempotent_quote_acceptance
+  - name: optimistic_concurrency
+  - name: effective_dating
+  - name: deterministic_calculation
+  - name: read_endpoint_pagination_contract
+approvals:
+  - name: approval_policy_definition
+  - name: approval_request_creation
+  - name: approval_decision_recording
+  - name: self_approval_prevention
+  - name: quote_issuance_after_approval
+  - name: reapproval_on_material_change
+migrations:
+  - name: prompt-generated-sor-compatibility
+    compatibility: additive
+    projection_updates: []
+agent_endpoints:
+  - id: list_product_families
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families
+    title: "list product families"
+    intent: "Run the list product families business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.inputs.organisation_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Owning organisation."
+      - name: product_family_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.inputs.product_family_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Product family."
+      - name: product_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.inputs.product_code
+        type: string
+        required: false
+        sensitive: false
+        description: "Unique product code; indexed for search_products."
+      - name: name
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.inputs.name
+        type: string
+        required: false
+        sensitive: false
+        description: "Product name."
+      - name: product_type_value_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.inputs.product_type_value_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Reference value classifying product type."
+      - name: lifecycle_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.inputs.lifecycle_status
+        type: string
+        required: false
+        sensitive: false
+        description: "Lifecycle status; create_product_definition defaults to active; indexed for search filtering."
+      - name: configuration_schema_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.inputs.configuration_schema_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Configuration schema."
+      - name: availability_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.inputs.availability_policy_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Availability model."
+      - name: pricing_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.inputs.pricing_policy_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Default pricing model."
+      - name: version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.inputs.version
+        type: string
+        required: false
+        sensitive: false
+        description: "Product version; defaults to 1.0."
+      - name: active
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.inputs.active
+        type: boolean
+        required: false
+        sensitive: false
+        description: "Whether product is active; defaults to true so active_products is non-zero."
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.inputs.effective_from
+        type: date
+        required: false
+        sensitive: false
+        description: "Start date."
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.inputs.effective_to
+        type: date
+        required: false
+        sensitive: false
+        description: "End date."
+    outputs: []
+    side_effects:
+      - action.list_product_families
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - list_product_families
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: get_product_family
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family
+    title: "get product family"
+    intent: "Run the get product family business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.inputs.organisation_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Owning organisation."
+      - name: parent_family_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.inputs.parent_family_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Optional parent family."
+      - name: code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.inputs.code
+        type: string
+        required: false
+        sensitive: false
+        description: "Unique family code."
+      - name: name
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.inputs.name
+        type: string
+        required: false
+        sensitive: false
+        description: "Family name."
+      - name: display_order
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.inputs.display_order
+        type: integer
+        required: false
+        sensitive: false
+        description: "Display order; defaults to 0."
+      - name: active
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.inputs.active
+        type: boolean
+        required: false
+        sensitive: false
+        description: "Whether family is active; defaults to true."
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.inputs.effective_from
+        type: date
+        required: false
+        sensitive: false
+        description: "Start date."
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.inputs.effective_to
+        type: date
+        required: false
+        sensitive: false
+        description: "End date."
+    outputs: []
+    side_effects:
+      - action.get_product_family
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - get_product_family
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: search_products
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.search_products
+    title: "search products"
+    intent: "Run the search products business action."
+    inputs: []
+    outputs: []
+    side_effects:
+      - action.search_products
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - search_products
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: get_product
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product
+    title: "get product"
+    intent: "Run the get product business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.inputs.organisation_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Owning organisation."
+      - name: product_family_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.inputs.product_family_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Product family."
+      - name: product_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.inputs.product_code
+        type: string
+        required: false
+        sensitive: false
+        description: "Unique product code; indexed for search_products."
+      - name: name
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.inputs.name
+        type: string
+        required: false
+        sensitive: false
+        description: "Product name."
+      - name: product_type_value_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.inputs.product_type_value_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Reference value classifying product type."
+      - name: lifecycle_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.inputs.lifecycle_status
+        type: string
+        required: false
+        sensitive: false
+        description: "Lifecycle status; create_product_definition defaults to active; indexed for search filtering."
+      - name: configuration_schema_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.inputs.configuration_schema_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Configuration schema."
+      - name: availability_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.inputs.availability_policy_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Availability model."
+      - name: pricing_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.inputs.pricing_policy_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Default pricing model."
+      - name: version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.inputs.version
+        type: string
+        required: false
+        sensitive: false
+        description: "Product version; defaults to 1.0."
+      - name: active
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.inputs.active
+        type: boolean
+        required: false
+        sensitive: false
+        description: "Whether product is active; defaults to true so active_products is non-zero."
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.inputs.effective_from
+        type: date
+        required: false
+        sensitive: false
+        description: "Start date."
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.inputs.effective_to
+        type: date
+        required: false
+        sensitive: false
+        description: "End date."
+    outputs: []
+    side_effects:
+      - action.get_product
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - get_product
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: get_product_configuration_schema
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_configuration_schema
+    title: "get product configuration schema"
+    intent: "Run the get product configuration schema business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_configuration_schema.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_configuration_schema.inputs.organisation_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Owning organisation."
+      - name: schema_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_configuration_schema.inputs.schema_code
+        type: string
+        required: false
+        sensitive: false
+        description: "Unique schema code."
+      - name: name
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_configuration_schema.inputs.name
+        type: string
+        required: false
+        sensitive: false
+        description: "Schema name."
+      - name: version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_configuration_schema.inputs.version
+        type: string
+        required: false
+        sensitive: false
+        description: "Schema version."
+      - name: lifecycle_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_configuration_schema.inputs.lifecycle_status
+        type: string
+        required: false
+        sensitive: false
+        description: "Schema lifecycle status; defaults to active."
+      - name: active
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_configuration_schema.inputs.active
+        type: boolean
+        required: false
+        sensitive: false
+        description: "Whether schema is active; defaults to true."
+    outputs: []
+    side_effects:
+      - action.get_product_configuration_schema
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - get_product_configuration_schema
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: get_applicable_configuration_questions
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.get_applicable_configuration_questions
+    title: "get applicable configuration questions"
+    intent: "Run the get applicable configuration questions business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_applicable_configuration_questions.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_applicable_configuration_questions.inputs.organisation_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Owning organisation."
+      - name: quote_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_applicable_configuration_questions.inputs.quote_number
+        type: string
+        required: false
+        sensitive: false
+        description: "Human-readable quote number."
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_applicable_configuration_questions.inputs.customer_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: Customer.
+      - name: solution_configuration_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_applicable_configuration_questions.inputs.solution_configuration_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Solution configuration."
+      - name: configuration_version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_applicable_configuration_questions.inputs.configuration_version
+        type: integer
+        required: false
+        sensitive: false
+        description: "Quoted configuration version."
+      - name: pricing_calculation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_applicable_configuration_questions.inputs.pricing_calculation_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Pricing calculation."
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_applicable_configuration_questions.inputs.currency_code
+        type: string
+        required: false
+        sensitive: false
+        description: Currency.
+      - name: quote_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_applicable_configuration_questions.inputs.quote_status
+        type: string
+        required: false
+        sensitive: false
+        description: "Quote lifecycle status; create_draft_quote defaults to draft."
+      - name: revision_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_applicable_configuration_questions.inputs.revision_number
+        type: integer
+        required: false
+        sensitive: false
+        description: "Revision number; starts at 1."
+      - name: created_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_applicable_configuration_questions.inputs.created_at
+        type: datetime
+        required: false
+        sensitive: false
+        description: "Creation timestamp."
+      - name: issue_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_applicable_configuration_questions.inputs.issue_date
+        type: date
+        required: false
+        sensitive: false
+        description: "Issue date."
+      - name: expiry_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_applicable_configuration_questions.inputs.expiry_date
+        type: date
+        required: false
+        sensitive: false
+        description: "Expiry date."
+      - name: approval_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_applicable_configuration_questions.inputs.approval_status
+        type: string
+        required: false
+        sensitive: false
+        description: "Approval status; defaults to not_required."
+      - name: contract_value
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_applicable_configuration_questions.inputs.contract_value
+        type: decimal
+        required: false
+        sensitive: false
+        description: "Contract value where determinable."
+    outputs: []
+    side_effects:
+      - action.get_applicable_configuration_questions
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - get_applicable_configuration_questions
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: list_allowed_attribute_values
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.list_allowed_attribute_values
+    title: "list allowed attribute values"
+    intent: "Run the list allowed attribute values business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_allowed_attribute_values.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_allowed_attribute_values.inputs.organisation_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Owning organisation."
+      - name: product_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_allowed_attribute_values.inputs.product_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Parent product."
+      - name: variant_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_allowed_attribute_values.inputs.variant_code
+        type: string
+        required: false
+        sensitive: false
+        description: "Unique variant code."
+      - name: name
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_allowed_attribute_values.inputs.name
+        type: string
+        required: false
+        sensitive: false
+        description: "Variant name."
+      - name: attribute_values_json
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_allowed_attribute_values.inputs.attribute_values_json
+        type: string
+        required: false
+        sensitive: false
+        description: "Variant attribute values."
+      - name: config_schema_override_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_allowed_attribute_values.inputs.config_schema_override_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Optional schema override."
+      - name: active
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_allowed_attribute_values.inputs.active
+        type: boolean
+        required: false
+        sensitive: false
+        description: "Whether variant is active; defaults to true."
+    outputs: []
+    side_effects:
+      - action.list_allowed_attribute_values
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - list_allowed_attribute_values
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: get_pricing_calculation
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.get_pricing_calculation
+    title: "get pricing calculation"
+    intent: "Run the get pricing calculation business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_pricing_calculation.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_pricing_calculation.inputs.organisation_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Owning organisation."
+      - name: solution_configuration_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_pricing_calculation.inputs.solution_configuration_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Solution configuration."
+      - name: configuration_version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_pricing_calculation.inputs.configuration_version
+        type: integer
+        required: false
+        sensitive: false
+        description: "Priced version."
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_pricing_calculation.inputs.currency_code
+        type: string
+        required: false
+        sensitive: false
+        description: Currency.
+      - name: total_amount
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_pricing_calculation.inputs.total_amount
+        type: decimal
+        required: false
+        sensitive: false
+        description: "Total amount."
+      - name: calculated_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_pricing_calculation.inputs.calculated_at
+        type: datetime
+        required: false
+        sensitive: false
+        description: "Calculation timestamp."
+      - name: calculation_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_pricing_calculation.inputs.calculation_status
+        type: string
+        required: false
+        sensitive: false
+        description: "Calculation status; calculate_solution_price defaults to valid."
+    outputs: []
+    side_effects:
+      - action.get_pricing_calculation
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - get_pricing_calculation
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: explain_pricing_calculation
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.explain_pricing_calculation
+    title: "explain pricing calculation"
+    intent: "Run the explain pricing calculation business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.explain_pricing_calculation.inputs.id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.explain_pricing_calculation.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: solution_configuration_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.explain_pricing_calculation.inputs.solution_configuration_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Solution configuration."
+      - name: configuration_version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.explain_pricing_calculation.inputs.configuration_version
+        type: integer
+        required: true
+        sensitive: false
+        description: "Priced version."
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.explain_pricing_calculation.inputs.currency_code
+        type: string
+        required: true
+        sensitive: false
+        description: Currency.
+      - name: total_amount
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.explain_pricing_calculation.inputs.total_amount
+        type: decimal
+        required: true
+        sensitive: false
+        description: "Total amount."
+      - name: calculated_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.explain_pricing_calculation.inputs.calculated_at
+        type: datetime
+        required: true
+        sensitive: false
+        description: "Calculation timestamp."
+      - name: calculation_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.explain_pricing_calculation.inputs.calculation_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Calculation status; calculate_solution_price defaults to valid."
+    outputs: []
+    side_effects:
+      - action.explain_pricing_calculation
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - explain_pricing_calculation
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: get_product_availability
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_availability
+    title: "get product availability"
+    intent: "Run the get product availability business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_availability.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_availability.inputs.organisation_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Owning organisation."
+      - name: product_family_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_availability.inputs.product_family_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Product family."
+      - name: product_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_availability.inputs.product_code
+        type: string
+        required: false
+        sensitive: false
+        description: "Unique product code; indexed for search_products."
+      - name: name
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_availability.inputs.name
+        type: string
+        required: false
+        sensitive: false
+        description: "Product name."
+      - name: product_type_value_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_availability.inputs.product_type_value_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Reference value classifying product type."
+      - name: lifecycle_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_availability.inputs.lifecycle_status
+        type: string
+        required: false
+        sensitive: false
+        description: "Lifecycle status; create_product_definition defaults to active; indexed for search filtering."
+      - name: configuration_schema_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_availability.inputs.configuration_schema_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Configuration schema."
+      - name: availability_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_availability.inputs.availability_policy_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Availability model."
+      - name: pricing_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_availability.inputs.pricing_policy_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Default pricing model."
+      - name: version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_availability.inputs.version
+        type: string
+        required: false
+        sensitive: false
+        description: "Product version; defaults to 1.0."
+      - name: active
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_availability.inputs.active
+        type: boolean
+        required: false
+        sensitive: false
+        description: "Whether product is active; defaults to true so active_products is non-zero."
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_availability.inputs.effective_from
+        type: date
+        required: false
+        sensitive: false
+        description: "Start date."
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_availability.inputs.effective_to
+        type: date
+        required: false
+        sensitive: false
+        description: "End date."
+    outputs: []
+    side_effects:
+      - action.get_product_availability
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - get_product_availability
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: check_solution_availability
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.check_solution_availability
+    title: "check solution availability"
+    intent: "Run the check solution availability business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.check_solution_availability.inputs.id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.check_solution_availability.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: quote_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.check_solution_availability.inputs.quote_number
+        type: string
+        required: true
+        sensitive: false
+        description: "Human-readable quote number."
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.check_solution_availability.inputs.customer_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: Customer.
+      - name: solution_configuration_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.check_solution_availability.inputs.solution_configuration_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Solution configuration."
+      - name: configuration_version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.check_solution_availability.inputs.configuration_version
+        type: integer
+        required: true
+        sensitive: false
+        description: "Quoted configuration version."
+      - name: pricing_calculation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.check_solution_availability.inputs.pricing_calculation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Pricing calculation."
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.check_solution_availability.inputs.currency_code
+        type: string
+        required: true
+        sensitive: false
+        description: Currency.
+      - name: quote_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.check_solution_availability.inputs.quote_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Quote lifecycle status; create_draft_quote defaults to draft."
+      - name: revision_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.check_solution_availability.inputs.revision_number
+        type: integer
+        required: true
+        sensitive: false
+        description: "Revision number; starts at 1."
+      - name: created_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.check_solution_availability.inputs.created_at
+        type: datetime
+        required: true
+        sensitive: false
+        description: "Creation timestamp."
+      - name: issue_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.check_solution_availability.inputs.issue_date
+        type: date
+        required: true
+        sensitive: false
+        description: "Issue date."
+      - name: expiry_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.check_solution_availability.inputs.expiry_date
+        type: date
+        required: true
+        sensitive: false
+        description: "Expiry date."
+      - name: approval_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.check_solution_availability.inputs.approval_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Approval status; defaults to not_required."
+      - name: contract_value
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.check_solution_availability.inputs.contract_value
+        type: decimal
+        required: true
+        sensitive: false
+        description: "Contract value where determinable."
+    outputs: []
+    side_effects:
+      - action.check_solution_availability
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - check_solution_availability
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: create_product_family
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family
+    title: "create product family"
+    intent: "Run the create product family business action."
+    inputs:
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.inputs.code
+        type: string
+        required: true
+        sensitive: false
+        description: "Unique family code."
+      - name: name
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.inputs.name
+        type: string
+        required: true
+        sensitive: false
+        description: "Family name."
+      - name: display_order
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.inputs.display_order
+        type: integer
+        required: true
+        sensitive: false
+        description: "Display order; defaults to 0."
+      - name: active
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.inputs.active
+        type: boolean
+        required: true
+        sensitive: false
+        description: "Whether family is active; defaults to true."
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+      - name: parent_family_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.inputs.parent_family_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Optional parent family."
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.inputs.effective_from
+        type: date
+        required: false
+        sensitive: false
+        description: "Start date."
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.inputs.effective_to
+        type: date
+        required: false
+        sensitive: false
+        description: "End date."
+    outputs: []
+    side_effects:
+      - action.create_product_family
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - create_product_family
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: create_product_definition
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition
+    title: "create product definition"
+    intent: "Run the create product definition business action."
+    inputs:
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: product_family_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.product_family_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Product family."
+      - name: product_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.product_code
+        type: string
+        required: true
+        sensitive: false
+        description: "Unique product code; indexed for search_products."
+      - name: name
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.name
+        type: string
+        required: true
+        sensitive: false
+        description: "Product name."
+      - name: product_type_value_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.product_type_value_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Reference value classifying product type."
+      - name: lifecycle_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.lifecycle_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Lifecycle status; create_product_definition defaults to active; indexed for search filtering."
+      - name: configuration_schema_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.configuration_schema_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Configuration schema."
+      - name: version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.version
+        type: string
+        required: true
+        sensitive: false
+        description: "Product version; defaults to 1.0."
+      - name: active
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.active
+        type: boolean
+        required: true
+        sensitive: false
+        description: "Whether product is active; defaults to true so active_products is non-zero."
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+      - name: availability_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.availability_policy_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Availability model."
+      - name: pricing_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.pricing_policy_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Default pricing model."
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.effective_from
+        type: date
+        required: false
+        sensitive: false
+        description: "Start date."
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.effective_to
+        type: date
+        required: false
+        sensitive: false
+        description: "End date."
+    outputs: []
+    side_effects:
+      - action.create_product_definition
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - create_product_definition
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: create_configuration_schema
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_schema
+    title: "create configuration schema"
+    intent: "Run the create configuration schema business action."
+    inputs:
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_schema.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: schema_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_schema.inputs.schema_code
+        type: string
+        required: true
+        sensitive: false
+        description: "Unique schema code."
+      - name: name
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_schema.inputs.name
+        type: string
+        required: true
+        sensitive: false
+        description: "Schema name."
+      - name: version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_schema.inputs.version
+        type: string
+        required: true
+        sensitive: false
+        description: "Schema version."
+      - name: lifecycle_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_schema.inputs.lifecycle_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Schema lifecycle status; defaults to active."
+      - name: active
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_schema.inputs.active
+        type: boolean
+        required: true
+        sensitive: false
+        description: "Whether schema is active; defaults to true."
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_schema.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+    outputs: []
+    side_effects:
+      - action.create_configuration_schema
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - create_configuration_schema
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: create_attribute_definition
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.create_attribute_definition
+    title: "create attribute definition"
+    intent: "Run the create attribute definition business action."
+    inputs:
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_attribute_definition.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: product_family_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_attribute_definition.inputs.product_family_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Product family."
+      - name: product_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_attribute_definition.inputs.product_code
+        type: string
+        required: true
+        sensitive: false
+        description: "Unique product code; indexed for search_products."
+      - name: name
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_attribute_definition.inputs.name
+        type: string
+        required: true
+        sensitive: false
+        description: "Product name."
+      - name: product_type_value_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_attribute_definition.inputs.product_type_value_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Reference value classifying product type."
+      - name: lifecycle_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_attribute_definition.inputs.lifecycle_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Lifecycle status; create_product_definition defaults to active; indexed for search filtering."
+      - name: configuration_schema_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_attribute_definition.inputs.configuration_schema_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Configuration schema."
+      - name: version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_attribute_definition.inputs.version
+        type: string
+        required: true
+        sensitive: false
+        description: "Product version; defaults to 1.0."
+      - name: active
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_attribute_definition.inputs.active
+        type: boolean
+        required: true
+        sensitive: false
+        description: "Whether product is active; defaults to true so active_products is non-zero."
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_attribute_definition.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+      - name: availability_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_attribute_definition.inputs.availability_policy_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Availability model."
+      - name: pricing_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_attribute_definition.inputs.pricing_policy_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Default pricing model."
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_attribute_definition.inputs.effective_from
+        type: date
+        required: false
+        sensitive: false
+        description: "Start date."
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_attribute_definition.inputs.effective_to
+        type: date
+        required: false
+        sensitive: false
+        description: "End date."
+    outputs: []
+    side_effects:
+      - action.create_attribute_definition
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - create_attribute_definition
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: create_configuration_rule
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_rule
+    title: "create configuration rule"
+    intent: "Run the create configuration rule business action."
+    inputs:
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_rule.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: quote_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_rule.inputs.quote_number
+        type: string
+        required: true
+        sensitive: false
+        description: "Human-readable quote number."
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_rule.inputs.customer_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: Customer.
+      - name: solution_configuration_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_rule.inputs.solution_configuration_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Solution configuration."
+      - name: configuration_version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_rule.inputs.configuration_version
+        type: integer
+        required: true
+        sensitive: false
+        description: "Quoted configuration version."
+      - name: pricing_calculation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_rule.inputs.pricing_calculation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Pricing calculation."
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_rule.inputs.currency_code
+        type: string
+        required: true
+        sensitive: false
+        description: Currency.
+      - name: quote_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_rule.inputs.quote_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Quote lifecycle status; create_draft_quote defaults to draft."
+      - name: revision_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_rule.inputs.revision_number
+        type: integer
+        required: true
+        sensitive: false
+        description: "Revision number; starts at 1."
+      - name: approval_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_rule.inputs.approval_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Approval status; defaults to not_required."
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_rule.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+      - name: created_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_rule.inputs.created_at
+        type: datetime
+        required: false
+        sensitive: false
+        description: "Creation timestamp."
+      - name: issue_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_rule.inputs.issue_date
+        type: date
+        required: false
+        sensitive: false
+        description: "Issue date."
+      - name: expiry_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_rule.inputs.expiry_date
+        type: date
+        required: false
+        sensitive: false
+        description: "Expiry date."
+      - name: contract_value
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_configuration_rule.inputs.contract_value
+        type: decimal
+        required: false
+        sensitive: false
+        description: "Contract value where determinable."
+    outputs: []
+    side_effects:
+      - action.create_configuration_rule
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - create_configuration_rule
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: create_price_book
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book
+    title: "create price book"
+    intent: "Run the create price book business action."
+    inputs:
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: price_book_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book.inputs.price_book_code
+        type: string
+        required: true
+        sensitive: false
+        description: "Unique code."
+      - name: name
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book.inputs.name
+        type: string
+        required: true
+        sensitive: false
+        description: "Price book name."
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book.inputs.currency_code
+        type: string
+        required: true
+        sensitive: false
+        description: Currency.
+      - name: priority
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book.inputs.priority
+        type: integer
+        required: true
+        sensitive: false
+        description: "Resolution priority; defaults to 0."
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book.inputs.effective_from
+        type: date
+        required: true
+        sensitive: false
+        description: "Start date."
+      - name: version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book.inputs.version
+        type: string
+        required: true
+        sensitive: false
+        description: Version.
+      - name: active
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book.inputs.active
+        type: boolean
+        required: true
+        sensitive: false
+        description: "Whether active; defaults to true."
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book.inputs.effective_to
+        type: date
+        required: false
+        sensitive: false
+        description: "End date."
+    outputs: []
+    side_effects:
+      - action.create_price_book
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - create_price_book
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: create_price_book_entry
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book_entry
+    title: "create price book entry"
+    intent: "Run the create price book entry business action."
+    inputs:
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book_entry.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: price_book_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book_entry.inputs.price_book_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Price book."
+      - name: product_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book_entry.inputs.product_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: Product.
+      - name: pricing_model_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book_entry.inputs.pricing_model_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Pricing model."
+      - name: billing_unit_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book_entry.inputs.billing_unit_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Billing unit."
+      - name: charge_frequency
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book_entry.inputs.charge_frequency
+        type: string
+        required: true
+        sensitive: false
+        description: "Charge frequency."
+      - name: active
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book_entry.inputs.active
+        type: boolean
+        required: true
+        sensitive: false
+        description: "Whether active; defaults to true."
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book_entry.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+      - name: variant_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book_entry.inputs.variant_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Optional variant."
+      - name: unit_price
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_price_book_entry.inputs.unit_price
+        type: decimal
+        required: false
+        sensitive: false
+        description: "Unit price."
+    outputs: []
+    side_effects:
+      - action.create_price_book_entry
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - create_price_book_entry
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: create_customer
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.create_customer
+    title: "create customer"
+    intent: "Run the create customer business action."
+    inputs:
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_customer.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: legal_name
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_customer.inputs.legal_name
+        type: string
+        required: true
+        sensitive: false
+        description: "Legal name."
+      - name: organisation_type
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_customer.inputs.organisation_type
+        type: string
+        required: true
+        sensitive: false
+        description: "Customer organisation type."
+      - name: billing_currency_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_customer.inputs.billing_currency_code
+        type: string
+        required: true
+        sensitive: false
+        description: "Preferred billing currency."
+      - name: status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_customer.inputs.status
+        type: string
+        required: true
+        sensitive: false
+        description: "Customer status; create_customer defaults to active."
+      - name: active
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_customer.inputs.active
+        type: boolean
+        required: true
+        sensitive: false
+        description: "Whether customer is active; defaults to true."
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_customer.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+      - name: commercial_segment_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_customer.inputs.commercial_segment_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Commercial segment."
+    outputs: []
+    side_effects:
+      - action.create_customer
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - create_customer
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: create_solution_configuration
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.create_solution_configuration
+    title: "create solution configuration"
+    intent: "Run the create solution configuration business action."
+    inputs:
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_solution_configuration.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_solution_configuration.inputs.currency_code
+        type: string
+        required: true
+        sensitive: false
+        description: "Solution currency."
+      - name: configuration_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_solution_configuration.inputs.configuration_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Status; create_solution_configuration defaults to draft."
+      - name: version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_solution_configuration.inputs.version
+        type: integer
+        required: true
+        sensitive: false
+        description: "Configuration version; starts at 1."
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_solution_configuration.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_solution_configuration.inputs.customer_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Optional customer."
+      - name: created_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_solution_configuration.inputs.created_at
+        type: datetime
+        required: false
+        sensitive: false
+        description: "Creation timestamp."
+      - name: modified_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_solution_configuration.inputs.modified_at
+        type: datetime
+        required: false
+        sensitive: false
+        description: "Modification timestamp."
+      - name: total_indicative_amount
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_solution_configuration.inputs.total_indicative_amount
+        type: decimal
+        required: false
+        sensitive: false
+        description: "Latest indicative total."
+    outputs: []
+    side_effects:
+      - action.create_solution_configuration
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - create_solution_configuration
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: add_solution_configuration_line
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.add_solution_configuration_line
+    title: "add solution configuration line"
+    intent: "Run the add solution configuration line business action."
+    inputs:
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.add_solution_configuration_line.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.add_solution_configuration_line.inputs.currency_code
+        type: string
+        required: true
+        sensitive: false
+        description: "Solution currency."
+      - name: configuration_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.add_solution_configuration_line.inputs.configuration_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Status; create_solution_configuration defaults to draft."
+      - name: version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.add_solution_configuration_line.inputs.version
+        type: integer
+        required: true
+        sensitive: false
+        description: "Configuration version; starts at 1."
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.add_solution_configuration_line.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.add_solution_configuration_line.inputs.customer_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Optional customer."
+      - name: created_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.add_solution_configuration_line.inputs.created_at
+        type: datetime
+        required: false
+        sensitive: false
+        description: "Creation timestamp."
+      - name: modified_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.add_solution_configuration_line.inputs.modified_at
+        type: datetime
+        required: false
+        sensitive: false
+        description: "Modification timestamp."
+      - name: total_indicative_amount
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.add_solution_configuration_line.inputs.total_indicative_amount
+        type: decimal
+        required: false
+        sensitive: false
+        description: "Latest indicative total."
+    outputs: []
+    side_effects:
+      - action.add_solution_configuration_line
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - add_solution_configuration_line
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: set_solution_attribute_value
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.set_solution_attribute_value
+    title: "set solution attribute value"
+    intent: "Run the set solution attribute value business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.set_solution_attribute_value.inputs.id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.set_solution_attribute_value.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: quote_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.set_solution_attribute_value.inputs.quote_number
+        type: string
+        required: true
+        sensitive: false
+        description: "Human-readable quote number."
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.set_solution_attribute_value.inputs.customer_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: Customer.
+      - name: solution_configuration_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.set_solution_attribute_value.inputs.solution_configuration_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Solution configuration."
+      - name: configuration_version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.set_solution_attribute_value.inputs.configuration_version
+        type: integer
+        required: true
+        sensitive: false
+        description: "Quoted configuration version."
+      - name: pricing_calculation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.set_solution_attribute_value.inputs.pricing_calculation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Pricing calculation."
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.set_solution_attribute_value.inputs.currency_code
+        type: string
+        required: true
+        sensitive: false
+        description: Currency.
+      - name: quote_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.set_solution_attribute_value.inputs.quote_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Quote lifecycle status; create_draft_quote defaults to draft."
+      - name: revision_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.set_solution_attribute_value.inputs.revision_number
+        type: integer
+        required: true
+        sensitive: false
+        description: "Revision number; starts at 1."
+      - name: created_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.set_solution_attribute_value.inputs.created_at
+        type: datetime
+        required: true
+        sensitive: false
+        description: "Creation timestamp."
+      - name: issue_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.set_solution_attribute_value.inputs.issue_date
+        type: date
+        required: true
+        sensitive: false
+        description: "Issue date."
+      - name: expiry_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.set_solution_attribute_value.inputs.expiry_date
+        type: date
+        required: true
+        sensitive: false
+        description: "Expiry date."
+      - name: approval_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.set_solution_attribute_value.inputs.approval_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Approval status; defaults to not_required."
+      - name: contract_value
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.set_solution_attribute_value.inputs.contract_value
+        type: decimal
+        required: true
+        sensitive: false
+        description: "Contract value where determinable."
+    outputs: []
+    side_effects:
+      - action.set_solution_attribute_value
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - set_solution_attribute_value
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: validate_solution_configuration
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.validate_solution_configuration
+    title: "validate solution configuration"
+    intent: "Run the validate solution configuration business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.validate_solution_configuration.inputs.id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.validate_solution_configuration.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.validate_solution_configuration.inputs.customer_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Optional customer."
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.validate_solution_configuration.inputs.currency_code
+        type: string
+        required: true
+        sensitive: false
+        description: "Solution currency."
+      - name: configuration_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.validate_solution_configuration.inputs.configuration_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Status; create_solution_configuration defaults to draft."
+      - name: version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.validate_solution_configuration.inputs.version
+        type: integer
+        required: true
+        sensitive: false
+        description: "Configuration version; starts at 1."
+      - name: created_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.validate_solution_configuration.inputs.created_at
+        type: datetime
+        required: true
+        sensitive: false
+        description: "Creation timestamp."
+      - name: modified_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.validate_solution_configuration.inputs.modified_at
+        type: datetime
+        required: true
+        sensitive: false
+        description: "Modification timestamp."
+      - name: total_indicative_amount
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.validate_solution_configuration.inputs.total_indicative_amount
+        type: decimal
+        required: true
+        sensitive: false
+        description: "Latest indicative total."
+    outputs: []
+    side_effects:
+      - action.validate_solution_configuration
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - validate_solution_configuration
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: calculate_solution_price
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.calculate_solution_price
+    title: "calculate solution price"
+    intent: "Run the calculate solution price business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.calculate_solution_price.inputs.id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.calculate_solution_price.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: price_book_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.calculate_solution_price.inputs.price_book_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Price book."
+      - name: product_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.calculate_solution_price.inputs.product_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: Product.
+      - name: variant_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.calculate_solution_price.inputs.variant_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Optional variant."
+      - name: pricing_model_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.calculate_solution_price.inputs.pricing_model_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Pricing model."
+      - name: unit_price
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.calculate_solution_price.inputs.unit_price
+        type: decimal
+        required: true
+        sensitive: false
+        description: "Unit price."
+      - name: billing_unit_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.calculate_solution_price.inputs.billing_unit_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Billing unit."
+      - name: charge_frequency
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.calculate_solution_price.inputs.charge_frequency
+        type: string
+        required: true
+        sensitive: false
+        description: "Charge frequency."
+      - name: active
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.calculate_solution_price.inputs.active
+        type: boolean
+        required: true
+        sensitive: false
+        description: "Whether active; defaults to true."
+    outputs: []
+    side_effects:
+      - action.calculate_solution_price
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - calculate_solution_price
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: evaluate_solution_availability
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.evaluate_solution_availability
+    title: "evaluate solution availability"
+    intent: "Run the evaluate solution availability business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.evaluate_solution_availability.inputs.id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.evaluate_solution_availability.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: quote_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.evaluate_solution_availability.inputs.quote_number
+        type: string
+        required: true
+        sensitive: false
+        description: "Human-readable quote number."
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.evaluate_solution_availability.inputs.customer_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: Customer.
+      - name: solution_configuration_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.evaluate_solution_availability.inputs.solution_configuration_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Solution configuration."
+      - name: configuration_version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.evaluate_solution_availability.inputs.configuration_version
+        type: integer
+        required: true
+        sensitive: false
+        description: "Quoted configuration version."
+      - name: pricing_calculation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.evaluate_solution_availability.inputs.pricing_calculation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Pricing calculation."
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.evaluate_solution_availability.inputs.currency_code
+        type: string
+        required: true
+        sensitive: false
+        description: Currency.
+      - name: quote_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.evaluate_solution_availability.inputs.quote_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Quote lifecycle status; create_draft_quote defaults to draft."
+      - name: revision_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.evaluate_solution_availability.inputs.revision_number
+        type: integer
+        required: true
+        sensitive: false
+        description: "Revision number; starts at 1."
+      - name: created_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.evaluate_solution_availability.inputs.created_at
+        type: datetime
+        required: true
+        sensitive: false
+        description: "Creation timestamp."
+      - name: issue_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.evaluate_solution_availability.inputs.issue_date
+        type: date
+        required: true
+        sensitive: false
+        description: "Issue date."
+      - name: expiry_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.evaluate_solution_availability.inputs.expiry_date
+        type: date
+        required: true
+        sensitive: false
+        description: "Expiry date."
+      - name: approval_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.evaluate_solution_availability.inputs.approval_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Approval status; defaults to not_required."
+      - name: contract_value
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.evaluate_solution_availability.inputs.contract_value
+        type: decimal
+        required: true
+        sensitive: false
+        description: "Contract value where determinable."
+    outputs: []
+    side_effects:
+      - action.evaluate_solution_availability
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - evaluate_solution_availability
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: determine_approval_requirements
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.determine_approval_requirements
+    title: "determine approval requirements"
+    intent: "Run the determine approval requirements business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.determine_approval_requirements.inputs.id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.determine_approval_requirements.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: quote_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.determine_approval_requirements.inputs.quote_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: Quote.
+      - name: approval_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.determine_approval_requirements.inputs.approval_policy_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Approval policy."
+      - name: request_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.determine_approval_requirements.inputs.request_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Request status; submit_quote_for_approval defaults to pending."
+      - name: requested_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.determine_approval_requirements.inputs.requested_at
+        type: datetime
+        required: true
+        sensitive: false
+        description: "Request timestamp."
+      - name: requested_by
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.determine_approval_requirements.inputs.requested_by
+        type: string
+        required: true
+        sensitive: false
+        description: "Requester identity."
+    outputs: []
+    side_effects:
+      - action.determine_approval_requirements
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - determine_approval_requirements
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: create_draft_quote
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.create_draft_quote
+    title: "create draft quote"
+    intent: "Run the create draft quote business action."
+    inputs:
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_draft_quote.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: quote_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_draft_quote.inputs.quote_number
+        type: string
+        required: true
+        sensitive: false
+        description: "Human-readable quote number."
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_draft_quote.inputs.customer_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: Customer.
+      - name: solution_configuration_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_draft_quote.inputs.solution_configuration_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Solution configuration."
+      - name: configuration_version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_draft_quote.inputs.configuration_version
+        type: integer
+        required: true
+        sensitive: false
+        description: "Quoted configuration version."
+      - name: pricing_calculation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_draft_quote.inputs.pricing_calculation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Pricing calculation."
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_draft_quote.inputs.currency_code
+        type: string
+        required: true
+        sensitive: false
+        description: Currency.
+      - name: quote_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_draft_quote.inputs.quote_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Quote lifecycle status; create_draft_quote defaults to draft."
+      - name: revision_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_draft_quote.inputs.revision_number
+        type: integer
+        required: true
+        sensitive: false
+        description: "Revision number; starts at 1."
+      - name: approval_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_draft_quote.inputs.approval_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Approval status; defaults to not_required."
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_draft_quote.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+      - name: created_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_draft_quote.inputs.created_at
+        type: datetime
+        required: false
+        sensitive: false
+        description: "Creation timestamp."
+      - name: issue_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_draft_quote.inputs.issue_date
+        type: date
+        required: false
+        sensitive: false
+        description: "Issue date."
+      - name: expiry_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_draft_quote.inputs.expiry_date
+        type: date
+        required: false
+        sensitive: false
+        description: "Expiry date."
+      - name: contract_value
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_draft_quote.inputs.contract_value
+        type: decimal
+        required: false
+        sensitive: false
+        description: "Contract value where determinable."
+    outputs: []
+    side_effects:
+      - action.create_draft_quote
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - create_draft_quote
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: submit_quote_for_approval
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.submit_quote_for_approval
+    title: "submit quote for approval"
+    intent: "Run the submit quote for approval business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.submit_quote_for_approval.inputs.id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.submit_quote_for_approval.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: quote_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.submit_quote_for_approval.inputs.quote_number
+        type: string
+        required: true
+        sensitive: false
+        description: "Human-readable quote number."
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.submit_quote_for_approval.inputs.customer_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: Customer.
+      - name: solution_configuration_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.submit_quote_for_approval.inputs.solution_configuration_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Solution configuration."
+      - name: configuration_version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.submit_quote_for_approval.inputs.configuration_version
+        type: integer
+        required: true
+        sensitive: false
+        description: "Quoted configuration version."
+      - name: pricing_calculation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.submit_quote_for_approval.inputs.pricing_calculation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Pricing calculation."
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.submit_quote_for_approval.inputs.currency_code
+        type: string
+        required: true
+        sensitive: false
+        description: Currency.
+      - name: quote_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.submit_quote_for_approval.inputs.quote_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Quote lifecycle status; create_draft_quote defaults to draft."
+      - name: revision_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.submit_quote_for_approval.inputs.revision_number
+        type: integer
+        required: true
+        sensitive: false
+        description: "Revision number; starts at 1."
+      - name: created_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.submit_quote_for_approval.inputs.created_at
+        type: datetime
+        required: true
+        sensitive: false
+        description: "Creation timestamp."
+      - name: issue_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.submit_quote_for_approval.inputs.issue_date
+        type: date
+        required: true
+        sensitive: false
+        description: "Issue date."
+      - name: expiry_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.submit_quote_for_approval.inputs.expiry_date
+        type: date
+        required: true
+        sensitive: false
+        description: "Expiry date."
+      - name: approval_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.submit_quote_for_approval.inputs.approval_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Approval status; defaults to not_required."
+      - name: contract_value
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.submit_quote_for_approval.inputs.contract_value
+        type: decimal
+        required: true
+        sensitive: false
+        description: "Contract value where determinable."
+    outputs: []
+    side_effects:
+      - action.submit_quote_for_approval
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - submit_quote_for_approval
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: record_approval_decision
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.record_approval_decision
+    title: "record approval decision"
+    intent: "Run the record approval decision business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.record_approval_decision.inputs.id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.record_approval_decision.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: quote_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.record_approval_decision.inputs.quote_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: Quote.
+      - name: approval_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.record_approval_decision.inputs.approval_policy_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Approval policy."
+      - name: request_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.record_approval_decision.inputs.request_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Request status; submit_quote_for_approval defaults to pending."
+      - name: requested_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.record_approval_decision.inputs.requested_at
+        type: datetime
+        required: true
+        sensitive: false
+        description: "Request timestamp."
+      - name: requested_by
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.record_approval_decision.inputs.requested_by
+        type: string
+        required: true
+        sensitive: false
+        description: "Requester identity."
+    outputs: []
+    side_effects:
+      - action.record_approval_decision
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - record_approval_decision
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: issue_quote
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.issue_quote
+    title: "issue quote"
+    intent: "Run the issue quote business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.issue_quote.inputs.id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.issue_quote.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: quote_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.issue_quote.inputs.quote_number
+        type: string
+        required: true
+        sensitive: false
+        description: "Human-readable quote number."
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.issue_quote.inputs.customer_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: Customer.
+      - name: solution_configuration_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.issue_quote.inputs.solution_configuration_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Solution configuration."
+      - name: configuration_version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.issue_quote.inputs.configuration_version
+        type: integer
+        required: true
+        sensitive: false
+        description: "Quoted configuration version."
+      - name: pricing_calculation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.issue_quote.inputs.pricing_calculation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Pricing calculation."
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.issue_quote.inputs.currency_code
+        type: string
+        required: true
+        sensitive: false
+        description: Currency.
+      - name: quote_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.issue_quote.inputs.quote_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Quote lifecycle status; create_draft_quote defaults to draft."
+      - name: revision_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.issue_quote.inputs.revision_number
+        type: integer
+        required: true
+        sensitive: false
+        description: "Revision number; starts at 1."
+      - name: created_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.issue_quote.inputs.created_at
+        type: datetime
+        required: true
+        sensitive: false
+        description: "Creation timestamp."
+      - name: issue_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.issue_quote.inputs.issue_date
+        type: date
+        required: true
+        sensitive: false
+        description: "Issue date."
+      - name: expiry_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.issue_quote.inputs.expiry_date
+        type: date
+        required: true
+        sensitive: false
+        description: "Expiry date."
+      - name: approval_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.issue_quote.inputs.approval_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Approval status; defaults to not_required."
+      - name: contract_value
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.issue_quote.inputs.contract_value
+        type: decimal
+        required: true
+        sensitive: false
+        description: "Contract value where determinable."
+    outputs: []
+    side_effects:
+      - action.issue_quote
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - issue_quote
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: accept_quote
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.accept_quote
+    title: "accept quote"
+    intent: "Run the accept quote business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.accept_quote.inputs.id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.accept_quote.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: quote_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.accept_quote.inputs.quote_number
+        type: string
+        required: true
+        sensitive: false
+        description: "Human-readable quote number."
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.accept_quote.inputs.customer_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: Customer.
+      - name: solution_configuration_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.accept_quote.inputs.solution_configuration_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Solution configuration."
+      - name: configuration_version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.accept_quote.inputs.configuration_version
+        type: integer
+        required: true
+        sensitive: false
+        description: "Quoted configuration version."
+      - name: pricing_calculation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.accept_quote.inputs.pricing_calculation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Pricing calculation."
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.accept_quote.inputs.currency_code
+        type: string
+        required: true
+        sensitive: false
+        description: Currency.
+      - name: quote_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.accept_quote.inputs.quote_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Quote lifecycle status; create_draft_quote defaults to draft."
+      - name: revision_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.accept_quote.inputs.revision_number
+        type: integer
+        required: true
+        sensitive: false
+        description: "Revision number; starts at 1."
+      - name: created_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.accept_quote.inputs.created_at
+        type: datetime
+        required: true
+        sensitive: false
+        description: "Creation timestamp."
+      - name: issue_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.accept_quote.inputs.issue_date
+        type: date
+        required: true
+        sensitive: false
+        description: "Issue date."
+      - name: expiry_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.accept_quote.inputs.expiry_date
+        type: date
+        required: true
+        sensitive: false
+        description: "Expiry date."
+      - name: approval_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.accept_quote.inputs.approval_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Approval status; defaults to not_required."
+      - name: contract_value
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.accept_quote.inputs.contract_value
+        type: decimal
+        required: true
+        sensitive: false
+        description: "Contract value where determinable."
+    outputs: []
+    side_effects:
+      - action.accept_quote
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - accept_quote
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: create_order_from_accepted_quote
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.create_order_from_accepted_quote
+    title: "create order from accepted quote"
+    intent: "Run the create order from accepted quote business action."
+    inputs:
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_order_from_accepted_quote.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: order_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_order_from_accepted_quote.inputs.order_number
+        type: string
+        required: true
+        sensitive: false
+        description: "Human-readable order number."
+      - name: accepted_quote_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_order_from_accepted_quote.inputs.accepted_quote_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Accepted quote."
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_order_from_accepted_quote.inputs.customer_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: Customer.
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_order_from_accepted_quote.inputs.currency_code
+        type: string
+        required: true
+        sensitive: false
+        description: Currency.
+      - name: order_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_order_from_accepted_quote.inputs.order_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Order status; create_order_from_accepted_quote defaults to created."
+      - name: acceptance_timestamp
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_order_from_accepted_quote.inputs.acceptance_timestamp
+        type: datetime
+        required: true
+        sensitive: false
+        description: "Quote acceptance timestamp."
+      - name: fulfilment_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_order_from_accepted_quote.inputs.fulfilment_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Fulfilment status; defaults to not_started."
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_order_from_accepted_quote.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+    outputs: []
+    side_effects:
+      - action.create_order_from_accepted_quote
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - create_order_from_accepted_quote
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: reserve_solution_capacity
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.reserve_solution_capacity
+    title: "reserve solution capacity"
+    intent: "Run the reserve solution capacity business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.reserve_solution_capacity.inputs.id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Stable identifier."
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.reserve_solution_capacity.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: quote_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.reserve_solution_capacity.inputs.quote_number
+        type: string
+        required: true
+        sensitive: false
+        description: "Human-readable quote number."
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.reserve_solution_capacity.inputs.customer_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: Customer.
+      - name: solution_configuration_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.reserve_solution_capacity.inputs.solution_configuration_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Solution configuration."
+      - name: configuration_version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.reserve_solution_capacity.inputs.configuration_version
+        type: integer
+        required: true
+        sensitive: false
+        description: "Quoted configuration version."
+      - name: pricing_calculation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.reserve_solution_capacity.inputs.pricing_calculation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Pricing calculation."
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.reserve_solution_capacity.inputs.currency_code
+        type: string
+        required: true
+        sensitive: false
+        description: Currency.
+      - name: quote_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.reserve_solution_capacity.inputs.quote_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Quote lifecycle status; create_draft_quote defaults to draft."
+      - name: revision_number
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.reserve_solution_capacity.inputs.revision_number
+        type: integer
+        required: true
+        sensitive: false
+        description: "Revision number; starts at 1."
+      - name: created_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.reserve_solution_capacity.inputs.created_at
+        type: datetime
+        required: true
+        sensitive: false
+        description: "Creation timestamp."
+      - name: issue_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.reserve_solution_capacity.inputs.issue_date
+        type: date
+        required: true
+        sensitive: false
+        description: "Issue date."
+      - name: expiry_date
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.reserve_solution_capacity.inputs.expiry_date
+        type: date
+        required: true
+        sensitive: false
+        description: "Expiry date."
+      - name: approval_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.reserve_solution_capacity.inputs.approval_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Approval status; defaults to not_required."
+      - name: contract_value
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.reserve_solution_capacity.inputs.contract_value
+        type: decimal
+        required: true
+        sensitive: false
+        description: "Contract value where determinable."
+    outputs: []
+    side_effects:
+      - action.reserve_solution_capacity
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - reserve_solution_capacity
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: release_capacity_reservation
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.release_capacity_reservation
+    title: "release capacity reservation"
+    intent: "Run the release capacity reservation business action."
+    inputs: []
+    outputs: []
+    side_effects:
+      - action.release_capacity_reservation
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - release_capacity_reservation
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: create_fulfilment_request
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.create_fulfilment_request
+    title: "create fulfilment request"
+    intent: "Run the create fulfilment request business action."
+    inputs:
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_fulfilment_request.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Owning organisation."
+      - name: order_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_fulfilment_request.inputs.order_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: Order.
+      - name: fulfilment_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_fulfilment_request.inputs.fulfilment_policy_id
+        type: uuid
+        required: true
+        sensitive: false
+        description: "Fulfilment policy."
+      - name: request_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_fulfilment_request.inputs.request_status
+        type: string
+        required: true
+        sensitive: false
+        description: "Request status; create_fulfilment_request defaults to open."
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_fulfilment_request.inputs.id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Stable identifier."
+      - name: order_line_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_fulfilment_request.inputs.order_line_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Order line."
+      - name: requested_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_fulfilment_request.inputs.requested_at
+        type: datetime
+        required: false
+        sensitive: false
+        description: "Request timestamp."
+    outputs: []
+    side_effects:
+      - action.create_fulfilment_request
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - create_fulfilment_request
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+  - id: update_fulfilment_status
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.update_fulfilment_status
+    title: "update fulfilment status"
+    intent: "Run the update fulfilment status business action."
+    inputs:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.update_fulfilment_status.inputs.id
+        type: string
+        required: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.update_fulfilment_status.inputs.organisation_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Owning organisation."
+      - name: order_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.update_fulfilment_status.inputs.order_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: Order.
+      - name: order_line_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.update_fulfilment_status.inputs.order_line_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Order line."
+      - name: fulfilment_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.update_fulfilment_status.inputs.fulfilment_policy_id
+        type: uuid
+        required: false
+        sensitive: false
+        description: "Fulfilment policy."
+      - name: request_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.update_fulfilment_status.inputs.request_status
+        type: string
+        required: false
+        sensitive: false
+        description: "Request status; create_fulfilment_request defaults to open."
+      - name: requested_at
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.update_fulfilment_status.inputs.requested_at
+        type: datetime
+        required: false
+        sensitive: false
+        description: "Request timestamp."
+    outputs: []
+    side_effects:
+      - action.update_fulfilment_status
+    risk: medium
+    approval: policy-driven
+    backing:
+      actions:
+        - update_fulfilment_status
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true

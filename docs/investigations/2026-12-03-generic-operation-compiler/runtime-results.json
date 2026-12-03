@@ -1,0 +1,108 @@
+{
+  "empty": {
+    "items": [],
+    "limit": 0,
+    "offset": 0,
+    "total": 0
+  },
+  "family": {
+    "active": true,
+    "code": "FAMILY-A",
+    "display_order": 0,
+    "effective_from": null,
+    "effective_to": null,
+    "id": "f32584cf-6a27-4e21-ae87-0045a8c3e081",
+    "name": "Family A",
+    "organisation_id": "11111111-1111-4111-8111-111111111111",
+    "parent_family_id": null
+  },
+  "fetched": {
+    "active": true,
+    "availability_policy_id": null,
+    "configuration_schema_id": "11111111-1111-4111-8111-111111111111",
+    "effective_from": null,
+    "effective_to": null,
+    "id": "33e9ec36-445d-4e0e-ae9b-2225b0188e99",
+    "lifecycle_status": "published",
+    "name": "Product A",
+    "organisation_id": "11111111-1111-4111-8111-111111111111",
+    "pricing_policy_id": null,
+    "product_code": "PRODUCT-A",
+    "product_family_id": "f32584cf-6a27-4e21-ae87-0045a8c3e081",
+    "product_type_value_id": "11111111-1111-4111-8111-111111111111",
+    "variants": [
+      {
+        "active": true,
+        "id": "44444444-4444-4444-8444-444444444444",
+        "name": "Variant",
+        "variant_code": "VARIANT"
+      }
+    ],
+    "version": "1"
+  },
+  "page": {
+    "items": [
+      {
+        "active": true,
+        "code": "FAMILY-B",
+        "display_order": 0,
+        "id": "f1c5fcd9-4d14-424f-bb8e-45d5576830a9",
+        "name": "Family B"
+      }
+    ],
+    "limit": 1,
+    "offset": 0,
+    "total": 2
+  },
+  "product": {
+    "active": true,
+    "availability_policy_id": null,
+    "configuration_schema_id": "11111111-1111-4111-8111-111111111111",
+    "effective_from": null,
+    "effective_to": null,
+    "id": "33e9ec36-445d-4e0e-ae9b-2225b0188e99",
+    "lifecycle_status": "active",
+    "name": "Product A",
+    "organisation_id": "11111111-1111-4111-8111-111111111111",
+    "pricing_policy_id": null,
+    "product_code": "PRODUCT-A",
+    "product_family_id": "f32584cf-6a27-4e21-ae87-0045a8c3e081",
+    "product_type_value_id": "11111111-1111-4111-8111-111111111111",
+    "version": "1"
+  },
+  "published": {
+    "active": true,
+    "lifecycle_status": "published",
+    "name": "Product A",
+    "product_code": "PRODUCT-A",
+    "product_definition_id": "33e9ec36-445d-4e0e-ae9b-2225b0188e99",
+    "version": "1"
+  },
+  "search": {
+    "items": [
+      {
+        "active": true,
+        "id": "33e9ec36-445d-4e0e-ae9b-2225b0188e99",
+        "lifecycle_status": "published",
+        "name": "Product A",
+        "product_code": "PRODUCT-A",
+        "product_family_id": "f32584cf-6a27-4e21-ae87-0045a8c3e081",
+        "version": "1"
+      }
+    ],
+    "limit": 1,
+    "offset": 0,
+    "total": 1
+  },
+  "updated": {
+    "active": true,
+    "code": "FAMILY-A",
+    "display_order": 0,
+    "effective_from": null,
+    "effective_to": null,
+    "id": "f32584cf-6a27-4e21-ae87-0045a8c3e081",
+    "name": "Family A revised",
+    "organisation_id": "11111111-1111-4111-8111-111111111111",
+    "parent_family_id": null
+  }
+}

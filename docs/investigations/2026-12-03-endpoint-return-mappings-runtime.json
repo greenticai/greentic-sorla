@@ -1,0 +1,491 @@
+{
+  "created": {
+    "action": null,
+    "endpoint_id": "create_record",
+    "ok": true,
+    "result": {
+      "active": true,
+      "code": "alpha",
+      "created_at": "1796310735",
+      "id": "8b92a543-9e5f-42ca-83f0-3bc86b55d33f",
+      "lifecycle_status": "draft",
+      "name": "Alpha",
+      "organisation_id": "11111111-1111-4111-8111-111111111111",
+      "parent_id": null
+    }
+  },
+  "empty": {
+    "action": null,
+    "endpoint_id": "search_records",
+    "ok": true,
+    "result": {
+      "items": [],
+      "limit": 0,
+      "offset": 0,
+      "total": 0
+    }
+  },
+  "fetched": {
+    "action": null,
+    "endpoint_id": "get_record",
+    "ok": true,
+    "result": {
+      "active": true,
+      "code": "alpha",
+      "created_at": "1796310735",
+      "id": "8b92a543-9e5f-42ca-83f0-3bc86b55d33f",
+      "lifecycle_status": "draft",
+      "name": "Alpha",
+      "organisation_id": "11111111-1111-4111-8111-111111111111",
+      "parent_id": null,
+      "stored_version": 1
+    }
+  },
+  "listed": {
+    "action": null,
+    "endpoint_id": "list_records",
+    "ok": true,
+    "result": {
+      "items": [
+        {
+          "active": true,
+          "code": "alpha",
+          "created_at": "1796310735",
+          "id": "8b92a543-9e5f-42ca-83f0-3bc86b55d33f",
+          "lifecycle_status": "published",
+          "name": "Beta",
+          "organisation_id": "11111111-1111-4111-8111-111111111111",
+          "parent_id": null
+        }
+      ],
+      "limit": 1,
+      "offset": 0,
+      "total": 1
+    }
+  },
+  "missing_record": "error",
+  "normalized_answers": {
+    "agent_endpoints": {
+      "items": [
+        {
+          "execution": {
+            "kind": "record_mutation",
+            "return": {
+              "active": "$steps.persisted.record.data.active",
+              "code": "$steps.persisted.record.data.code",
+              "created_at": "$steps.persisted.record.data.created_at",
+              "id": "$steps.persisted.record.data.id",
+              "lifecycle_status": "$steps.persisted.record.data.lifecycle_status",
+              "name": "$steps.persisted.record.data.name",
+              "organisation_id": "$steps.persisted.record.data.organisation_id",
+              "parent_id": "$steps.persisted.record.data.parent_id"
+            },
+            "steps": [
+              {
+                "as": "persisted",
+                "collection": "records",
+                "entity": "Record",
+                "input": {
+                  "active": true,
+                  "code": "$input.code",
+                  "created_at": "$now",
+                  "id": "$generated.uuid",
+                  "lifecycle_status": "draft",
+                  "name": "$input.name",
+                  "organisation_id": "$input.organisation_id",
+                  "parent_id": {
+                    "coalesce": [
+                      "$input.parent_id",
+                      null
+                    ]
+                  }
+                },
+                "op": "create"
+              }
+            ]
+          },
+          "id": "create_record",
+          "outputs": [
+            {
+              "name": "id",
+              "type": "uuid"
+            },
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "active",
+              "type": "boolean"
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp"
+            },
+            {
+              "name": "organisation_id",
+              "type": "uuid"
+            },
+            {
+              "name": "code",
+              "type": "string"
+            },
+            {
+              "name": "parent_id",
+              "type": "uuid"
+            },
+            {
+              "name": "lifecycle_status",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "execution": {
+            "kind": "record_query",
+            "return": {
+              "active": "$steps.persisted.data.active",
+              "code": "$steps.persisted.data.code",
+              "created_at": "$steps.persisted.data.created_at",
+              "id": "$steps.persisted.data.id",
+              "lifecycle_status": "$steps.persisted.data.lifecycle_status",
+              "name": "$steps.persisted.data.name",
+              "organisation_id": "$steps.persisted.data.organisation_id",
+              "parent_id": "$steps.persisted.data.parent_id",
+              "stored_version": "$steps.persisted.version"
+            },
+            "steps": [
+              {
+                "as": "persisted",
+                "collection": "records",
+                "entity": "Record",
+                "op": "find_one",
+                "required": true,
+                "where": {
+                  "id": "$input.id"
+                }
+              }
+            ]
+          },
+          "id": "get_record",
+          "outputs": [
+            {
+              "name": "id",
+              "type": "uuid"
+            },
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "active",
+              "type": "boolean"
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp"
+            },
+            {
+              "name": "organisation_id",
+              "type": "uuid"
+            },
+            {
+              "name": "code",
+              "type": "string"
+            },
+            {
+              "name": "parent_id",
+              "type": "uuid"
+            },
+            {
+              "name": "lifecycle_status",
+              "type": "string"
+            },
+            {
+              "name": "stored_version",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "execution": {
+            "kind": "record_mutation",
+            "return": {
+              "name": "$steps.updated.records.0.data.name",
+              "updated_count": "$steps.updated.updated_count"
+            },
+            "steps": [
+              {
+                "as": "updated",
+                "collection": "records",
+                "entity": "Record",
+                "op": "update_where",
+                "set": {
+                  "name": "$input.name"
+                },
+                "where": {
+                  "id": "$input.id"
+                }
+              }
+            ]
+          },
+          "id": "update_record",
+          "outputs": [
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "updated_count",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "execution": {
+            "kind": "record_mutation",
+            "return": {
+              "id": "$steps.updated.records.0.id",
+              "lifecycle_status": "$steps.updated.records.0.data.lifecycle_status",
+              "updated_count": "$steps.updated.updated_count"
+            },
+            "steps": [
+              {
+                "as": "updated",
+                "collection": "records",
+                "entity": "Record",
+                "op": "update_where",
+                "set": {
+                  "lifecycle_status": "published"
+                },
+                "where": {
+                  "id": "$input.id"
+                }
+              }
+            ]
+          },
+          "id": "publish_record",
+          "outputs": [
+            {
+              "name": "id",
+              "type": "uuid"
+            },
+            {
+              "name": "lifecycle_status",
+              "type": "string"
+            },
+            {
+              "name": "updated_count",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "execution": {
+            "kind": "record_query",
+            "return": {
+              "items": "$steps.listed.items",
+              "limit": "$steps.listed.limit",
+              "offset": "$steps.listed.offset",
+              "total": "$steps.listed.total"
+            },
+            "steps": [
+              {
+                "as": "listed",
+                "collection": "records",
+                "entity": "Record",
+                "limit": "$input.limit",
+                "offset": "$input.offset",
+                "op": "query",
+                "order_by": [
+                  {
+                    "direction": "asc",
+                    "field": "name"
+                  }
+                ],
+                "where": {}
+              }
+            ]
+          },
+          "id": "list_records",
+          "outputs": [
+            {
+              "name": "items",
+              "type": "array"
+            },
+            {
+              "name": "limit",
+              "type": "integer"
+            },
+            {
+              "name": "offset",
+              "type": "integer"
+            },
+            {
+              "name": "total",
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "execution": {
+            "kind": "record_query",
+            "return": {
+              "items": "$steps.listed.items",
+              "limit": "$steps.listed.limit",
+              "offset": "$steps.listed.offset",
+              "total": "$steps.listed.total"
+            },
+            "steps": [
+              {
+                "as": "listed",
+                "collection": "records",
+                "entity": "Record",
+                "limit": "$input.limit",
+                "offset": "$input.offset",
+                "op": "query",
+                "where": {
+                  "name": "$input.name"
+                }
+              }
+            ]
+          },
+          "id": "search_records",
+          "outputs": [
+            {
+              "name": "items",
+              "type": "array"
+            },
+            {
+              "name": "limit",
+              "type": "integer"
+            },
+            {
+              "name": "offset",
+              "type": "integer"
+            },
+            {
+              "name": "total",
+              "type": "integer"
+            }
+          ]
+        }
+      ]
+    },
+    "records": {
+      "items": [
+        {
+          "fields": [
+            {
+              "name": "id",
+              "type": "uuid"
+            },
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "active",
+              "type": "boolean"
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp"
+            },
+            {
+              "name": "organisation_id",
+              "type": "uuid"
+            },
+            {
+              "name": "code",
+              "type": "string"
+            },
+            {
+              "name": "parent_id",
+              "type": "uuid"
+            },
+            {
+              "name": "lifecycle_status",
+              "type": "string"
+            }
+          ],
+          "name": "Record"
+        }
+      ]
+    }
+  },
+  "page": {
+    "action": null,
+    "endpoint_id": "list_records",
+    "ok": true,
+    "result": {
+      "items": [
+        {
+          "active": true,
+          "code": "gamma",
+          "created_at": "1796310735",
+          "id": "2b6a3573-4599-4acb-94c6-c9df82b601ea",
+          "lifecycle_status": "draft",
+          "name": "Gamma",
+          "organisation_id": "11111111-1111-4111-8111-111111111111",
+          "parent_id": null
+        }
+      ],
+      "limit": 1,
+      "offset": 1,
+      "total": 2
+    }
+  },
+  "past_end": {
+    "action": null,
+    "endpoint_id": "list_records",
+    "ok": true,
+    "result": {
+      "items": [],
+      "limit": 1,
+      "offset": 2,
+      "total": 2
+    }
+  },
+  "published": {
+    "action": null,
+    "endpoint_id": "publish_record",
+    "ok": true,
+    "result": {
+      "id": "8b92a543-9e5f-42ca-83f0-3bc86b55d33f",
+      "lifecycle_status": "published",
+      "updated_count": 1
+    }
+  },
+  "searched": {
+    "action": null,
+    "endpoint_id": "search_records",
+    "ok": true,
+    "result": {
+      "items": [
+        {
+          "active": true,
+          "code": "alpha",
+          "created_at": "1796310735",
+          "id": "8b92a543-9e5f-42ca-83f0-3bc86b55d33f",
+          "lifecycle_status": "published",
+          "name": "Beta",
+          "organisation_id": "11111111-1111-4111-8111-111111111111",
+          "parent_id": null
+        }
+      ],
+      "limit": 1,
+      "offset": 0,
+      "total": 1
+    }
+  },
+  "updated": {
+    "action": null,
+    "endpoint_id": "update_record",
+    "ok": true,
+    "result": {
+      "name": "Beta",
+      "updated_count": 1
+    }
+  }
+}

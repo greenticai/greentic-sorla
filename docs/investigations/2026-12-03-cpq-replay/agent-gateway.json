@@ -1,0 +1,3905 @@
+{
+  "schema": "greentic.sorla.agent-gateway.v1",
+  "package": {
+    "name": "prompt-generated-sor",
+    "version": "0.1.0",
+    "ir_version": "0.1",
+    "ir_hash": "f4e030f7590b06226313c0ac906f9284b508b9ae38ed4cc6e9f6573c9542b44b"
+  },
+  "record_hierarchy": [
+    {
+      "record": "approval_request",
+      "main": false,
+      "parents": [
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        },
+        {
+          "record": "quote",
+          "field": "quote_id"
+        }
+      ]
+    },
+    {
+      "record": "configuration_schema",
+      "main": false,
+      "parents": [
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        }
+      ]
+    },
+    {
+      "record": "customer",
+      "main": false,
+      "parents": [
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        }
+      ]
+    },
+    {
+      "record": "fulfilment_request",
+      "main": false,
+      "parents": [
+        {
+          "record": "order",
+          "field": "order_id"
+        },
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        }
+      ]
+    },
+    {
+      "record": "order",
+      "main": false,
+      "parents": [
+        {
+          "record": "customer",
+          "field": "customer_id"
+        },
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        }
+      ]
+    },
+    {
+      "record": "organisation",
+      "main": true
+    },
+    {
+      "record": "price_book",
+      "main": false,
+      "parents": [
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        }
+      ]
+    },
+    {
+      "record": "price_book_entry",
+      "main": false,
+      "parents": [
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        },
+        {
+          "record": "price_book",
+          "field": "price_book_id"
+        }
+      ]
+    },
+    {
+      "record": "pricing_calculation",
+      "main": false,
+      "parents": [
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        },
+        {
+          "record": "solution_configuration",
+          "field": "solution_configuration_id"
+        }
+      ]
+    },
+    {
+      "record": "product_definition",
+      "main": false,
+      "parents": [
+        {
+          "record": "configuration_schema",
+          "field": "configuration_schema_id"
+        },
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        },
+        {
+          "record": "product_family",
+          "field": "product_family_id"
+        }
+      ]
+    },
+    {
+      "record": "product_family",
+      "main": false,
+      "parents": [
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        }
+      ]
+    },
+    {
+      "record": "product_variant",
+      "main": false,
+      "parents": [
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        }
+      ]
+    },
+    {
+      "record": "quote",
+      "main": false,
+      "parents": [
+        {
+          "record": "customer",
+          "field": "customer_id"
+        },
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        },
+        {
+          "record": "pricing_calculation",
+          "field": "pricing_calculation_id"
+        },
+        {
+          "record": "solution_configuration",
+          "field": "solution_configuration_id"
+        }
+      ]
+    },
+    {
+      "record": "solution_configuration",
+      "main": false,
+      "parents": [
+        {
+          "record": "customer",
+          "field": "customer_id"
+        },
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        }
+      ]
+    }
+  ],
+  "endpoints": [
+    {
+      "id": "accept_quote",
+      "endpoint_id": "accept_quote",
+      "operation_id": "accept_quote",
+      "operation": "query",
+      "method": "POST",
+      "path": "/v1/agent/quotes/query/accept_quote",
+      "entity": "quote",
+      "collection": "quotes",
+      "provider_binding": "store",
+      "title": "accept quote",
+      "intent": "Run the accept quote business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "approval_status": {
+            "description": "Approval status; defaults to not_required.",
+            "type": "string"
+          },
+          "configuration_version": {
+            "description": "Quoted configuration version.",
+            "type": "integer"
+          },
+          "contract_value": {
+            "description": "Contract value where determinable.",
+            "type": "number"
+          },
+          "created_at": {
+            "description": "Creation timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency_code": {
+            "description": "Currency.",
+            "type": "string"
+          },
+          "customer_id": {
+            "description": "Customer.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "expiry_date": {
+            "description": "Expiry date.",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "issue_date": {
+            "description": "Issue date.",
+            "format": "date",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_calculation_id": {
+            "description": "Pricing calculation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "quote_number": {
+            "description": "Human-readable quote number.",
+            "type": "string"
+          },
+          "quote_status": {
+            "description": "Quote lifecycle status; create_draft_quote defaults to draft.",
+            "type": "string"
+          },
+          "revision_number": {
+            "description": "Revision number; starts at 1.",
+            "type": "integer"
+          },
+          "solution_configuration_id": {
+            "description": "Solution configuration.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_status",
+          "configuration_version",
+          "contract_value",
+          "created_at",
+          "currency_code",
+          "customer_id",
+          "expiry_date",
+          "id",
+          "issue_date",
+          "organisation_id",
+          "pricing_calculation_id",
+          "quote_number",
+          "quote_status",
+          "revision_number",
+          "solution_configuration_id"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "approval_status",
+        "configuration_version",
+        "contract_value",
+        "created_at",
+        "currency_code",
+        "customer_id",
+        "expiry_date",
+        "id",
+        "issue_date",
+        "organisation_id",
+        "pricing_calculation_id",
+        "quote_number",
+        "quote_status",
+        "revision_number",
+        "solution_configuration_id"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.accept_quote"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "add_solution_configuration_line",
+      "endpoint_id": "add_solution_configuration_line",
+      "operation_id": "add_solution_configuration_line",
+      "operation": "create",
+      "method": "POST",
+      "path": "/v1/agent/solution_configurations/add_solution_configuration_line",
+      "entity": "solution_configuration",
+      "collection": "solution_configurations",
+      "provider_binding": "store",
+      "title": "add solution configuration line",
+      "intent": "Run the add solution configuration line business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "configuration_status": {
+            "description": "Status; create_solution_configuration defaults to draft.",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "Creation timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency_code": {
+            "description": "Solution currency.",
+            "type": "string"
+          },
+          "customer_id": {
+            "description": "Optional customer.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "modified_at": {
+            "description": "Modification timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "total_indicative_amount": {
+            "description": "Latest indicative total.",
+            "type": "number"
+          },
+          "version": {
+            "description": "Configuration version; starts at 1.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "configuration_status",
+          "currency_code",
+          "organisation_id",
+          "version"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "configuration_status",
+        "created_at",
+        "currency_code",
+        "customer_id",
+        "id",
+        "modified_at",
+        "organisation_id",
+        "total_indicative_amount",
+        "version"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.add_solution_configuration_line"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "calculate_solution_price",
+      "endpoint_id": "calculate_solution_price",
+      "operation_id": "calculate_solution_price",
+      "operation": "query",
+      "method": "POST",
+      "path": "/v1/agent/price_books/query/calculate_solution_price",
+      "entity": "price_book",
+      "collection": "price_books",
+      "provider_binding": "store",
+      "title": "calculate solution price",
+      "intent": "Run the calculate solution price business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "active": {
+            "description": "Whether active; defaults to true.",
+            "type": "boolean"
+          },
+          "billing_unit_id": {
+            "description": "Billing unit.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "charge_frequency": {
+            "description": "Charge frequency.",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "price_book_id": {
+            "description": "Price book.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_model_id": {
+            "description": "Pricing model.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_id": {
+            "description": "Product.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "unit_price": {
+            "description": "Unit price.",
+            "type": "number"
+          },
+          "variant_id": {
+            "description": "Optional variant.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "billing_unit_id",
+          "charge_frequency",
+          "id",
+          "organisation_id",
+          "price_book_id",
+          "pricing_model_id",
+          "product_id",
+          "unit_price",
+          "variant_id"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "active",
+        "billing_unit_id",
+        "charge_frequency",
+        "id",
+        "organisation_id",
+        "price_book_id",
+        "pricing_model_id",
+        "product_id",
+        "unit_price",
+        "variant_id"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.calculate_solution_price"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "check_solution_availability",
+      "endpoint_id": "check_solution_availability",
+      "operation_id": "check_solution_availability",
+      "operation": "query",
+      "method": "POST",
+      "path": "/v1/agent/solution_configurations/query/check_solution_availability",
+      "entity": "solution_configuration",
+      "collection": "solution_configurations",
+      "provider_binding": "store",
+      "title": "check solution availability",
+      "intent": "Run the check solution availability business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "approval_status": {
+            "description": "Approval status; defaults to not_required.",
+            "type": "string"
+          },
+          "configuration_version": {
+            "description": "Quoted configuration version.",
+            "type": "integer"
+          },
+          "contract_value": {
+            "description": "Contract value where determinable.",
+            "type": "number"
+          },
+          "created_at": {
+            "description": "Creation timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency_code": {
+            "description": "Currency.",
+            "type": "string"
+          },
+          "customer_id": {
+            "description": "Customer.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "expiry_date": {
+            "description": "Expiry date.",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "issue_date": {
+            "description": "Issue date.",
+            "format": "date",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_calculation_id": {
+            "description": "Pricing calculation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "quote_number": {
+            "description": "Human-readable quote number.",
+            "type": "string"
+          },
+          "quote_status": {
+            "description": "Quote lifecycle status; create_draft_quote defaults to draft.",
+            "type": "string"
+          },
+          "revision_number": {
+            "description": "Revision number; starts at 1.",
+            "type": "integer"
+          },
+          "solution_configuration_id": {
+            "description": "Solution configuration.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_status",
+          "configuration_version",
+          "contract_value",
+          "created_at",
+          "currency_code",
+          "customer_id",
+          "expiry_date",
+          "id",
+          "issue_date",
+          "organisation_id",
+          "pricing_calculation_id",
+          "quote_number",
+          "quote_status",
+          "revision_number",
+          "solution_configuration_id"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "approval_status",
+        "configuration_version",
+        "contract_value",
+        "created_at",
+        "currency_code",
+        "customer_id",
+        "expiry_date",
+        "id",
+        "issue_date",
+        "organisation_id",
+        "pricing_calculation_id",
+        "quote_number",
+        "quote_status",
+        "revision_number",
+        "solution_configuration_id"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.check_solution_availability"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "create_attribute_definition",
+      "endpoint_id": "create_attribute_definition",
+      "operation_id": "create_attribute_definition",
+      "operation": "create",
+      "method": "POST",
+      "path": "/v1/agent/configuration_schemas/create",
+      "entity": "configuration_schema",
+      "collection": "configuration_schemas",
+      "provider_binding": "store",
+      "title": "create attribute definition",
+      "intent": "Run the create attribute definition business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "active": {
+            "description": "Whether product is active; defaults to true so active_products is non-zero.",
+            "type": "boolean"
+          },
+          "availability_policy_id": {
+            "description": "Availability model.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "configuration_schema_id": {
+            "description": "Configuration schema.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "effective_from": {
+            "description": "Start date.",
+            "format": "date",
+            "type": "string"
+          },
+          "effective_to": {
+            "description": "End date.",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "lifecycle_status": {
+            "description": "Lifecycle status; create_product_definition defaults to active; indexed for search filtering.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Product name.",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_policy_id": {
+            "description": "Default pricing model.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_code": {
+            "description": "Unique product code; indexed for search_products.",
+            "type": "string"
+          },
+          "product_family_id": {
+            "description": "Product family.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_type_value_id": {
+            "description": "Reference value classifying product type.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "version": {
+            "description": "Product version; defaults to 1.0.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "configuration_schema_id",
+          "lifecycle_status",
+          "name",
+          "organisation_id",
+          "product_code",
+          "product_family_id",
+          "product_type_value_id",
+          "version"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "active",
+        "availability_policy_id",
+        "configuration_schema_id",
+        "effective_from",
+        "effective_to",
+        "id",
+        "lifecycle_status",
+        "name",
+        "organisation_id",
+        "pricing_policy_id",
+        "product_code",
+        "product_family_id",
+        "product_type_value_id",
+        "version"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.create_attribute_definition"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "create_configuration_rule",
+      "endpoint_id": "create_configuration_rule",
+      "operation_id": "create_configuration_rule",
+      "operation": "create",
+      "method": "POST",
+      "path": "/v1/agent/solution_configurations/create",
+      "entity": "solution_configuration",
+      "collection": "solution_configurations",
+      "provider_binding": "store",
+      "title": "create configuration rule",
+      "intent": "Run the create configuration rule business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "approval_status": {
+            "description": "Approval status; defaults to not_required.",
+            "type": "string"
+          },
+          "configuration_version": {
+            "description": "Quoted configuration version.",
+            "type": "integer"
+          },
+          "contract_value": {
+            "description": "Contract value where determinable.",
+            "type": "number"
+          },
+          "created_at": {
+            "description": "Creation timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency_code": {
+            "description": "Currency.",
+            "type": "string"
+          },
+          "customer_id": {
+            "description": "Customer.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "expiry_date": {
+            "description": "Expiry date.",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "issue_date": {
+            "description": "Issue date.",
+            "format": "date",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_calculation_id": {
+            "description": "Pricing calculation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "quote_number": {
+            "description": "Human-readable quote number.",
+            "type": "string"
+          },
+          "quote_status": {
+            "description": "Quote lifecycle status; create_draft_quote defaults to draft.",
+            "type": "string"
+          },
+          "revision_number": {
+            "description": "Revision number; starts at 1.",
+            "type": "integer"
+          },
+          "solution_configuration_id": {
+            "description": "Solution configuration.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_status",
+          "configuration_version",
+          "currency_code",
+          "customer_id",
+          "organisation_id",
+          "pricing_calculation_id",
+          "quote_number",
+          "quote_status",
+          "revision_number",
+          "solution_configuration_id"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "approval_status",
+        "configuration_version",
+        "contract_value",
+        "created_at",
+        "currency_code",
+        "customer_id",
+        "expiry_date",
+        "id",
+        "issue_date",
+        "organisation_id",
+        "pricing_calculation_id",
+        "quote_number",
+        "quote_status",
+        "revision_number",
+        "solution_configuration_id"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.create_configuration_rule"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "create_configuration_schema",
+      "endpoint_id": "create_configuration_schema",
+      "operation_id": "create_configuration_schema",
+      "operation": "create",
+      "method": "POST",
+      "path": "/v1/agent/configuration_schemas/create",
+      "entity": "configuration_schema",
+      "collection": "configuration_schemas",
+      "provider_binding": "store",
+      "title": "create configuration schema",
+      "intent": "Run the create configuration schema business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "active": {
+            "description": "Whether schema is active; defaults to true.",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "lifecycle_status": {
+            "description": "Schema lifecycle status; defaults to active.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Schema name.",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "schema_code": {
+            "description": "Unique schema code.",
+            "type": "string"
+          },
+          "version": {
+            "description": "Schema version.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "lifecycle_status",
+          "name",
+          "organisation_id",
+          "schema_code",
+          "version"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "active",
+        "id",
+        "lifecycle_status",
+        "name",
+        "organisation_id",
+        "schema_code",
+        "version"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.create_configuration_schema"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "create_customer",
+      "endpoint_id": "create_customer",
+      "operation_id": "create_customer",
+      "operation": "create",
+      "method": "POST",
+      "path": "/v1/agent/customers/create",
+      "entity": "customer",
+      "collection": "customers",
+      "provider_binding": "store",
+      "title": "create customer",
+      "intent": "Run the create customer business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "active": {
+            "description": "Whether customer is active; defaults to true.",
+            "type": "boolean"
+          },
+          "billing_currency_code": {
+            "description": "Preferred billing currency.",
+            "type": "string"
+          },
+          "commercial_segment_id": {
+            "description": "Commercial segment.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "legal_name": {
+            "description": "Legal name.",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "organisation_type": {
+            "description": "Customer organisation type.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Customer status; create_customer defaults to active.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "billing_currency_code",
+          "legal_name",
+          "organisation_id",
+          "organisation_type",
+          "status"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "active",
+        "billing_currency_code",
+        "commercial_segment_id",
+        "id",
+        "legal_name",
+        "organisation_id",
+        "organisation_type",
+        "status"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.create_customer"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "create_draft_quote",
+      "endpoint_id": "create_draft_quote",
+      "operation_id": "create_draft_quote",
+      "operation": "create",
+      "method": "POST",
+      "path": "/v1/agent/quotes/create",
+      "entity": "quote",
+      "collection": "quotes",
+      "provider_binding": "store",
+      "title": "create draft quote",
+      "intent": "Run the create draft quote business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "approval_status": {
+            "description": "Approval status; defaults to not_required.",
+            "type": "string"
+          },
+          "configuration_version": {
+            "description": "Quoted configuration version.",
+            "type": "integer"
+          },
+          "contract_value": {
+            "description": "Contract value where determinable.",
+            "type": "number"
+          },
+          "created_at": {
+            "description": "Creation timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency_code": {
+            "description": "Currency.",
+            "type": "string"
+          },
+          "customer_id": {
+            "description": "Customer.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "expiry_date": {
+            "description": "Expiry date.",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "issue_date": {
+            "description": "Issue date.",
+            "format": "date",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_calculation_id": {
+            "description": "Pricing calculation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "quote_number": {
+            "description": "Human-readable quote number.",
+            "type": "string"
+          },
+          "quote_status": {
+            "description": "Quote lifecycle status; create_draft_quote defaults to draft.",
+            "type": "string"
+          },
+          "revision_number": {
+            "description": "Revision number; starts at 1.",
+            "type": "integer"
+          },
+          "solution_configuration_id": {
+            "description": "Solution configuration.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_status",
+          "configuration_version",
+          "currency_code",
+          "customer_id",
+          "organisation_id",
+          "pricing_calculation_id",
+          "quote_number",
+          "quote_status",
+          "revision_number",
+          "solution_configuration_id"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "approval_status",
+        "configuration_version",
+        "contract_value",
+        "created_at",
+        "currency_code",
+        "customer_id",
+        "expiry_date",
+        "id",
+        "issue_date",
+        "organisation_id",
+        "pricing_calculation_id",
+        "quote_number",
+        "quote_status",
+        "revision_number",
+        "solution_configuration_id"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.create_draft_quote"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "create_fulfilment_request",
+      "endpoint_id": "create_fulfilment_request",
+      "operation_id": "create_fulfilment_request",
+      "operation": "create",
+      "method": "POST",
+      "path": "/v1/agent/fulfilment_requests/create",
+      "entity": "fulfilment_request",
+      "collection": "fulfilment_requests",
+      "provider_binding": "store",
+      "title": "create fulfilment request",
+      "intent": "Run the create fulfilment request business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "fulfilment_policy_id": {
+            "description": "Fulfilment policy.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "order_id": {
+            "description": "Order.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "order_line_id": {
+            "description": "Order line.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "request_status": {
+            "description": "Request status; create_fulfilment_request defaults to open.",
+            "type": "string"
+          },
+          "requested_at": {
+            "description": "Request timestamp.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fulfilment_policy_id",
+          "order_id",
+          "organisation_id",
+          "request_status"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "fulfilment_policy_id",
+        "id",
+        "order_id",
+        "order_line_id",
+        "organisation_id",
+        "request_status",
+        "requested_at"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.create_fulfilment_request"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "create_order_from_accepted_quote",
+      "endpoint_id": "create_order_from_accepted_quote",
+      "operation_id": "create_order_from_accepted_quote",
+      "operation": "create",
+      "method": "POST",
+      "path": "/v1/agent/orders/create",
+      "entity": "order",
+      "collection": "orders",
+      "provider_binding": "store",
+      "title": "create order from accepted quote",
+      "intent": "Run the create order from accepted quote business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "acceptance_timestamp": {
+            "description": "Quote acceptance timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "accepted_quote_id": {
+            "description": "Accepted quote.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "currency_code": {
+            "description": "Currency.",
+            "type": "string"
+          },
+          "customer_id": {
+            "description": "Customer.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "fulfilment_status": {
+            "description": "Fulfilment status; defaults to not_started.",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "order_number": {
+            "description": "Human-readable order number.",
+            "type": "string"
+          },
+          "order_status": {
+            "description": "Order status; create_order_from_accepted_quote defaults to created.",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "acceptance_timestamp",
+          "accepted_quote_id",
+          "currency_code",
+          "customer_id",
+          "fulfilment_status",
+          "order_number",
+          "order_status",
+          "organisation_id"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "acceptance_timestamp",
+        "accepted_quote_id",
+        "currency_code",
+        "customer_id",
+        "fulfilment_status",
+        "id",
+        "order_number",
+        "order_status",
+        "organisation_id"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.create_order_from_accepted_quote"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "create_price_book",
+      "endpoint_id": "create_price_book",
+      "operation_id": "create_price_book",
+      "operation": "create",
+      "method": "POST",
+      "path": "/v1/agent/price_books/create",
+      "entity": "price_book",
+      "collection": "price_books",
+      "provider_binding": "store",
+      "title": "create price book",
+      "intent": "Run the create price book business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "active": {
+            "description": "Whether active; defaults to true.",
+            "type": "boolean"
+          },
+          "currency_code": {
+            "description": "Currency.",
+            "type": "string"
+          },
+          "effective_from": {
+            "description": "Start date.",
+            "format": "date",
+            "type": "string"
+          },
+          "effective_to": {
+            "description": "End date.",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "description": "Price book name.",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "price_book_code": {
+            "description": "Unique code.",
+            "type": "string"
+          },
+          "priority": {
+            "description": "Resolution priority; defaults to 0.",
+            "type": "integer"
+          },
+          "version": {
+            "description": "Version.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "currency_code",
+          "effective_from",
+          "name",
+          "organisation_id",
+          "price_book_code",
+          "priority",
+          "version"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "active",
+        "currency_code",
+        "effective_from",
+        "effective_to",
+        "id",
+        "name",
+        "organisation_id",
+        "price_book_code",
+        "priority",
+        "version"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.create_price_book"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "create_price_book_entry",
+      "endpoint_id": "create_price_book_entry",
+      "operation_id": "create_price_book_entry",
+      "operation": "create",
+      "method": "POST",
+      "path": "/v1/agent/price_book_entries/create",
+      "entity": "price_book_entry",
+      "collection": "price_book_entries",
+      "provider_binding": "store",
+      "title": "create price book entry",
+      "intent": "Run the create price book entry business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "active": {
+            "description": "Whether active; defaults to true.",
+            "type": "boolean"
+          },
+          "billing_unit_id": {
+            "description": "Billing unit.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "charge_frequency": {
+            "description": "Charge frequency.",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "price_book_id": {
+            "description": "Price book.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_model_id": {
+            "description": "Pricing model.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_id": {
+            "description": "Product.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "unit_price": {
+            "description": "Unit price.",
+            "type": "number"
+          },
+          "variant_id": {
+            "description": "Optional variant.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "billing_unit_id",
+          "charge_frequency",
+          "organisation_id",
+          "price_book_id",
+          "pricing_model_id",
+          "product_id"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "active",
+        "billing_unit_id",
+        "charge_frequency",
+        "id",
+        "organisation_id",
+        "price_book_id",
+        "pricing_model_id",
+        "product_id",
+        "unit_price",
+        "variant_id"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.create_price_book_entry"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "create_product_definition",
+      "endpoint_id": "create_product_definition",
+      "operation_id": "create_product_definition",
+      "operation": "create",
+      "method": "POST",
+      "path": "/v1/agent/product_definitions/create",
+      "entity": "product_definition",
+      "collection": "product_definitions",
+      "provider_binding": "store",
+      "title": "create product definition",
+      "intent": "Run the create product definition business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "active": {
+            "description": "Whether product is active; defaults to true so active_products is non-zero.",
+            "type": "boolean"
+          },
+          "availability_policy_id": {
+            "description": "Availability model.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "configuration_schema_id": {
+            "description": "Configuration schema.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "effective_from": {
+            "description": "Start date.",
+            "format": "date",
+            "type": "string"
+          },
+          "effective_to": {
+            "description": "End date.",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "lifecycle_status": {
+            "description": "Lifecycle status; create_product_definition defaults to active; indexed for search filtering.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Product name.",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_policy_id": {
+            "description": "Default pricing model.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_code": {
+            "description": "Unique product code; indexed for search_products.",
+            "type": "string"
+          },
+          "product_family_id": {
+            "description": "Product family.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_type_value_id": {
+            "description": "Reference value classifying product type.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "version": {
+            "description": "Product version; defaults to 1.0.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "configuration_schema_id",
+          "lifecycle_status",
+          "name",
+          "organisation_id",
+          "product_code",
+          "product_family_id",
+          "product_type_value_id",
+          "version"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "active",
+        "availability_policy_id",
+        "configuration_schema_id",
+        "effective_from",
+        "effective_to",
+        "id",
+        "lifecycle_status",
+        "name",
+        "organisation_id",
+        "pricing_policy_id",
+        "product_code",
+        "product_family_id",
+        "product_type_value_id",
+        "version"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.create_product_definition"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "create_product_family",
+      "endpoint_id": "create_product_family",
+      "operation_id": "create_product_family",
+      "operation": "create",
+      "method": "POST",
+      "path": "/v1/agent/product_families/create",
+      "entity": "product_family",
+      "collection": "product_families",
+      "provider_binding": "store",
+      "title": "create product family",
+      "intent": "Run the create product family business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "active": {
+            "description": "Whether family is active; defaults to true.",
+            "type": "boolean"
+          },
+          "code": {
+            "description": "Unique family code.",
+            "type": "string"
+          },
+          "display_order": {
+            "description": "Display order; defaults to 0.",
+            "type": "integer"
+          },
+          "effective_from": {
+            "description": "Start date.",
+            "format": "date",
+            "type": "string"
+          },
+          "effective_to": {
+            "description": "End date.",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "description": "Family name.",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "parent_family_id": {
+            "description": "Optional parent family.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "code",
+          "display_order",
+          "name",
+          "organisation_id"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "active",
+        "code",
+        "display_order",
+        "effective_from",
+        "effective_to",
+        "id",
+        "name",
+        "organisation_id",
+        "parent_family_id"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.create_product_family"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "create_solution_configuration",
+      "endpoint_id": "create_solution_configuration",
+      "operation_id": "create_solution_configuration",
+      "operation": "create",
+      "method": "POST",
+      "path": "/v1/agent/solution_configurations/create",
+      "entity": "solution_configuration",
+      "collection": "solution_configurations",
+      "provider_binding": "store",
+      "title": "create solution configuration",
+      "intent": "Run the create solution configuration business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "configuration_status": {
+            "description": "Status; create_solution_configuration defaults to draft.",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "Creation timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency_code": {
+            "description": "Solution currency.",
+            "type": "string"
+          },
+          "customer_id": {
+            "description": "Optional customer.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "modified_at": {
+            "description": "Modification timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "total_indicative_amount": {
+            "description": "Latest indicative total.",
+            "type": "number"
+          },
+          "version": {
+            "description": "Configuration version; starts at 1.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "configuration_status",
+          "currency_code",
+          "organisation_id",
+          "version"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "configuration_status",
+        "created_at",
+        "currency_code",
+        "customer_id",
+        "id",
+        "modified_at",
+        "organisation_id",
+        "total_indicative_amount",
+        "version"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.create_solution_configuration"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "determine_approval_requirements",
+      "endpoint_id": "determine_approval_requirements",
+      "operation_id": "determine_approval_requirements",
+      "operation": "query",
+      "method": "POST",
+      "path": "/v1/agent/approval_requests/query/determine_approval_requirements",
+      "entity": "approval_request",
+      "collection": "approval_requests",
+      "provider_binding": "store",
+      "title": "determine approval requirements",
+      "intent": "Run the determine approval requirements business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "approval_policy_id": {
+            "description": "Approval policy.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "quote_id": {
+            "description": "Quote.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "request_status": {
+            "description": "Request status; submit_quote_for_approval defaults to pending.",
+            "type": "string"
+          },
+          "requested_at": {
+            "description": "Request timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "requested_by": {
+            "description": "Requester identity.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_policy_id",
+          "id",
+          "organisation_id",
+          "quote_id",
+          "request_status",
+          "requested_at",
+          "requested_by"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "approval_policy_id",
+        "id",
+        "organisation_id",
+        "quote_id",
+        "request_status",
+        "requested_at",
+        "requested_by"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.determine_approval_requirements"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "evaluate_solution_availability",
+      "endpoint_id": "evaluate_solution_availability",
+      "operation_id": "evaluate_solution_availability",
+      "operation": "query",
+      "method": "POST",
+      "path": "/v1/agent/solution_configurations/query/evaluate_solution_availability",
+      "entity": "solution_configuration",
+      "collection": "solution_configurations",
+      "provider_binding": "store",
+      "title": "evaluate solution availability",
+      "intent": "Run the evaluate solution availability business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "approval_status": {
+            "description": "Approval status; defaults to not_required.",
+            "type": "string"
+          },
+          "configuration_version": {
+            "description": "Quoted configuration version.",
+            "type": "integer"
+          },
+          "contract_value": {
+            "description": "Contract value where determinable.",
+            "type": "number"
+          },
+          "created_at": {
+            "description": "Creation timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency_code": {
+            "description": "Currency.",
+            "type": "string"
+          },
+          "customer_id": {
+            "description": "Customer.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "expiry_date": {
+            "description": "Expiry date.",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "issue_date": {
+            "description": "Issue date.",
+            "format": "date",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_calculation_id": {
+            "description": "Pricing calculation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "quote_number": {
+            "description": "Human-readable quote number.",
+            "type": "string"
+          },
+          "quote_status": {
+            "description": "Quote lifecycle status; create_draft_quote defaults to draft.",
+            "type": "string"
+          },
+          "revision_number": {
+            "description": "Revision number; starts at 1.",
+            "type": "integer"
+          },
+          "solution_configuration_id": {
+            "description": "Solution configuration.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_status",
+          "configuration_version",
+          "contract_value",
+          "created_at",
+          "currency_code",
+          "customer_id",
+          "expiry_date",
+          "id",
+          "issue_date",
+          "organisation_id",
+          "pricing_calculation_id",
+          "quote_number",
+          "quote_status",
+          "revision_number",
+          "solution_configuration_id"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "approval_status",
+        "configuration_version",
+        "contract_value",
+        "created_at",
+        "currency_code",
+        "customer_id",
+        "expiry_date",
+        "id",
+        "issue_date",
+        "organisation_id",
+        "pricing_calculation_id",
+        "quote_number",
+        "quote_status",
+        "revision_number",
+        "solution_configuration_id"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.evaluate_solution_availability"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "explain_pricing_calculation",
+      "endpoint_id": "explain_pricing_calculation",
+      "operation_id": "explain_pricing_calculation",
+      "operation": "query",
+      "method": "POST",
+      "path": "/v1/agent/pricing_calculations/query/explain_pricing_calculation",
+      "entity": "pricing_calculation",
+      "collection": "pricing_calculations",
+      "provider_binding": "store",
+      "title": "explain pricing calculation",
+      "intent": "Run the explain pricing calculation business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "calculated_at": {
+            "description": "Calculation timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "calculation_status": {
+            "description": "Calculation status; calculate_solution_price defaults to valid.",
+            "type": "string"
+          },
+          "configuration_version": {
+            "description": "Priced version.",
+            "type": "integer"
+          },
+          "currency_code": {
+            "description": "Currency.",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "solution_configuration_id": {
+            "description": "Solution configuration.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "total_amount": {
+            "description": "Total amount.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "calculated_at",
+          "calculation_status",
+          "configuration_version",
+          "currency_code",
+          "id",
+          "organisation_id",
+          "solution_configuration_id",
+          "total_amount"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "calculated_at",
+        "calculation_status",
+        "configuration_version",
+        "currency_code",
+        "id",
+        "organisation_id",
+        "solution_configuration_id",
+        "total_amount"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.explain_pricing_calculation"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "get_applicable_configuration_questions",
+      "endpoint_id": "get_applicable_configuration_questions",
+      "operation_id": "get_applicable_configuration_questions",
+      "operation": "query",
+      "method": "POST",
+      "path": "/v1/agent/solution_configurations/query/get_applicable_configuration_questions",
+      "entity": "solution_configuration",
+      "collection": "solution_configurations",
+      "provider_binding": "store",
+      "title": "get applicable configuration questions",
+      "intent": "Run the get applicable configuration questions business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "approval_status": {
+            "description": "Approval status; defaults to not_required.",
+            "type": "string"
+          },
+          "configuration_version": {
+            "description": "Quoted configuration version.",
+            "type": "integer"
+          },
+          "contract_value": {
+            "description": "Contract value where determinable.",
+            "type": "number"
+          },
+          "created_at": {
+            "description": "Creation timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency_code": {
+            "description": "Currency.",
+            "type": "string"
+          },
+          "customer_id": {
+            "description": "Customer.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "expiry_date": {
+            "description": "Expiry date.",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "issue_date": {
+            "description": "Issue date.",
+            "format": "date",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_calculation_id": {
+            "description": "Pricing calculation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "quote_number": {
+            "description": "Human-readable quote number.",
+            "type": "string"
+          },
+          "quote_status": {
+            "description": "Quote lifecycle status; create_draft_quote defaults to draft.",
+            "type": "string"
+          },
+          "revision_number": {
+            "description": "Revision number; starts at 1.",
+            "type": "integer"
+          },
+          "solution_configuration_id": {
+            "description": "Solution configuration.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "approval_status",
+        "configuration_version",
+        "contract_value",
+        "created_at",
+        "currency_code",
+        "customer_id",
+        "expiry_date",
+        "id",
+        "issue_date",
+        "organisation_id",
+        "pricing_calculation_id",
+        "quote_number",
+        "quote_status",
+        "revision_number",
+        "solution_configuration_id"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.get_applicable_configuration_questions"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "get_pricing_calculation",
+      "endpoint_id": "get_pricing_calculation",
+      "operation_id": "get_pricing_calculation",
+      "operation": "query",
+      "method": "POST",
+      "path": "/v1/agent/pricing_calculations/query/get_pricing_calculation",
+      "entity": "pricing_calculation",
+      "collection": "pricing_calculations",
+      "provider_binding": "store",
+      "title": "get pricing calculation",
+      "intent": "Run the get pricing calculation business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "calculated_at": {
+            "description": "Calculation timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "calculation_status": {
+            "description": "Calculation status; calculate_solution_price defaults to valid.",
+            "type": "string"
+          },
+          "configuration_version": {
+            "description": "Priced version.",
+            "type": "integer"
+          },
+          "currency_code": {
+            "description": "Currency.",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "solution_configuration_id": {
+            "description": "Solution configuration.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "total_amount": {
+            "description": "Total amount.",
+            "type": "number"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "calculated_at",
+        "calculation_status",
+        "configuration_version",
+        "currency_code",
+        "id",
+        "organisation_id",
+        "solution_configuration_id",
+        "total_amount"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.get_pricing_calculation"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "get_product",
+      "endpoint_id": "get_product",
+      "operation_id": "get_product",
+      "operation": "query",
+      "method": "POST",
+      "path": "/v1/agent/configuration_schemas/query/get_product",
+      "entity": "configuration_schema",
+      "collection": "configuration_schemas",
+      "provider_binding": "store",
+      "title": "get product",
+      "intent": "Run the get product business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "active": {
+            "description": "Whether product is active; defaults to true so active_products is non-zero.",
+            "type": "boolean"
+          },
+          "availability_policy_id": {
+            "description": "Availability model.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "configuration_schema_id": {
+            "description": "Configuration schema.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "effective_from": {
+            "description": "Start date.",
+            "format": "date",
+            "type": "string"
+          },
+          "effective_to": {
+            "description": "End date.",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "lifecycle_status": {
+            "description": "Lifecycle status; create_product_definition defaults to active; indexed for search filtering.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Product name.",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_policy_id": {
+            "description": "Default pricing model.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_code": {
+            "description": "Unique product code; indexed for search_products.",
+            "type": "string"
+          },
+          "product_family_id": {
+            "description": "Product family.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_type_value_id": {
+            "description": "Reference value classifying product type.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "version": {
+            "description": "Product version; defaults to 1.0.",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "active",
+        "availability_policy_id",
+        "configuration_schema_id",
+        "effective_from",
+        "effective_to",
+        "id",
+        "lifecycle_status",
+        "name",
+        "organisation_id",
+        "pricing_policy_id",
+        "product_code",
+        "product_family_id",
+        "product_type_value_id",
+        "version"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.get_product"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "get_product_availability",
+      "endpoint_id": "get_product_availability",
+      "operation_id": "get_product_availability",
+      "operation": "query",
+      "method": "POST",
+      "path": "/v1/agent/configuration_schemas/query/get_product_availability",
+      "entity": "configuration_schema",
+      "collection": "configuration_schemas",
+      "provider_binding": "store",
+      "title": "get product availability",
+      "intent": "Run the get product availability business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "active": {
+            "description": "Whether product is active; defaults to true so active_products is non-zero.",
+            "type": "boolean"
+          },
+          "availability_policy_id": {
+            "description": "Availability model.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "configuration_schema_id": {
+            "description": "Configuration schema.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "effective_from": {
+            "description": "Start date.",
+            "format": "date",
+            "type": "string"
+          },
+          "effective_to": {
+            "description": "End date.",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "lifecycle_status": {
+            "description": "Lifecycle status; create_product_definition defaults to active; indexed for search filtering.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Product name.",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_policy_id": {
+            "description": "Default pricing model.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_code": {
+            "description": "Unique product code; indexed for search_products.",
+            "type": "string"
+          },
+          "product_family_id": {
+            "description": "Product family.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_type_value_id": {
+            "description": "Reference value classifying product type.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "version": {
+            "description": "Product version; defaults to 1.0.",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "active",
+        "availability_policy_id",
+        "configuration_schema_id",
+        "effective_from",
+        "effective_to",
+        "id",
+        "lifecycle_status",
+        "name",
+        "organisation_id",
+        "pricing_policy_id",
+        "product_code",
+        "product_family_id",
+        "product_type_value_id",
+        "version"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.get_product_availability"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "get_product_configuration_schema",
+      "endpoint_id": "get_product_configuration_schema",
+      "operation_id": "get_product_configuration_schema",
+      "operation": "query",
+      "method": "POST",
+      "path": "/v1/agent/configuration_schemas/query/get_product_configuration_schema",
+      "entity": "configuration_schema",
+      "collection": "configuration_schemas",
+      "provider_binding": "store",
+      "title": "get product configuration schema",
+      "intent": "Run the get product configuration schema business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "active": {
+            "description": "Whether schema is active; defaults to true.",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "lifecycle_status": {
+            "description": "Schema lifecycle status; defaults to active.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Schema name.",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "schema_code": {
+            "description": "Unique schema code.",
+            "type": "string"
+          },
+          "version": {
+            "description": "Schema version.",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "active",
+        "id",
+        "lifecycle_status",
+        "name",
+        "organisation_id",
+        "schema_code",
+        "version"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.get_product_configuration_schema"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "get_product_family",
+      "endpoint_id": "get_product_family",
+      "operation_id": "get_product_family",
+      "operation": "query",
+      "method": "POST",
+      "path": "/v1/agent/product_families/query/get_product_family",
+      "entity": "product_family",
+      "collection": "product_families",
+      "provider_binding": "store",
+      "title": "get product family",
+      "intent": "Run the get product family business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "active": {
+            "description": "Whether family is active; defaults to true.",
+            "type": "boolean"
+          },
+          "code": {
+            "description": "Unique family code.",
+            "type": "string"
+          },
+          "display_order": {
+            "description": "Display order; defaults to 0.",
+            "type": "integer"
+          },
+          "effective_from": {
+            "description": "Start date.",
+            "format": "date",
+            "type": "string"
+          },
+          "effective_to": {
+            "description": "End date.",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "description": "Family name.",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "parent_family_id": {
+            "description": "Optional parent family.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "active",
+        "code",
+        "display_order",
+        "effective_from",
+        "effective_to",
+        "id",
+        "name",
+        "organisation_id",
+        "parent_family_id"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.get_product_family"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "issue_quote",
+      "endpoint_id": "issue_quote",
+      "operation_id": "issue_quote",
+      "operation": "query",
+      "method": "POST",
+      "path": "/v1/agent/quotes/query/issue_quote",
+      "entity": "quote",
+      "collection": "quotes",
+      "provider_binding": "store",
+      "title": "issue quote",
+      "intent": "Run the issue quote business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "approval_status": {
+            "description": "Approval status; defaults to not_required.",
+            "type": "string"
+          },
+          "configuration_version": {
+            "description": "Quoted configuration version.",
+            "type": "integer"
+          },
+          "contract_value": {
+            "description": "Contract value where determinable.",
+            "type": "number"
+          },
+          "created_at": {
+            "description": "Creation timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency_code": {
+            "description": "Currency.",
+            "type": "string"
+          },
+          "customer_id": {
+            "description": "Customer.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "expiry_date": {
+            "description": "Expiry date.",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "issue_date": {
+            "description": "Issue date.",
+            "format": "date",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_calculation_id": {
+            "description": "Pricing calculation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "quote_number": {
+            "description": "Human-readable quote number.",
+            "type": "string"
+          },
+          "quote_status": {
+            "description": "Quote lifecycle status; create_draft_quote defaults to draft.",
+            "type": "string"
+          },
+          "revision_number": {
+            "description": "Revision number; starts at 1.",
+            "type": "integer"
+          },
+          "solution_configuration_id": {
+            "description": "Solution configuration.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_status",
+          "configuration_version",
+          "contract_value",
+          "created_at",
+          "currency_code",
+          "customer_id",
+          "expiry_date",
+          "id",
+          "issue_date",
+          "organisation_id",
+          "pricing_calculation_id",
+          "quote_number",
+          "quote_status",
+          "revision_number",
+          "solution_configuration_id"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "approval_status",
+        "configuration_version",
+        "contract_value",
+        "created_at",
+        "currency_code",
+        "customer_id",
+        "expiry_date",
+        "id",
+        "issue_date",
+        "organisation_id",
+        "pricing_calculation_id",
+        "quote_number",
+        "quote_status",
+        "revision_number",
+        "solution_configuration_id"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.issue_quote"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "list_allowed_attribute_values",
+      "endpoint_id": "list_allowed_attribute_values",
+      "operation_id": "list_allowed_attribute_values",
+      "operation": "query",
+      "method": "POST",
+      "path": "/v1/agent/product_variants/query/list_allowed_attribute_values",
+      "entity": "product_variant",
+      "collection": "product_variants",
+      "provider_binding": "store",
+      "title": "list allowed attribute values",
+      "intent": "Run the list allowed attribute values business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "active": {
+            "description": "Whether variant is active; defaults to true.",
+            "type": "boolean"
+          },
+          "attribute_values_json": {
+            "description": "Variant attribute values.",
+            "type": "string"
+          },
+          "config_schema_override_id": {
+            "description": "Optional schema override.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "description": "Variant name.",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_id": {
+            "description": "Parent product.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "variant_code": {
+            "description": "Unique variant code.",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "active",
+        "attribute_values_json",
+        "config_schema_override_id",
+        "id",
+        "name",
+        "organisation_id",
+        "product_id",
+        "variant_code"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.list_allowed_attribute_values"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "list_product_families",
+      "endpoint_id": "list_product_families",
+      "operation_id": "list_product_families",
+      "operation": "query",
+      "method": "POST",
+      "path": "/v1/agent/configuration_schemas/query/list_product_families",
+      "entity": "configuration_schema",
+      "collection": "configuration_schemas",
+      "provider_binding": "store",
+      "title": "list product families",
+      "intent": "Run the list product families business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "active": {
+            "description": "Whether product is active; defaults to true so active_products is non-zero.",
+            "type": "boolean"
+          },
+          "availability_policy_id": {
+            "description": "Availability model.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "configuration_schema_id": {
+            "description": "Configuration schema.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "effective_from": {
+            "description": "Start date.",
+            "format": "date",
+            "type": "string"
+          },
+          "effective_to": {
+            "description": "End date.",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "lifecycle_status": {
+            "description": "Lifecycle status; create_product_definition defaults to active; indexed for search filtering.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Product name.",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_policy_id": {
+            "description": "Default pricing model.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_code": {
+            "description": "Unique product code; indexed for search_products.",
+            "type": "string"
+          },
+          "product_family_id": {
+            "description": "Product family.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_type_value_id": {
+            "description": "Reference value classifying product type.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "version": {
+            "description": "Product version; defaults to 1.0.",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "active",
+        "availability_policy_id",
+        "configuration_schema_id",
+        "effective_from",
+        "effective_to",
+        "id",
+        "lifecycle_status",
+        "name",
+        "organisation_id",
+        "pricing_policy_id",
+        "product_code",
+        "product_family_id",
+        "product_type_value_id",
+        "version"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.list_product_families"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "record_approval_decision",
+      "endpoint_id": "record_approval_decision",
+      "operation_id": "record_approval_decision",
+      "operation": "create",
+      "method": "POST",
+      "path": "/v1/agent/approval_requests/record_approval_decision",
+      "entity": "approval_request",
+      "collection": "approval_requests",
+      "provider_binding": "store",
+      "title": "record approval decision",
+      "intent": "Run the record approval decision business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "approval_policy_id": {
+            "description": "Approval policy.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "quote_id": {
+            "description": "Quote.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "request_status": {
+            "description": "Request status; submit_quote_for_approval defaults to pending.",
+            "type": "string"
+          },
+          "requested_at": {
+            "description": "Request timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "requested_by": {
+            "description": "Requester identity.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_policy_id",
+          "id",
+          "organisation_id",
+          "quote_id",
+          "request_status",
+          "requested_at",
+          "requested_by"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "approval_policy_id",
+        "id",
+        "organisation_id",
+        "quote_id",
+        "request_status",
+        "requested_at",
+        "requested_by"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.record_approval_decision"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "release_capacity_reservation",
+      "endpoint_id": "release_capacity_reservation",
+      "operation_id": "release_capacity_reservation",
+      "operation": "query",
+      "method": "GET",
+      "path": "/v1/agent/approval_requests/query/release_capacity_reservation",
+      "entity": "approval_request",
+      "collection": "approval_requests",
+      "provider_binding": "store",
+      "title": "release capacity reservation",
+      "intent": "Run the release capacity reservation business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [],
+      "outputs": [],
+      "side_effects": [
+        "action.release_capacity_reservation"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "reserve_solution_capacity",
+      "endpoint_id": "reserve_solution_capacity",
+      "operation_id": "reserve_solution_capacity",
+      "operation": "query",
+      "method": "POST",
+      "path": "/v1/agent/solution_configurations/query/reserve_solution_capacity",
+      "entity": "solution_configuration",
+      "collection": "solution_configurations",
+      "provider_binding": "store",
+      "title": "reserve solution capacity",
+      "intent": "Run the reserve solution capacity business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "approval_status": {
+            "description": "Approval status; defaults to not_required.",
+            "type": "string"
+          },
+          "configuration_version": {
+            "description": "Quoted configuration version.",
+            "type": "integer"
+          },
+          "contract_value": {
+            "description": "Contract value where determinable.",
+            "type": "number"
+          },
+          "created_at": {
+            "description": "Creation timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency_code": {
+            "description": "Currency.",
+            "type": "string"
+          },
+          "customer_id": {
+            "description": "Customer.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "expiry_date": {
+            "description": "Expiry date.",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "issue_date": {
+            "description": "Issue date.",
+            "format": "date",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_calculation_id": {
+            "description": "Pricing calculation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "quote_number": {
+            "description": "Human-readable quote number.",
+            "type": "string"
+          },
+          "quote_status": {
+            "description": "Quote lifecycle status; create_draft_quote defaults to draft.",
+            "type": "string"
+          },
+          "revision_number": {
+            "description": "Revision number; starts at 1.",
+            "type": "integer"
+          },
+          "solution_configuration_id": {
+            "description": "Solution configuration.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_status",
+          "configuration_version",
+          "contract_value",
+          "created_at",
+          "currency_code",
+          "customer_id",
+          "expiry_date",
+          "id",
+          "issue_date",
+          "organisation_id",
+          "pricing_calculation_id",
+          "quote_number",
+          "quote_status",
+          "revision_number",
+          "solution_configuration_id"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "approval_status",
+        "configuration_version",
+        "contract_value",
+        "created_at",
+        "currency_code",
+        "customer_id",
+        "expiry_date",
+        "id",
+        "issue_date",
+        "organisation_id",
+        "pricing_calculation_id",
+        "quote_number",
+        "quote_status",
+        "revision_number",
+        "solution_configuration_id"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.reserve_solution_capacity"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "search_products",
+      "endpoint_id": "search_products",
+      "operation_id": "search_products",
+      "operation": "query",
+      "method": "GET",
+      "path": "/v1/agent/product_definitions/query/search_products",
+      "entity": "product_definition",
+      "collection": "product_definitions",
+      "provider_binding": "store",
+      "title": "search products",
+      "intent": "Run the search products business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [],
+      "outputs": [],
+      "side_effects": [
+        "action.search_products"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "set_solution_attribute_value",
+      "endpoint_id": "set_solution_attribute_value",
+      "operation_id": "set_solution_attribute_value",
+      "operation": "query",
+      "method": "POST",
+      "path": "/v1/agent/solution_configurations/query/set_solution_attribute_value",
+      "entity": "solution_configuration",
+      "collection": "solution_configurations",
+      "provider_binding": "store",
+      "title": "set solution attribute value",
+      "intent": "Run the set solution attribute value business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "approval_status": {
+            "description": "Approval status; defaults to not_required.",
+            "type": "string"
+          },
+          "configuration_version": {
+            "description": "Quoted configuration version.",
+            "type": "integer"
+          },
+          "contract_value": {
+            "description": "Contract value where determinable.",
+            "type": "number"
+          },
+          "created_at": {
+            "description": "Creation timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency_code": {
+            "description": "Currency.",
+            "type": "string"
+          },
+          "customer_id": {
+            "description": "Customer.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "expiry_date": {
+            "description": "Expiry date.",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "issue_date": {
+            "description": "Issue date.",
+            "format": "date",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_calculation_id": {
+            "description": "Pricing calculation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "quote_number": {
+            "description": "Human-readable quote number.",
+            "type": "string"
+          },
+          "quote_status": {
+            "description": "Quote lifecycle status; create_draft_quote defaults to draft.",
+            "type": "string"
+          },
+          "revision_number": {
+            "description": "Revision number; starts at 1.",
+            "type": "integer"
+          },
+          "solution_configuration_id": {
+            "description": "Solution configuration.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_status",
+          "configuration_version",
+          "contract_value",
+          "created_at",
+          "currency_code",
+          "customer_id",
+          "expiry_date",
+          "id",
+          "issue_date",
+          "organisation_id",
+          "pricing_calculation_id",
+          "quote_number",
+          "quote_status",
+          "revision_number",
+          "solution_configuration_id"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "approval_status",
+        "configuration_version",
+        "contract_value",
+        "created_at",
+        "currency_code",
+        "customer_id",
+        "expiry_date",
+        "id",
+        "issue_date",
+        "organisation_id",
+        "pricing_calculation_id",
+        "quote_number",
+        "quote_status",
+        "revision_number",
+        "solution_configuration_id"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.set_solution_attribute_value"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "submit_quote_for_approval",
+      "endpoint_id": "submit_quote_for_approval",
+      "operation_id": "submit_quote_for_approval",
+      "operation": "create",
+      "method": "POST",
+      "path": "/v1/agent/quotes/submit_quote_for_approval",
+      "entity": "quote",
+      "collection": "quotes",
+      "provider_binding": "store",
+      "title": "submit quote for approval",
+      "intent": "Run the submit quote for approval business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "approval_status": {
+            "description": "Approval status; defaults to not_required.",
+            "type": "string"
+          },
+          "configuration_version": {
+            "description": "Quoted configuration version.",
+            "type": "integer"
+          },
+          "contract_value": {
+            "description": "Contract value where determinable.",
+            "type": "number"
+          },
+          "created_at": {
+            "description": "Creation timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency_code": {
+            "description": "Currency.",
+            "type": "string"
+          },
+          "customer_id": {
+            "description": "Customer.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "expiry_date": {
+            "description": "Expiry date.",
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "issue_date": {
+            "description": "Issue date.",
+            "format": "date",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_calculation_id": {
+            "description": "Pricing calculation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "quote_number": {
+            "description": "Human-readable quote number.",
+            "type": "string"
+          },
+          "quote_status": {
+            "description": "Quote lifecycle status; create_draft_quote defaults to draft.",
+            "type": "string"
+          },
+          "revision_number": {
+            "description": "Revision number; starts at 1.",
+            "type": "integer"
+          },
+          "solution_configuration_id": {
+            "description": "Solution configuration.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_status",
+          "configuration_version",
+          "contract_value",
+          "created_at",
+          "currency_code",
+          "customer_id",
+          "expiry_date",
+          "id",
+          "issue_date",
+          "organisation_id",
+          "pricing_calculation_id",
+          "quote_number",
+          "quote_status",
+          "revision_number",
+          "solution_configuration_id"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "approval_status",
+        "configuration_version",
+        "contract_value",
+        "created_at",
+        "currency_code",
+        "customer_id",
+        "expiry_date",
+        "id",
+        "issue_date",
+        "organisation_id",
+        "pricing_calculation_id",
+        "quote_number",
+        "quote_status",
+        "revision_number",
+        "solution_configuration_id"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.submit_quote_for_approval"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "update_fulfilment_status",
+      "endpoint_id": "update_fulfilment_status",
+      "operation_id": "update_fulfilment_status",
+      "operation": "update",
+      "method": "PATCH",
+      "path": "/v1/agent/fulfilment_requests/{id}",
+      "entity": "fulfilment_request",
+      "collection": "fulfilment_requests",
+      "provider_binding": "store",
+      "title": "update fulfilment status",
+      "intent": "Run the update fulfilment status business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "fulfilment_policy_id": {
+            "description": "Fulfilment policy.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "order_id": {
+            "description": "Order.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "order_line_id": {
+            "description": "Order line.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "request_status": {
+            "description": "Request status; create_fulfilment_request defaults to open.",
+            "type": "string"
+          },
+          "requested_at": {
+            "description": "Request timestamp.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "fulfilment_policy_id",
+        "id",
+        "order_id",
+        "order_line_id",
+        "organisation_id",
+        "request_status",
+        "requested_at"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.update_fulfilment_status"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "validate_solution_configuration",
+      "endpoint_id": "validate_solution_configuration",
+      "operation_id": "validate_solution_configuration",
+      "operation": "query",
+      "method": "POST",
+      "path": "/v1/agent/solution_configurations/query/validate_solution_configuration",
+      "entity": "solution_configuration",
+      "collection": "solution_configurations",
+      "provider_binding": "store",
+      "title": "validate solution configuration",
+      "intent": "Run the validate solution configuration business action.",
+      "risk": "medium",
+      "approval": "policy-driven",
+      "input_schema": {
+        "properties": {
+          "configuration_status": {
+            "description": "Status; create_solution_configuration defaults to draft.",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "Creation timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency_code": {
+            "description": "Solution currency.",
+            "type": "string"
+          },
+          "customer_id": {
+            "description": "Optional customer.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable identifier.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "modified_at": {
+            "description": "Modification timestamp.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "organisation_id": {
+            "description": "Owning organisation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "total_indicative_amount": {
+            "description": "Latest indicative total.",
+            "type": "number"
+          },
+          "version": {
+            "description": "Configuration version; starts at 1.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "configuration_status",
+          "created_at",
+          "currency_code",
+          "customer_id",
+          "id",
+          "modified_at",
+          "organisation_id",
+          "total_indicative_amount",
+          "version"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {},
+        "type": "object"
+      },
+      "inputs": [
+        "configuration_status",
+        "created_at",
+        "currency_code",
+        "customer_id",
+        "id",
+        "modified_at",
+        "organisation_id",
+        "total_indicative_amount",
+        "version"
+      ],
+      "outputs": [],
+      "side_effects": [
+        "action.validate_solution_configuration"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    }
+  ],
+  "provider_contract": {
+    "categories": [
+      {
+        "category": "storage",
+        "capabilities": [
+          "event-log",
+          "projections"
+        ]
+      }
+    ]
+  },
+  "exports": {
+    "agent_gateway_json": true,
+    "openapi_overlay": true,
+    "arazzo": true,
+    "mcp_tools": true,
+    "llms_txt": true
+  },
+  "notes": [
+    "This manifest includes SORX runtime route metadata plus SoRLa handoff context."
+  ]
+}
