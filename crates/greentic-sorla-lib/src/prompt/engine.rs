@@ -2970,33 +2970,6 @@ fn answers_response_schema_json() -> serde_json::Value {
         }
       }
     },
-    "events": {
-      "type": "object",
-      "properties": {
-        "enabled": { "type": "boolean" },
-        "items": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "name": { "type": "string" },
-              "record": { "type": "string" },
-              "kind": { "type": ["string", "null"] },
-              "emits": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "name": { "type": "string" },
-                    "type": { "type": "string" }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "output": { "type": "object", "additionalProperties": true }
   },
   "required": ["schema_version", "flow", "output_dir", "package", "providers", "records", "actions", "events", "projections", "policies", "approvals", "migrations", "agent_endpoints", "output"]
@@ -3030,7 +3003,9 @@ fn answers_response_schema_json() -> serde_json::Value {
             "items":{"type":"array","items":{"type":"object","properties":{
                 "name":{"type":"string"}, "record":{"type":"string"},
                 "kind":{"type":["string","null"]},
-                "emits":{"type":"array","items":{"type":"string"}}
+                "emits":{"type":"array","items":{"type":"object","properties":{
+                    "name":{"type":"string"}, "type":{"type":"string"}
+                }}}
             }}}
         }
     });
