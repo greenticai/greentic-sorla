@@ -1,0 +1,2329 @@
+{
+  "schema": "greentic.sorla.agent-gateway.v1",
+  "package": {
+    "name": "prompt-generated-sor",
+    "version": "0.1.0",
+    "ir_version": "0.1",
+    "ir_hash": "83254c21d11661fc4a41b6b7f4d3f74ec8b22a655f3258de639fdb12e94d4729"
+  },
+  "record_hierarchy": [
+    {
+      "record": "approval_request",
+      "main": false,
+      "parents": [
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        },
+        {
+          "record": "quote",
+          "field": "quote_id"
+        }
+      ]
+    },
+    {
+      "record": "configuration_schema",
+      "main": false,
+      "parents": [
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        }
+      ]
+    },
+    {
+      "record": "customer",
+      "main": false,
+      "parents": [
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        }
+      ]
+    },
+    {
+      "record": "fulfilment_request",
+      "main": false,
+      "parents": [
+        {
+          "record": "order",
+          "field": "order_id"
+        },
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        }
+      ]
+    },
+    {
+      "record": "order",
+      "main": false,
+      "parents": [
+        {
+          "record": "customer",
+          "field": "customer_id"
+        },
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        },
+        {
+          "record": "quote",
+          "field": "accepted_quote_id"
+        }
+      ]
+    },
+    {
+      "record": "organisation",
+      "main": true
+    },
+    {
+      "record": "price_book",
+      "main": false,
+      "parents": [
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        }
+      ]
+    },
+    {
+      "record": "price_book_entry",
+      "main": false,
+      "parents": [
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        },
+        {
+          "record": "price_book",
+          "field": "price_book_id"
+        },
+        {
+          "record": "product_definition",
+          "field": "product_id"
+        }
+      ]
+    },
+    {
+      "record": "pricing_calculation",
+      "main": false,
+      "parents": [
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        },
+        {
+          "record": "solution_configuration",
+          "field": "solution_configuration_id"
+        }
+      ]
+    },
+    {
+      "record": "product_definition",
+      "main": false,
+      "parents": [
+        {
+          "record": "configuration_schema",
+          "field": "configuration_schema_id"
+        },
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        },
+        {
+          "record": "product_family",
+          "field": "product_family_id"
+        }
+      ]
+    },
+    {
+      "record": "product_family",
+      "main": false,
+      "parents": [
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        },
+        {
+          "record": "product_family",
+          "field": "parent_family_id"
+        }
+      ]
+    },
+    {
+      "record": "product_variant",
+      "main": false,
+      "parents": [
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        },
+        {
+          "record": "product_definition",
+          "field": "product_id"
+        }
+      ]
+    },
+    {
+      "record": "quote",
+      "main": false,
+      "parents": [
+        {
+          "record": "customer",
+          "field": "customer_id"
+        },
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        },
+        {
+          "record": "pricing_calculation",
+          "field": "pricing_calculation_id"
+        },
+        {
+          "record": "solution_configuration",
+          "field": "solution_configuration_id"
+        }
+      ]
+    },
+    {
+      "record": "solution_configuration",
+      "main": false,
+      "parents": [
+        {
+          "record": "customer",
+          "field": "customer_id"
+        },
+        {
+          "record": "organisation",
+          "field": "organisation_id"
+        }
+      ]
+    }
+  ],
+  "endpoints": [
+    {
+      "id": "create_product_definition",
+      "endpoint_id": "create_product_definition",
+      "operation_id": "create_product_definition",
+      "operation": "command",
+      "command": {
+        "action": "create_product_definition",
+        "collection": "product_definitions",
+        "entity": "product_definition",
+        "input_schema": {
+          "properties": {
+            "availability_policy_id": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "configuration_schema_id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "effective_from": {
+              "format": "date",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "effective_to": {
+              "format": "date",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "organisation_id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "pricing_policy_id": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "product_code": {
+              "type": "string"
+            },
+            "product_family_id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "product_type_value_id": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "organisation_id",
+            "product_family_id",
+            "product_code",
+            "name",
+            "product_type_value_id",
+            "configuration_schema_id"
+          ],
+          "type": "object"
+        },
+        "kind": "record_mutation",
+        "operation_contract": {
+          "aliases": {},
+          "collection": "product_definitions",
+          "inputs": [
+            {
+              "name": "organisation_id",
+              "nullable": null,
+              "required": true,
+              "sensitive": false,
+              "type": "uuid"
+            },
+            {
+              "name": "product_family_id",
+              "nullable": null,
+              "required": true,
+              "sensitive": false,
+              "type": "uuid"
+            },
+            {
+              "name": "product_code",
+              "nullable": null,
+              "required": true,
+              "sensitive": false,
+              "type": "string"
+            },
+            {
+              "name": "name",
+              "nullable": null,
+              "required": true,
+              "sensitive": false,
+              "type": "string"
+            },
+            {
+              "name": "product_type_value_id",
+              "nullable": null,
+              "required": true,
+              "sensitive": false,
+              "type": "uuid"
+            },
+            {
+              "name": "configuration_schema_id",
+              "nullable": null,
+              "required": true,
+              "sensitive": false,
+              "type": "uuid"
+            },
+            {
+              "name": "availability_policy_id",
+              "nullable": null,
+              "required": false,
+              "sensitive": false,
+              "type": "uuid"
+            },
+            {
+              "name": "pricing_policy_id",
+              "nullable": null,
+              "required": false,
+              "sensitive": false,
+              "type": "uuid"
+            },
+            {
+              "name": "effective_from",
+              "nullable": null,
+              "required": false,
+              "sensitive": false,
+              "type": "date"
+            },
+            {
+              "name": "effective_to",
+              "nullable": null,
+              "required": false,
+              "sensitive": false,
+              "type": "date"
+            }
+          ],
+          "kind": "create",
+          "record": "product_definition",
+          "related": [],
+          "select": [
+            "id",
+            "organisation_id",
+            "product_family_id",
+            "product_code",
+            "name",
+            "product_type_value_id",
+            "lifecycle_status",
+            "configuration_schema_id",
+            "availability_policy_id",
+            "pricing_policy_id",
+            "version",
+            "active",
+            "effective_from",
+            "effective_to"
+          ],
+          "values": {
+            "active": true,
+            "lifecycle_status": "active",
+            "version": "1"
+          },
+          "where": {}
+        },
+        "result_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "active": {
+              "type": "boolean"
+            },
+            "availability_policy_id": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "configuration_schema_id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "effective_from": {
+              "format": "date",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "effective_to": {
+              "format": "date",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "lifecycle_status": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "organisation_id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "pricing_policy_id": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "product_code": {
+              "type": "string"
+            },
+            "product_family_id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "product_type_value_id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "active",
+            "availability_policy_id",
+            "configuration_schema_id",
+            "effective_from",
+            "effective_to",
+            "id",
+            "lifecycle_status",
+            "name",
+            "organisation_id",
+            "pricing_policy_id",
+            "product_code",
+            "product_family_id",
+            "product_type_value_id",
+            "version"
+          ],
+          "type": "object"
+        },
+        "return": {
+          "active": "$steps.persisted.record.data.active",
+          "availability_policy_id": "$steps.persisted.record.data.availability_policy_id",
+          "configuration_schema_id": "$steps.persisted.record.data.configuration_schema_id",
+          "effective_from": "$steps.persisted.record.data.effective_from",
+          "effective_to": "$steps.persisted.record.data.effective_to",
+          "id": "$steps.persisted.record.id",
+          "lifecycle_status": "$steps.persisted.record.data.lifecycle_status",
+          "name": "$steps.persisted.record.data.name",
+          "organisation_id": "$steps.persisted.record.data.organisation_id",
+          "pricing_policy_id": "$steps.persisted.record.data.pricing_policy_id",
+          "product_code": "$steps.persisted.record.data.product_code",
+          "product_family_id": "$steps.persisted.record.data.product_family_id",
+          "product_type_value_id": "$steps.persisted.record.data.product_type_value_id",
+          "version": "$steps.persisted.record.data.version"
+        },
+        "steps": [
+          {
+            "op": "require_operation_contract",
+            "version": 1
+          },
+          {
+            "as": "persisted",
+            "collection": "product_definitions",
+            "entity": "product_definition",
+            "input": {
+              "active": true,
+              "availability_policy_id": "$input.availability_policy_id",
+              "configuration_schema_id": "$input.configuration_schema_id",
+              "effective_from": "$input.effective_from",
+              "effective_to": "$input.effective_to",
+              "id": "$generated.uuid",
+              "lifecycle_status": "active",
+              "name": "$input.name",
+              "organisation_id": "$input.organisation_id",
+              "pricing_policy_id": "$input.pricing_policy_id",
+              "product_code": "$input.product_code",
+              "product_family_id": "$input.product_family_id",
+              "product_type_value_id": "$input.product_type_value_id",
+              "version": "1"
+            },
+            "op": "create"
+          }
+        ]
+      },
+      "method": "POST",
+      "path": "/v1/agent/product_definitions/create",
+      "entity": "product_definition",
+      "collection": "product_definitions",
+      "provider_binding": "store",
+      "title": "Create Product Definition",
+      "intent": "Create a product tied to a schema; defaults active=true and lifecycle_status=active so active_products is non-zero.",
+      "risk": "medium",
+      "approval": "none",
+      "input_schema": {
+        "properties": {
+          "availability_policy_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "configuration_schema_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "effective_from": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "effective_to": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "organisation_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_policy_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "product_code": {
+            "type": "string"
+          },
+          "product_family_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_type_value_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organisation_id",
+          "product_family_id",
+          "product_code",
+          "name",
+          "product_type_value_id",
+          "configuration_schema_id"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "availability_policy_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "configuration_schema_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "effective_from": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "effective_to": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lifecycle_status": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "organisation_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_policy_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "product_code": {
+            "type": "string"
+          },
+          "product_family_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_type_value_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "availability_policy_id",
+          "configuration_schema_id",
+          "effective_from",
+          "effective_to",
+          "id",
+          "lifecycle_status",
+          "name",
+          "organisation_id",
+          "pricing_policy_id",
+          "product_code",
+          "product_family_id",
+          "product_type_value_id",
+          "version"
+        ],
+        "type": "object"
+      },
+      "inputs": [
+        "availability_policy_id",
+        "configuration_schema_id",
+        "effective_from",
+        "effective_to",
+        "name",
+        "organisation_id",
+        "pricing_policy_id",
+        "product_code",
+        "product_family_id",
+        "product_type_value_id"
+      ],
+      "outputs": [
+        "active",
+        "availability_policy_id",
+        "configuration_schema_id",
+        "effective_from",
+        "effective_to",
+        "id",
+        "lifecycle_status",
+        "name",
+        "organisation_id",
+        "pricing_policy_id",
+        "product_code",
+        "product_family_id",
+        "product_type_value_id",
+        "version"
+      ],
+      "side_effects": [
+        "record.product_definition.mutate"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "create_product_family",
+      "endpoint_id": "create_product_family",
+      "operation_id": "create_product_family",
+      "operation": "command",
+      "command": {
+        "action": "create_product_family",
+        "collection": "product_families",
+        "entity": "product_family",
+        "input_schema": {
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "effective_from": {
+              "format": "date",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "effective_to": {
+              "format": "date",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "organisation_id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "parent_family_id": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "organisation_id",
+            "code",
+            "name"
+          ],
+          "type": "object"
+        },
+        "kind": "record_mutation",
+        "operation_contract": {
+          "aliases": {},
+          "collection": "product_families",
+          "inputs": [
+            {
+              "name": "organisation_id",
+              "nullable": null,
+              "required": true,
+              "sensitive": false,
+              "type": "uuid"
+            },
+            {
+              "name": "parent_family_id",
+              "nullable": null,
+              "required": false,
+              "sensitive": false,
+              "type": "uuid"
+            },
+            {
+              "name": "code",
+              "nullable": null,
+              "required": true,
+              "sensitive": false,
+              "type": "string"
+            },
+            {
+              "name": "name",
+              "nullable": null,
+              "required": true,
+              "sensitive": false,
+              "type": "string"
+            },
+            {
+              "name": "effective_from",
+              "nullable": null,
+              "required": false,
+              "sensitive": false,
+              "type": "date"
+            },
+            {
+              "name": "effective_to",
+              "nullable": null,
+              "required": false,
+              "sensitive": false,
+              "type": "date"
+            }
+          ],
+          "kind": "create",
+          "record": "product_family",
+          "related": [],
+          "select": [
+            "id",
+            "organisation_id",
+            "parent_family_id",
+            "code",
+            "name",
+            "display_order",
+            "active",
+            "effective_from",
+            "effective_to"
+          ],
+          "values": {
+            "active": true,
+            "display_order": 0
+          },
+          "where": {}
+        },
+        "result_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "active": {
+              "type": "boolean"
+            },
+            "code": {
+              "type": "string"
+            },
+            "display_order": {
+              "type": "integer"
+            },
+            "effective_from": {
+              "format": "date",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "effective_to": {
+              "format": "date",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "organisation_id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "parent_family_id": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "active",
+            "code",
+            "display_order",
+            "effective_from",
+            "effective_to",
+            "id",
+            "name",
+            "organisation_id",
+            "parent_family_id"
+          ],
+          "type": "object"
+        },
+        "return": {
+          "active": "$steps.persisted.record.data.active",
+          "code": "$steps.persisted.record.data.code",
+          "display_order": "$steps.persisted.record.data.display_order",
+          "effective_from": "$steps.persisted.record.data.effective_from",
+          "effective_to": "$steps.persisted.record.data.effective_to",
+          "id": "$steps.persisted.record.id",
+          "name": "$steps.persisted.record.data.name",
+          "organisation_id": "$steps.persisted.record.data.organisation_id",
+          "parent_family_id": "$steps.persisted.record.data.parent_family_id"
+        },
+        "steps": [
+          {
+            "op": "require_operation_contract",
+            "version": 1
+          },
+          {
+            "as": "persisted",
+            "collection": "product_families",
+            "entity": "product_family",
+            "input": {
+              "active": true,
+              "code": "$input.code",
+              "display_order": 0,
+              "effective_from": "$input.effective_from",
+              "effective_to": "$input.effective_to",
+              "id": "$generated.uuid",
+              "name": "$input.name",
+              "organisation_id": "$input.organisation_id",
+              "parent_family_id": "$input.parent_family_id"
+            },
+            "op": "create"
+          }
+        ]
+      },
+      "method": "POST",
+      "path": "/v1/agent/product_families/create",
+      "entity": "product_family",
+      "collection": "product_families",
+      "provider_binding": "store",
+      "title": "Create Product Family",
+      "intent": "Create a product family record.",
+      "risk": "medium",
+      "approval": "none",
+      "input_schema": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "effective_from": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "effective_to": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "organisation_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "parent_family_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "organisation_id",
+          "code",
+          "name"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "display_order": {
+            "type": "integer"
+          },
+          "effective_from": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "effective_to": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "organisation_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "parent_family_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "active",
+          "code",
+          "display_order",
+          "effective_from",
+          "effective_to",
+          "id",
+          "name",
+          "organisation_id",
+          "parent_family_id"
+        ],
+        "type": "object"
+      },
+      "inputs": [
+        "code",
+        "effective_from",
+        "effective_to",
+        "name",
+        "organisation_id",
+        "parent_family_id"
+      ],
+      "outputs": [
+        "active",
+        "code",
+        "display_order",
+        "effective_from",
+        "effective_to",
+        "id",
+        "name",
+        "organisation_id",
+        "parent_family_id"
+      ],
+      "side_effects": [
+        "record.product_family.mutate"
+      ],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "get_product",
+      "endpoint_id": "get_product",
+      "operation_id": "get_product",
+      "operation": "command",
+      "command": {
+        "action": "get_product",
+        "collection": "product_definitions",
+        "entity": "product_definition",
+        "input_schema": {
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "organisation_id": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "organisation_id",
+            "id"
+          ],
+          "type": "object"
+        },
+        "kind": "record_query",
+        "operation_contract": {
+          "aliases": {},
+          "collection": "product_definitions",
+          "inputs": [
+            {
+              "name": "organisation_id",
+              "nullable": null,
+              "required": true,
+              "sensitive": false,
+              "type": "uuid"
+            },
+            {
+              "name": "id",
+              "nullable": null,
+              "required": true,
+              "sensitive": false,
+              "type": "uuid"
+            }
+          ],
+          "kind": "get",
+          "record": "product_definition",
+          "related": [
+            {
+              "aliases": {},
+              "collection": "product_variants",
+              "name": "variants",
+              "record": "product_variant",
+              "select": [
+                "id",
+                "variant_code",
+                "name",
+                "active"
+              ],
+              "where": {
+                "active": true,
+                "organisation_id": "$input.organisation_id",
+                "product_id": "$record.id"
+              }
+            }
+          ],
+          "select": [
+            "id",
+            "organisation_id",
+            "product_family_id",
+            "product_code",
+            "name",
+            "product_type_value_id",
+            "lifecycle_status",
+            "configuration_schema_id",
+            "availability_policy_id",
+            "pricing_policy_id",
+            "version",
+            "active",
+            "effective_from",
+            "effective_to"
+          ],
+          "values": {},
+          "where": {
+            "id": "$input.id",
+            "organisation_id": "$input.organisation_id"
+          }
+        },
+        "result_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "active": {
+              "type": "boolean"
+            },
+            "availability_policy_id": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "configuration_schema_id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "effective_from": {
+              "format": "date",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "effective_to": {
+              "format": "date",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "lifecycle_status": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "organisation_id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "pricing_policy_id": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "product_code": {
+              "type": "string"
+            },
+            "product_family_id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "product_type_value_id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "variants": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "variant_code": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "active",
+                  "id",
+                  "name",
+                  "variant_code"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "active",
+            "availability_policy_id",
+            "configuration_schema_id",
+            "effective_from",
+            "effective_to",
+            "id",
+            "lifecycle_status",
+            "name",
+            "organisation_id",
+            "pricing_policy_id",
+            "product_code",
+            "product_family_id",
+            "product_type_value_id",
+            "version",
+            "variants"
+          ],
+          "type": "object"
+        },
+        "return": {
+          "active": "$steps.persisted.data.active",
+          "availability_policy_id": "$steps.persisted.data.availability_policy_id",
+          "configuration_schema_id": "$steps.persisted.data.configuration_schema_id",
+          "effective_from": "$steps.persisted.data.effective_from",
+          "effective_to": "$steps.persisted.data.effective_to",
+          "id": "$steps.persisted.id",
+          "lifecycle_status": "$steps.persisted.data.lifecycle_status",
+          "name": "$steps.persisted.data.name",
+          "organisation_id": "$steps.persisted.data.organisation_id",
+          "pricing_policy_id": "$steps.persisted.data.pricing_policy_id",
+          "product_code": "$steps.persisted.data.product_code",
+          "product_family_id": "$steps.persisted.data.product_family_id",
+          "product_type_value_id": "$steps.persisted.data.product_type_value_id",
+          "variants": "$steps.related_0.items",
+          "version": "$steps.persisted.data.version"
+        },
+        "steps": [
+          {
+            "op": "require_operation_contract",
+            "version": 1
+          },
+          {
+            "as": "persisted",
+            "collection": "product_definitions",
+            "entity": "product_definition",
+            "op": "find_one",
+            "required": true,
+            "unique": true,
+            "where": {
+              "id": "$input.id",
+              "organisation_id": "$input.organisation_id"
+            }
+          },
+          {
+            "as": "related_0",
+            "collection": "product_variants",
+            "entity": "product_variant",
+            "op": "query",
+            "project": {
+              "active": "active",
+              "id": "id",
+              "name": "name",
+              "variant_code": "variant_code"
+            },
+            "select": [
+              "id",
+              "variant_code",
+              "name",
+              "active"
+            ],
+            "where": {
+              "active": true,
+              "organisation_id": "$input.organisation_id",
+              "product_id": "$steps.persisted.data.id"
+            }
+          }
+        ]
+      },
+      "method": "POST",
+      "path": "/v1/agent/product_definitions/get_product",
+      "entity": "product_definition",
+      "collection": "product_definitions",
+      "provider_binding": "store",
+      "title": "Get Product",
+      "intent": "Read-only product retrieval; resolved through product_catalogue_view with an explicit 1:1 return mapping for active, availability_policy_id, configuration_schema_id, effective_from, effective_to, id, lifecycle_status, name, organisation_id, pricing_policy_id, product_code, product_family_id, product_type_value_id, version, plus `variants` as the nested active product_variant summaries for that product_id.",
+      "risk": "low",
+      "approval": "none",
+      "input_schema": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "organisation_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organisation_id",
+          "id"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "availability_policy_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "configuration_schema_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "effective_from": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "effective_to": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lifecycle_status": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "organisation_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "pricing_policy_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "product_code": {
+            "type": "string"
+          },
+          "product_family_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_type_value_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "variants": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "active": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "variant_code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "active",
+                "id",
+                "name",
+                "variant_code"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "availability_policy_id",
+          "configuration_schema_id",
+          "effective_from",
+          "effective_to",
+          "id",
+          "lifecycle_status",
+          "name",
+          "organisation_id",
+          "pricing_policy_id",
+          "product_code",
+          "product_family_id",
+          "product_type_value_id",
+          "version",
+          "variants"
+        ],
+        "type": "object"
+      },
+      "inputs": [
+        "id",
+        "organisation_id"
+      ],
+      "outputs": [
+        "active",
+        "availability_policy_id",
+        "configuration_schema_id",
+        "effective_from",
+        "effective_to",
+        "id",
+        "lifecycle_status",
+        "name",
+        "organisation_id",
+        "pricing_policy_id",
+        "product_code",
+        "product_family_id",
+        "product_type_value_id",
+        "variants",
+        "version"
+      ],
+      "side_effects": [],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "get_product_family",
+      "endpoint_id": "get_product_family",
+      "operation_id": "get_product_family",
+      "operation": "command",
+      "command": {
+        "action": "get_product_family",
+        "collection": "product_families",
+        "entity": "product_family",
+        "input_schema": {
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "organisation_id": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "organisation_id",
+            "id"
+          ],
+          "type": "object"
+        },
+        "kind": "record_query",
+        "operation_contract": {
+          "aliases": {},
+          "collection": "product_families",
+          "inputs": [
+            {
+              "name": "organisation_id",
+              "nullable": null,
+              "required": true,
+              "sensitive": false,
+              "type": "uuid"
+            },
+            {
+              "name": "id",
+              "nullable": null,
+              "required": true,
+              "sensitive": false,
+              "type": "uuid"
+            }
+          ],
+          "kind": "get",
+          "record": "product_family",
+          "related": [],
+          "select": [
+            "id",
+            "organisation_id",
+            "parent_family_id",
+            "code",
+            "name",
+            "display_order",
+            "active",
+            "effective_from",
+            "effective_to"
+          ],
+          "values": {},
+          "where": {
+            "id": "$input.id",
+            "organisation_id": "$input.organisation_id"
+          }
+        },
+        "result_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "active": {
+              "type": "boolean"
+            },
+            "code": {
+              "type": "string"
+            },
+            "display_order": {
+              "type": "integer"
+            },
+            "effective_from": {
+              "format": "date",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "effective_to": {
+              "format": "date",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "organisation_id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "parent_family_id": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "active",
+            "code",
+            "display_order",
+            "effective_from",
+            "effective_to",
+            "id",
+            "name",
+            "organisation_id",
+            "parent_family_id"
+          ],
+          "type": "object"
+        },
+        "return": {
+          "active": "$steps.persisted.data.active",
+          "code": "$steps.persisted.data.code",
+          "display_order": "$steps.persisted.data.display_order",
+          "effective_from": "$steps.persisted.data.effective_from",
+          "effective_to": "$steps.persisted.data.effective_to",
+          "id": "$steps.persisted.id",
+          "name": "$steps.persisted.data.name",
+          "organisation_id": "$steps.persisted.data.organisation_id",
+          "parent_family_id": "$steps.persisted.data.parent_family_id"
+        },
+        "steps": [
+          {
+            "op": "require_operation_contract",
+            "version": 1
+          },
+          {
+            "as": "persisted",
+            "collection": "product_families",
+            "entity": "product_family",
+            "op": "find_one",
+            "required": true,
+            "unique": true,
+            "where": {
+              "id": "$input.id",
+              "organisation_id": "$input.organisation_id"
+            }
+          }
+        ]
+      },
+      "method": "POST",
+      "path": "/v1/agent/product_families/get_product_family",
+      "entity": "product_family",
+      "collection": "product_families",
+      "provider_binding": "store",
+      "title": "Get Product Family",
+      "intent": "Read-only retrieval of one family; resolved through product_catalogue_view with an explicit 1:1 return mapping for active, code, display_order, effective_from, effective_to, id, name, organisation_id and parent_family_id.",
+      "risk": "low",
+      "approval": "none",
+      "input_schema": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "organisation_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organisation_id",
+          "id"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "display_order": {
+            "type": "integer"
+          },
+          "effective_from": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "effective_to": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "organisation_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "parent_family_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "active",
+          "code",
+          "display_order",
+          "effective_from",
+          "effective_to",
+          "id",
+          "name",
+          "organisation_id",
+          "parent_family_id"
+        ],
+        "type": "object"
+      },
+      "inputs": [
+        "id",
+        "organisation_id"
+      ],
+      "outputs": [
+        "active",
+        "code",
+        "display_order",
+        "effective_from",
+        "effective_to",
+        "id",
+        "name",
+        "organisation_id",
+        "parent_family_id"
+      ],
+      "side_effects": [],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "list_product_families",
+      "endpoint_id": "list_product_families",
+      "operation_id": "list_product_families",
+      "operation": "command",
+      "command": {
+        "action": "list_product_families",
+        "collection": "product_families",
+        "entity": "product_family",
+        "input_schema": {
+          "properties": {
+            "limit": {
+              "type": "integer"
+            },
+            "offset": {
+              "type": "integer"
+            },
+            "organisation_id": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "organisation_id"
+          ],
+          "type": "object"
+        },
+        "kind": "record_query",
+        "operation_contract": {
+          "aliases": {},
+          "collection": "product_families",
+          "inputs": [
+            {
+              "name": "organisation_id",
+              "nullable": null,
+              "required": true,
+              "sensitive": false,
+              "type": "uuid"
+            },
+            {
+              "name": "limit",
+              "nullable": null,
+              "required": false,
+              "sensitive": false,
+              "type": "integer"
+            },
+            {
+              "name": "offset",
+              "nullable": null,
+              "required": false,
+              "sensitive": false,
+              "type": "integer"
+            }
+          ],
+          "kind": "query",
+          "record": "product_family",
+          "related": [],
+          "select": [
+            "id",
+            "code",
+            "name",
+            "display_order",
+            "active"
+          ],
+          "values": {},
+          "where": {
+            "organisation_id": "$input.organisation_id"
+          }
+        },
+        "result_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "display_order": {
+                    "type": "integer"
+                  },
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "active",
+                  "code",
+                  "display_order",
+                  "id",
+                  "name"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "limit": {
+              "type": "integer"
+            },
+            "offset": {
+              "type": "integer"
+            },
+            "total": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "items",
+            "limit",
+            "offset",
+            "total"
+          ],
+          "type": "object"
+        },
+        "return": {
+          "items": "$steps.page.items",
+          "limit": "$steps.page.limit",
+          "offset": "$steps.page.offset",
+          "total": "$steps.page.total"
+        },
+        "steps": [
+          {
+            "op": "require_operation_contract",
+            "version": 1
+          },
+          {
+            "as": "page",
+            "collection": "product_families",
+            "entity": "product_family",
+            "limit": "$input.limit",
+            "offset": "$input.offset",
+            "op": "query",
+            "project": {
+              "active": "active",
+              "code": "code",
+              "display_order": "display_order",
+              "id": "id",
+              "name": "name"
+            },
+            "select": [
+              "id",
+              "code",
+              "name",
+              "display_order",
+              "active"
+            ],
+            "where": {
+              "organisation_id": "$input.organisation_id"
+            }
+          }
+        ]
+      },
+      "method": "POST",
+      "path": "/v1/agent/product_families/list_product_families",
+      "entity": "product_family",
+      "collection": "product_families",
+      "provider_binding": "store",
+      "title": "List Product Families",
+      "intent": "Read-only discovery of product families; resolved through product_family_list_view with an explicit return mapping of items (id, code, name, display_order, active), limit, offset and total, where total counts rows under the same organisation scope and predicate.",
+      "risk": "low",
+      "approval": "none",
+      "input_schema": {
+        "properties": {
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "organisation_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organisation_id"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "active": {
+                  "type": "boolean"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "display_order": {
+                  "type": "integer"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "active",
+                "code",
+                "display_order",
+                "id",
+                "name"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "limit",
+          "offset",
+          "total"
+        ],
+        "type": "object"
+      },
+      "inputs": [
+        "limit",
+        "offset",
+        "organisation_id"
+      ],
+      "outputs": [
+        "items",
+        "limit",
+        "offset",
+        "total"
+      ],
+      "side_effects": [],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    },
+    {
+      "id": "search_products",
+      "endpoint_id": "search_products",
+      "operation_id": "search_products",
+      "operation": "command",
+      "command": {
+        "action": "search_products",
+        "collection": "product_definitions",
+        "entity": "product_definition",
+        "input_schema": {
+          "properties": {
+            "limit": {
+              "type": "integer"
+            },
+            "offset": {
+              "type": "integer"
+            },
+            "organisation_id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "product_family_id": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "organisation_id",
+            "product_family_id"
+          ],
+          "type": "object"
+        },
+        "kind": "record_query",
+        "operation_contract": {
+          "aliases": {},
+          "collection": "product_definitions",
+          "inputs": [
+            {
+              "name": "organisation_id",
+              "nullable": null,
+              "required": true,
+              "sensitive": false,
+              "type": "uuid"
+            },
+            {
+              "name": "limit",
+              "nullable": null,
+              "required": false,
+              "sensitive": false,
+              "type": "integer"
+            },
+            {
+              "name": "offset",
+              "nullable": null,
+              "required": false,
+              "sensitive": false,
+              "type": "integer"
+            },
+            {
+              "name": "product_family_id",
+              "nullable": null,
+              "required": true,
+              "sensitive": false,
+              "type": "uuid"
+            }
+          ],
+          "kind": "query",
+          "record": "product_definition",
+          "related": [],
+          "select": [
+            "id",
+            "product_code",
+            "name",
+            "product_family_id",
+            "lifecycle_status",
+            "version",
+            "active"
+          ],
+          "values": {},
+          "where": {
+            "organisation_id": "$input.organisation_id",
+            "product_family_id": "$input.product_family_id"
+          }
+        },
+        "result_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "lifecycle_status": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "product_code": {
+                    "type": "string"
+                  },
+                  "product_family_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "active",
+                  "id",
+                  "lifecycle_status",
+                  "name",
+                  "product_code",
+                  "product_family_id",
+                  "version"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "limit": {
+              "type": "integer"
+            },
+            "offset": {
+              "type": "integer"
+            },
+            "total": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "items",
+            "limit",
+            "offset",
+            "total"
+          ],
+          "type": "object"
+        },
+        "return": {
+          "items": "$steps.page.items",
+          "limit": "$steps.page.limit",
+          "offset": "$steps.page.offset",
+          "total": "$steps.page.total"
+        },
+        "steps": [
+          {
+            "op": "require_operation_contract",
+            "version": 1
+          },
+          {
+            "as": "page",
+            "collection": "product_definitions",
+            "entity": "product_definition",
+            "limit": "$input.limit",
+            "offset": "$input.offset",
+            "op": "query",
+            "project": {
+              "active": "active",
+              "id": "id",
+              "lifecycle_status": "lifecycle_status",
+              "name": "name",
+              "product_code": "product_code",
+              "product_family_id": "product_family_id",
+              "version": "version"
+            },
+            "select": [
+              "id",
+              "product_code",
+              "name",
+              "product_family_id",
+              "lifecycle_status",
+              "version",
+              "active"
+            ],
+            "where": {
+              "organisation_id": "$input.organisation_id",
+              "product_family_id": "$input.product_family_id"
+            }
+          }
+        ]
+      },
+      "method": "POST",
+      "path": "/v1/agent/product_definitions/search_products",
+      "entity": "product_definition",
+      "collection": "product_definitions",
+      "provider_binding": "store",
+      "title": "Search Products",
+      "intent": "Read-only product search; resolved through product_search_view with an explicit return mapping of items (id, product_code, name, product_family_id, lifecycle_status, version, active), limit, offset and total, where total counts rows under the same predicate and organisation scope.",
+      "risk": "low",
+      "approval": "none",
+      "input_schema": {
+        "properties": {
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "organisation_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_family_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organisation_id",
+          "product_family_id"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "active": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "lifecycle_status": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "product_code": {
+                  "type": "string"
+                },
+                "product_family_id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "active",
+                "id",
+                "lifecycle_status",
+                "name",
+                "product_code",
+                "product_family_id",
+                "version"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "limit",
+          "offset",
+          "total"
+        ],
+        "type": "object"
+      },
+      "inputs": [
+        "limit",
+        "offset",
+        "organisation_id",
+        "product_family_id"
+      ],
+      "outputs": [
+        "items",
+        "limit",
+        "offset",
+        "total"
+      ],
+      "side_effects": [],
+      "exports": {
+        "openapi": true,
+        "arazzo": true,
+        "mcp": true,
+        "llms_txt": true
+      }
+    }
+  ],
+  "provider_contract": {
+    "categories": [
+      {
+        "category": "storage",
+        "capabilities": [
+          "event-log",
+          "projections"
+        ]
+      }
+    ]
+  },
+  "exports": {
+    "agent_gateway_json": true,
+    "openapi_overlay": true,
+    "arazzo": true,
+    "mcp_tools": true,
+    "llms_txt": true
+  },
+  "notes": [
+    "This manifest includes SORX runtime route metadata plus SoRLa handoff context."
+  ]
+}

@@ -172,6 +172,7 @@ mod tests {
                     name: "tenant".to_string(),
                     description: Some("A renter on a lease.".to_string()),
                     fields: vec![DraftField {
+                        default: None,
                         name: "email".to_string(),
                         type_name: "string".to_string(),
                         required: true,

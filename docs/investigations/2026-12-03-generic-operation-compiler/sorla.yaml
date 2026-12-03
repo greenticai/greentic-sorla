@@ -1,0 +1,3065 @@
+package:
+  name: prompt-generated-sor
+  version: 0.1.0
+  i18n_key: examples.prompt_generated_sor.package
+records:
+  - name: organisation
+    i18n_key: examples.prompt_generated_sor.records.organisation
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.organisation.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: code
+        i18n_key: examples.prompt_generated_sor.records.organisation.fields.code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+          unique: true
+      - name: name
+        i18n_key: examples.prompt_generated_sor.records.organisation.fields.name
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 240
+      - name: default_currency_code
+        i18n_key: examples.prompt_generated_sor.records.organisation.fields.default_currency_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 3
+          max_length: 3
+      - name: default_language_code
+        i18n_key: examples.prompt_generated_sor.records.organisation.fields.default_language_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 2
+          max_length: 16
+      - name: timezone
+        i18n_key: examples.prompt_generated_sor.records.organisation.fields.timezone
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+      - name: active
+        i18n_key: examples.prompt_generated_sor.records.organisation.fields.active
+        type: boolean
+        required: true
+        sensitive: false
+  - name: product_family
+    i18n_key: examples.prompt_generated_sor.records.product_family
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.product_family.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.product_family.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: parent_family_id
+        i18n_key: examples.prompt_generated_sor.records.product_family.fields.parent_family_id
+        type: uuid
+        required: false
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: product_family
+          field: id
+      - name: code
+        i18n_key: examples.prompt_generated_sor.records.product_family.fields.code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+          unique: true
+      - name: name
+        i18n_key: examples.prompt_generated_sor.records.product_family.fields.name
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 240
+      - name: display_order
+        i18n_key: examples.prompt_generated_sor.records.product_family.fields.display_order
+        type: integer
+        required: true
+        sensitive: false
+        rules:
+          min: 0
+      - name: active
+        i18n_key: examples.prompt_generated_sor.records.product_family.fields.active
+        type: boolean
+        required: true
+        sensitive: false
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.records.product_family.fields.effective_from
+        type: date
+        required: false
+        sensitive: false
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.records.product_family.fields.effective_to
+        type: date
+        required: false
+        sensitive: false
+  - name: product_definition
+    i18n_key: examples.prompt_generated_sor.records.product_definition
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: product_family_id
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.product_family_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: product_family
+          field: id
+      - name: product_code
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.product_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+          unique: true
+      - name: name
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.name
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 240
+      - name: product_type_value_id
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.product_type_value_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: lifecycle_status
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.lifecycle_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: configuration_schema_id
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.configuration_schema_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: configuration_schema
+          field: id
+      - name: availability_policy_id
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.availability_policy_id
+        type: uuid
+        required: false
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: pricing_policy_id
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.pricing_policy_id
+        type: uuid
+        required: false
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: version
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.version
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: active
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.active
+        type: boolean
+        required: true
+        sensitive: false
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.effective_from
+        type: date
+        required: false
+        sensitive: false
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.records.product_definition.fields.effective_to
+        type: date
+        required: false
+        sensitive: false
+  - name: product_variant
+    i18n_key: examples.prompt_generated_sor.records.product_variant
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.product_variant.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.product_variant.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: product_id
+        i18n_key: examples.prompt_generated_sor.records.product_variant.fields.product_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: product_definition
+          field: id
+      - name: variant_code
+        i18n_key: examples.prompt_generated_sor.records.product_variant.fields.variant_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+          unique: true
+      - name: name
+        i18n_key: examples.prompt_generated_sor.records.product_variant.fields.name
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 240
+      - name: attribute_values_json
+        i18n_key: examples.prompt_generated_sor.records.product_variant.fields.attribute_values_json
+        type: string
+        required: false
+        sensitive: false
+        rules:
+          min_length: 0
+          max_length: 4000
+      - name: config_schema_override_id
+        i18n_key: examples.prompt_generated_sor.records.product_variant.fields.config_schema_override_id
+        type: uuid
+        required: false
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: active
+        i18n_key: examples.prompt_generated_sor.records.product_variant.fields.active
+        type: boolean
+        required: true
+        sensitive: false
+  - name: configuration_schema
+    i18n_key: examples.prompt_generated_sor.records.configuration_schema
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.configuration_schema.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.configuration_schema.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: schema_code
+        i18n_key: examples.prompt_generated_sor.records.configuration_schema.fields.schema_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+          unique: true
+      - name: name
+        i18n_key: examples.prompt_generated_sor.records.configuration_schema.fields.name
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 240
+      - name: version
+        i18n_key: examples.prompt_generated_sor.records.configuration_schema.fields.version
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: lifecycle_status
+        i18n_key: examples.prompt_generated_sor.records.configuration_schema.fields.lifecycle_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: active
+        i18n_key: examples.prompt_generated_sor.records.configuration_schema.fields.active
+        type: boolean
+        required: true
+        sensitive: false
+  - name: price_book
+    i18n_key: examples.prompt_generated_sor.records.price_book
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: price_book_code
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.price_book_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+          unique: true
+      - name: name
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.name
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 240
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.currency_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 3
+          max_length: 3
+      - name: priority
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.priority
+        type: integer
+        required: true
+        sensitive: false
+        rules:
+          min: 0
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.effective_from
+        type: date
+        required: true
+        sensitive: false
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.effective_to
+        type: date
+        required: false
+        sensitive: false
+      - name: version
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.version
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: active
+        i18n_key: examples.prompt_generated_sor.records.price_book.fields.active
+        type: boolean
+        required: true
+        sensitive: false
+  - name: price_book_entry
+    i18n_key: examples.prompt_generated_sor.records.price_book_entry
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: price_book_id
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.price_book_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: price_book
+          field: id
+      - name: product_id
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.product_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: product_definition
+          field: id
+      - name: variant_id
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.variant_id
+        type: uuid
+        required: false
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: pricing_model_id
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.pricing_model_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: unit_price
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.unit_price
+        type: decimal
+        required: false
+        sensitive: false
+        rules:
+          min: 0
+          precision: 18
+          scale: 4
+      - name: billing_unit_id
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.billing_unit_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: charge_frequency
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.charge_frequency
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: active
+        i18n_key: examples.prompt_generated_sor.records.price_book_entry.fields.active
+        type: boolean
+        required: true
+        sensitive: false
+  - name: customer
+    i18n_key: examples.prompt_generated_sor.records.customer
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.customer.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.customer.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: commercial_segment_id
+        i18n_key: examples.prompt_generated_sor.records.customer.fields.commercial_segment_id
+        type: uuid
+        required: false
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: legal_name
+        i18n_key: examples.prompt_generated_sor.records.customer.fields.legal_name
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 240
+      - name: organisation_type
+        i18n_key: examples.prompt_generated_sor.records.customer.fields.organisation_type
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+      - name: billing_currency_code
+        i18n_key: examples.prompt_generated_sor.records.customer.fields.billing_currency_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 3
+          max_length: 3
+      - name: status
+        i18n_key: examples.prompt_generated_sor.records.customer.fields.status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: active
+        i18n_key: examples.prompt_generated_sor.records.customer.fields.active
+        type: boolean
+        required: true
+        sensitive: false
+  - name: solution_configuration
+    i18n_key: examples.prompt_generated_sor.records.solution_configuration
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.solution_configuration.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.solution_configuration.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.records.solution_configuration.fields.customer_id
+        type: uuid
+        required: false
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: customer
+          field: id
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.records.solution_configuration.fields.currency_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 3
+          max_length: 3
+      - name: configuration_status
+        i18n_key: examples.prompt_generated_sor.records.solution_configuration.fields.configuration_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: version
+        i18n_key: examples.prompt_generated_sor.records.solution_configuration.fields.version
+        type: integer
+        required: true
+        sensitive: false
+        rules:
+          min: 1
+      - name: created_at
+        i18n_key: examples.prompt_generated_sor.records.solution_configuration.fields.created_at
+        type: datetime
+        required: true
+        sensitive: false
+      - name: modified_at
+        i18n_key: examples.prompt_generated_sor.records.solution_configuration.fields.modified_at
+        type: datetime
+        required: true
+        sensitive: false
+      - name: total_indicative_amount
+        i18n_key: examples.prompt_generated_sor.records.solution_configuration.fields.total_indicative_amount
+        type: decimal
+        required: false
+        sensitive: false
+        rules:
+          min: 0
+          precision: 18
+          scale: 4
+  - name: pricing_calculation
+    i18n_key: examples.prompt_generated_sor.records.pricing_calculation
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.pricing_calculation.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.pricing_calculation.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: solution_configuration_id
+        i18n_key: examples.prompt_generated_sor.records.pricing_calculation.fields.solution_configuration_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: solution_configuration
+          field: id
+      - name: configuration_version
+        i18n_key: examples.prompt_generated_sor.records.pricing_calculation.fields.configuration_version
+        type: integer
+        required: true
+        sensitive: false
+        rules:
+          min: 1
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.records.pricing_calculation.fields.currency_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 3
+          max_length: 3
+      - name: total_amount
+        i18n_key: examples.prompt_generated_sor.records.pricing_calculation.fields.total_amount
+        type: decimal
+        required: true
+        sensitive: false
+        rules:
+          min: 0
+          precision: 18
+          scale: 4
+      - name: calculated_at
+        i18n_key: examples.prompt_generated_sor.records.pricing_calculation.fields.calculated_at
+        type: datetime
+        required: true
+        sensitive: false
+      - name: calculation_status
+        i18n_key: examples.prompt_generated_sor.records.pricing_calculation.fields.calculation_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+  - name: quote
+    i18n_key: examples.prompt_generated_sor.records.quote
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: quote_number
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.quote_number
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+          unique: true
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.customer_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: customer
+          field: id
+      - name: solution_configuration_id
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.solution_configuration_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: solution_configuration
+          field: id
+      - name: configuration_version
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.configuration_version
+        type: integer
+        required: true
+        sensitive: false
+        rules:
+          min: 1
+      - name: pricing_calculation_id
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.pricing_calculation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: pricing_calculation
+          field: id
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.currency_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 3
+          max_length: 3
+      - name: quote_status
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.quote_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: revision_number
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.revision_number
+        type: integer
+        required: true
+        sensitive: false
+        rules:
+          min: 1
+      - name: created_at
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.created_at
+        type: datetime
+        required: true
+        sensitive: false
+      - name: issue_date
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.issue_date
+        type: date
+        required: false
+        sensitive: false
+      - name: expiry_date
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.expiry_date
+        type: date
+        required: false
+        sensitive: false
+      - name: approval_status
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.approval_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: contract_value
+        i18n_key: examples.prompt_generated_sor.records.quote.fields.contract_value
+        type: decimal
+        required: false
+        sensitive: false
+        rules:
+          min: 0
+          precision: 18
+          scale: 4
+  - name: approval_request
+    i18n_key: examples.prompt_generated_sor.records.approval_request
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.approval_request.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.approval_request.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: quote_id
+        i18n_key: examples.prompt_generated_sor.records.approval_request.fields.quote_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: quote
+          field: id
+      - name: approval_policy_id
+        i18n_key: examples.prompt_generated_sor.records.approval_request.fields.approval_policy_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: request_status
+        i18n_key: examples.prompt_generated_sor.records.approval_request.fields.request_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: requested_at
+        i18n_key: examples.prompt_generated_sor.records.approval_request.fields.requested_at
+        type: datetime
+        required: true
+        sensitive: false
+      - name: requested_by
+        i18n_key: examples.prompt_generated_sor.records.approval_request.fields.requested_by
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 240
+  - name: order
+    i18n_key: examples.prompt_generated_sor.records.order
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.order.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.order.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: order_number
+        i18n_key: examples.prompt_generated_sor.records.order.fields.order_number
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 80
+          unique: true
+      - name: accepted_quote_id
+        i18n_key: examples.prompt_generated_sor.records.order.fields.accepted_quote_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: quote
+          field: id
+      - name: customer_id
+        i18n_key: examples.prompt_generated_sor.records.order.fields.customer_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: customer
+          field: id
+      - name: currency_code
+        i18n_key: examples.prompt_generated_sor.records.order.fields.currency_code
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 3
+          max_length: 3
+      - name: order_status
+        i18n_key: examples.prompt_generated_sor.records.order.fields.order_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: acceptance_timestamp
+        i18n_key: examples.prompt_generated_sor.records.order.fields.acceptance_timestamp
+        type: datetime
+        required: true
+        sensitive: false
+      - name: fulfilment_status
+        i18n_key: examples.prompt_generated_sor.records.order.fields.fulfilment_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+  - name: fulfilment_request
+    i18n_key: examples.prompt_generated_sor.records.fulfilment_request
+    source: native
+    fields:
+      - name: id
+        i18n_key: examples.prompt_generated_sor.records.fulfilment_request.fields.id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+          unique: true
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.records.fulfilment_request.fields.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: organisation
+          field: id
+      - name: order_id
+        i18n_key: examples.prompt_generated_sor.records.fulfilment_request.fields.order_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+        references:
+          record: order
+          field: id
+      - name: order_line_id
+        i18n_key: examples.prompt_generated_sor.records.fulfilment_request.fields.order_line_id
+        type: uuid
+        required: false
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: fulfilment_policy_id
+        i18n_key: examples.prompt_generated_sor.records.fulfilment_request.fields.fulfilment_policy_id
+        type: uuid
+        required: true
+        sensitive: false
+        rules:
+          min_length: 0
+      - name: request_status
+        i18n_key: examples.prompt_generated_sor.records.fulfilment_request.fields.request_status
+        type: string
+        required: true
+        sensitive: false
+        rules:
+          min_length: 1
+          max_length: 40
+      - name: requested_at
+        i18n_key: examples.prompt_generated_sor.records.fulfilment_request.fields.requested_at
+        type: datetime
+        required: true
+        sensitive: false
+actions:
+  - name: list_product_families
+  - name: get_product_family
+  - name: search_products
+  - name: get_product
+  - name: get_product_configuration_schema
+  - name: get_applicable_configuration_questions
+  - name: list_allowed_attribute_values
+  - name: get_pricing_calculation
+  - name: explain_pricing_calculation
+  - name: get_product_availability
+  - name: check_solution_availability
+  - name: create_product_family
+  - name: create_product_definition
+  - name: create_configuration_schema
+  - name: create_attribute_definition
+  - name: create_configuration_rule
+  - name: create_price_book
+  - name: create_price_book_entry
+  - name: create_customer
+  - name: create_solution_configuration
+  - name: add_solution_configuration_line
+  - name: set_solution_attribute_value
+  - name: validate_solution_configuration
+  - name: calculate_solution_price
+  - name: evaluate_solution_availability
+  - name: determine_approval_requirements
+  - name: create_draft_quote
+  - name: submit_quote_for_approval
+  - name: record_approval_decision
+  - name: issue_quote
+  - name: accept_quote
+  - name: create_order_from_accepted_quote
+  - name: reserve_solution_capacity
+  - name: release_capacity_reservation
+  - name: create_fulfilment_request
+  - name: update_fulfilment_status
+events:
+  - name: product_published
+    i18n_key: examples.prompt_generated_sor.events.product_published
+    record: product_definition
+    kind: domain
+    emits: []
+  - name: product_configuration_changed
+    i18n_key: examples.prompt_generated_sor.events.product_configuration_changed
+    record: configuration_schema
+    kind: domain
+    emits: []
+  - name: price_book_published
+    i18n_key: examples.prompt_generated_sor.events.price_book_published
+    record: price_book
+    kind: domain
+    emits: []
+  - name: resource_availability_changed
+    i18n_key: examples.prompt_generated_sor.events.resource_availability_changed
+    record: product_definition
+    kind: domain
+    emits: []
+  - name: quote_created
+    i18n_key: examples.prompt_generated_sor.events.quote_created
+    record: quote
+    kind: domain
+    emits: []
+  - name: quote_approval_requested
+    i18n_key: examples.prompt_generated_sor.events.quote_approval_requested
+    record: approval_request
+    kind: domain
+    emits: []
+  - name: quote_approved
+    i18n_key: examples.prompt_generated_sor.events.quote_approved
+    record: quote
+    kind: domain
+    emits: []
+  - name: quote_issued
+    i18n_key: examples.prompt_generated_sor.events.quote_issued
+    record: quote
+    kind: domain
+    emits: []
+  - name: quote_accepted
+    i18n_key: examples.prompt_generated_sor.events.quote_accepted
+    record: quote
+    kind: domain
+    emits: []
+  - name: quote_expired
+    i18n_key: examples.prompt_generated_sor.events.quote_expired
+    record: quote
+    kind: domain
+    emits: []
+  - name: reservation_expired
+    i18n_key: examples.prompt_generated_sor.events.reservation_expired
+    record: solution_configuration
+    kind: domain
+    emits: []
+  - name: order_created
+    i18n_key: examples.prompt_generated_sor.events.order_created
+    record: order
+    kind: domain
+    emits: []
+  - name: fulfilment_status_changed
+    i18n_key: examples.prompt_generated_sor.events.fulfilment_status_changed
+    record: fulfilment_request
+    kind: domain
+    emits: []
+  - name: product_family_changed
+    i18n_key: examples.prompt_generated_sor.events.product_family_changed
+    record: product_family
+    kind: domain
+    emits: []
+  - name: pricing_calculation_changed
+    i18n_key: examples.prompt_generated_sor.events.pricing_calculation_changed
+    record: pricing_calculation
+    kind: domain
+    emits: []
+projections:
+  - name: product_catalogue_view
+    i18n_key: examples.prompt_generated_sor.projections.product_catalogue_view
+    record: product_definition
+    source_event: product_published
+    mode: current-state
+  - name: product_family_list_view
+    i18n_key: examples.prompt_generated_sor.projections.product_family_list_view
+    record: product_family
+    source_event: product_family_changed
+    mode: current-state
+  - name: product_search_view
+    i18n_key: examples.prompt_generated_sor.projections.product_search_view
+    record: product_definition
+    source_event: product_published
+    mode: current-state
+  - name: product_configuration_schema_view
+    i18n_key: examples.prompt_generated_sor.projections.product_configuration_schema_view
+    record: configuration_schema
+    source_event: product_configuration_changed
+    mode: current-state
+  - name: pricing_calculation_detail_view
+    i18n_key: examples.prompt_generated_sor.projections.pricing_calculation_detail_view
+    record: pricing_calculation
+    source_event: pricing_calculation_changed
+    mode: current-state
+  - name: applicable_configuration_question_list_view
+    i18n_key: examples.prompt_generated_sor.projections.applicable_configuration_question_list_view
+    record: configuration_schema
+    source_event: product_configuration_changed
+    mode: current-state
+  - name: allowed_attribute_value_list_view
+    i18n_key: examples.prompt_generated_sor.projections.allowed_attribute_value_list_view
+    record: configuration_schema
+    source_event: product_configuration_changed
+    mode: current-state
+  - name: configuration_question_view
+    i18n_key: examples.prompt_generated_sor.projections.configuration_question_view
+    record: configuration_schema
+    source_event: product_configuration_changed
+    mode: current-state
+  - name: pricing_explanation_view
+    i18n_key: examples.prompt_generated_sor.projections.pricing_explanation_view
+    record: pricing_calculation
+    source_event: pricing_calculation_changed
+    mode: current-state
+  - name: availability_summary_view
+    i18n_key: examples.prompt_generated_sor.projections.availability_summary_view
+    record: product_definition
+    source_event: product_published
+    mode: current-state
+  - name: quote_summary_view
+    i18n_key: examples.prompt_generated_sor.projections.quote_summary_view
+    record: quote
+    source_event: quote_created
+    mode: current-state
+  - name: order_fulfilment_view
+    i18n_key: examples.prompt_generated_sor.projections.order_fulfilment_view
+    record: order
+    source_event: order_created
+    mode: current-state
+  - name: approval_inbox_view
+    i18n_key: examples.prompt_generated_sor.projections.approval_inbox_view
+    record: approval_request
+    source_event: quote_approval_requested
+    mode: current-state
+record_hierarchy:
+  approval_request:
+    parent: organisation
+    field: organisation_id
+  configuration_schema:
+    parent: organisation
+    field: organisation_id
+  customer:
+    parent: organisation
+    field: organisation_id
+  fulfilment_request:
+    parent: organisation
+    field: organisation_id
+  order:
+    parent: organisation
+    field: organisation_id
+  organisation:
+    main: true
+  price_book:
+    parent: organisation
+    field: organisation_id
+  price_book_entry:
+    parent: organisation
+    field: organisation_id
+  pricing_calculation:
+    parent: organisation
+    field: organisation_id
+  product_definition:
+    parent: organisation
+    field: organisation_id
+  product_family:
+    parent: organisation
+    field: organisation_id
+  product_variant:
+    parent: organisation
+    field: organisation_id
+  quote:
+    parent: organisation
+    field: organisation_id
+  solution_configuration:
+    parent: organisation
+    field: organisation_id
+metrics:
+  - name: accepted_quotes
+    i18n_key: examples.prompt_generated_sor.metrics.accepted_quotes
+    label: "Accepted quotes"
+    description: "Count of quotes in accepted status."
+    source:
+      kind: record
+      name: quote
+    measure:
+      aggregate: count
+      field: id
+    filters:
+      - field: quote_status
+        operator: equals
+        value: accepted
+    time:
+      field: issue_date
+      grain: day
+    unit: quotes
+    dimensions:
+      - organisation_id
+      - customer_id
+    depends_on: []
+  - name: active_customers
+    i18n_key: examples.prompt_generated_sor.metrics.active_customers
+    label: "Active customers"
+    description: "Count of customers with status active."
+    source:
+      kind: record
+      name: customer
+    measure:
+      aggregate: count
+      field: id
+    filters:
+      - field: status
+        operator: equals
+        value: active
+    time:
+      field: occurred_at
+      grain: month
+    unit: customers
+    dimensions:
+      - organisation_id
+      - commercial_segment_id
+    depends_on: []
+  - name: active_product_families
+    i18n_key: examples.prompt_generated_sor.metrics.active_product_families
+    label: "Active product families"
+    description: "Count of active product families exposed by the catalogue read endpoints."
+    source:
+      kind: record
+      name: product_family
+    measure:
+      aggregate: count
+      field: id
+    filters:
+      - field: active
+        operator: equals
+        value: true
+    time:
+      field: effective_from
+      grain: day
+    unit: families
+    dimensions:
+      - organisation_id
+    depends_on: []
+  - name: active_products
+    i18n_key: examples.prompt_generated_sor.metrics.active_products
+    label: "Active products"
+    description: "Count of active product definitions."
+    source:
+      kind: record
+      name: product_definition
+    measure:
+      aggregate: count
+      field: id
+    filters:
+      - field: active
+        operator: equals
+        value: true
+    time:
+      field: effective_from
+      grain: day
+    unit: products
+    dimensions:
+      - organisation_id
+      - product_family_id
+    depends_on: []
+  - name: draft_quotes
+    i18n_key: examples.prompt_generated_sor.metrics.draft_quotes
+    label: "Draft quotes"
+    description: "Count of quotes in draft status."
+    source:
+      kind: record
+      name: quote
+    measure:
+      aggregate: count
+      field: id
+    filters:
+      - field: quote_status
+        operator: equals
+        value: draft
+    time:
+      field: created_at
+      grain: day
+    unit: quotes
+    dimensions:
+      - organisation_id
+      - customer_id
+    depends_on: []
+  - name: issued_quotes
+    i18n_key: examples.prompt_generated_sor.metrics.issued_quotes
+    label: "Issued quotes"
+    description: "Count of quotes in issued status."
+    source:
+      kind: record
+      name: quote
+    measure:
+      aggregate: count
+      field: id
+    filters:
+      - field: quote_status
+        operator: equals
+        value: issued
+    time:
+      field: issue_date
+      grain: day
+    unit: quotes
+    dimensions:
+      - organisation_id
+      - customer_id
+    depends_on: []
+  - name: open_fulfilment_requests
+    i18n_key: examples.prompt_generated_sor.metrics.open_fulfilment_requests
+    label: "Open fulfilment requests"
+    description: "Count of fulfilment requests in open status."
+    source:
+      kind: record
+      name: fulfilment_request
+    measure:
+      aggregate: count
+      field: id
+    filters:
+      - field: request_status
+        operator: equals
+        value: open
+    time:
+      field: requested_at
+      grain: day
+    unit: requests
+    dimensions:
+      - organisation_id
+      - order_id
+    depends_on: []
+  - name: orders_created
+    i18n_key: examples.prompt_generated_sor.metrics.orders_created
+    label: "Orders created"
+    description: "Count of orders in created status."
+    source:
+      kind: record
+      name: order
+    measure:
+      aggregate: count
+      field: id
+    filters:
+      - field: order_status
+        operator: equals
+        value: created
+    time:
+      field: acceptance_timestamp
+      grain: day
+    unit: orders
+    dimensions:
+      - organisation_id
+      - customer_id
+    depends_on: []
+  - name: pending_approvals
+    i18n_key: examples.prompt_generated_sor.metrics.pending_approvals
+    label: "Pending approvals"
+    description: "Count of approval requests in pending status."
+    source:
+      kind: record
+      name: approval_request
+    measure:
+      aggregate: count
+      field: id
+    filters:
+      - field: request_status
+        operator: equals
+        value: pending
+    time:
+      field: requested_at
+      grain: day
+    unit: requests
+    dimensions:
+      - organisation_id
+      - quote_id
+    depends_on: []
+  - name: valid_priced_amount
+    i18n_key: examples.prompt_generated_sor.metrics.valid_priced_amount
+    label: "Valid priced amount"
+    description: "Sum of total_amount for valid pricing calculations."
+    source:
+      kind: record
+      name: pricing_calculation
+    measure:
+      aggregate: sum
+      field: total_amount
+    filters:
+      - field: calculation_status
+        operator: equals
+        value: valid
+    time:
+      field: calculated_at
+      grain: day
+    dimensions:
+      - organisation_id
+      - currency_code
+    depends_on: []
+provider_requirements:
+  - category: storage
+    capabilities:
+      - event-log
+      - projections
+policies:
+  - name: organisation_isolation
+  - name: customer_isolation
+  - name: commercial_sensitivity
+  - name: approval_separation
+  - name: idempotent_quote_acceptance
+  - name: optimistic_concurrency
+  - name: effective_dating
+  - name: deterministic_calculation
+  - name: read_endpoint_pagination_contract
+approvals:
+  - name: approval_policy_definition
+  - name: approval_request_creation
+  - name: approval_decision_recording
+  - name: self_approval_prevention
+  - name: quote_issuance_after_approval
+  - name: reapproval_on_material_change
+migrations:
+  - name: prompt-generated-sor-compatibility
+    compatibility: additive
+    projection_updates: []
+agent_endpoints:
+  - id: create_product_family
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family
+    title: "Create Product Family"
+    intent: "Create a product family record."
+    inputs:
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+      - name: code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.inputs.code
+        type: string
+        required: true
+        sensitive: false
+      - name: name
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.inputs.name
+        type: string
+        required: true
+        sensitive: false
+      - name: parent_family_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.inputs.parent_family_id
+        type: uuid
+        required: false
+        sensitive: false
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.inputs.effective_from
+        type: date
+        required: false
+        sensitive: false
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.inputs.effective_to
+        type: date
+        required: false
+        sensitive: false
+    outputs:
+      - name: active
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.outputs.active
+        type: boolean
+      - name: code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.outputs.code
+        type: string
+      - name: display_order
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.outputs.display_order
+        type: integer
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.outputs.effective_from
+        type: date
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.outputs.effective_to
+        type: date
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.outputs.id
+        type: uuid
+      - name: name
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.outputs.name
+        type: string
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.outputs.organisation_id
+        type: uuid
+      - name: parent_family_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_family.outputs.parent_family_id
+        type: uuid
+    side_effects:
+      - record.product_family.mutate
+    risk: medium
+    approval: none
+    backing:
+      actions:
+        - create_product_family
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+    examples:
+      - name: example
+        summary: "A typed operation result."
+        input:
+          code: example
+          name: example
+          organisation_id: 11111111-1111-4111-8111-111111111111
+        expected_output:
+          active: true
+          code: example
+          display_order: 0
+          effective_from: null
+          effective_to: null
+          id: 11111111-1111-4111-8111-111111111111
+          name: example
+          organisation_id: 11111111-1111-4111-8111-111111111111
+          parent_family_id: null
+    execution:
+      action: create_product_family
+      collection: product_families
+      entity: product_family
+      input_schema:
+        properties:
+          code:
+            type: string
+          effective_from:
+            format: date
+            type:
+              - string
+              - "null"
+          effective_to:
+            format: date
+            type:
+              - string
+              - "null"
+          name:
+            type: string
+          organisation_id:
+            format: uuid
+            type: string
+          parent_family_id:
+            format: uuid
+            type:
+              - string
+              - "null"
+        required:
+          - organisation_id
+          - code
+          - name
+        type: object
+      kind: record_mutation
+      operation_contract:
+        aliases:
+          {}
+        collection: product_families
+        inputs:
+          -
+            name: organisation_id
+            nullable: null
+            required: true
+            sensitive: false
+            type: uuid
+          -
+            name: parent_family_id
+            nullable: null
+            required: false
+            sensitive: false
+            type: uuid
+          -
+            name: code
+            nullable: null
+            required: true
+            sensitive: false
+            type: string
+          -
+            name: name
+            nullable: null
+            required: true
+            sensitive: false
+            type: string
+          -
+            name: effective_from
+            nullable: null
+            required: false
+            sensitive: false
+            type: date
+          -
+            name: effective_to
+            nullable: null
+            required: false
+            sensitive: false
+            type: date
+        kind: create
+        record: product_family
+        related:
+          []
+        select:
+          - id
+          - organisation_id
+          - parent_family_id
+          - code
+          - name
+          - display_order
+          - active
+          - effective_from
+          - effective_to
+        values:
+          active: true
+          display_order: 0
+        where:
+          {}
+      result_schema:
+        additionalProperties: false
+        properties:
+          active:
+            type: boolean
+          code:
+            type: string
+          display_order:
+            type: integer
+          effective_from:
+            format: date
+            type:
+              - string
+              - "null"
+          effective_to:
+            format: date
+            type:
+              - string
+              - "null"
+          id:
+            format: uuid
+            type: string
+          name:
+            type: string
+          organisation_id:
+            format: uuid
+            type: string
+          parent_family_id:
+            format: uuid
+            type:
+              - string
+              - "null"
+        required:
+          - active
+          - code
+          - display_order
+          - effective_from
+          - effective_to
+          - id
+          - name
+          - organisation_id
+          - parent_family_id
+        type: object
+      return:
+        active: "$steps.persisted.record.data.active"
+        code: "$steps.persisted.record.data.code"
+        display_order: "$steps.persisted.record.data.display_order"
+        effective_from: "$steps.persisted.record.data.effective_from"
+        effective_to: "$steps.persisted.record.data.effective_to"
+        id: "$steps.persisted.record.id"
+        name: "$steps.persisted.record.data.name"
+        organisation_id: "$steps.persisted.record.data.organisation_id"
+        parent_family_id: "$steps.persisted.record.data.parent_family_id"
+      steps:
+        -
+          op: require_operation_contract
+          version: 1
+        -
+          as: persisted
+          collection: product_families
+          entity: product_family
+          input:
+            active: true
+            code: "$input.code"
+            display_order: 0
+            effective_from: "$input.effective_from"
+            effective_to: "$input.effective_to"
+            id: "$generated.uuid"
+            name: "$input.name"
+            organisation_id: "$input.organisation_id"
+            parent_family_id: "$input.parent_family_id"
+          op: create
+  - id: create_product_definition
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition
+    title: "Create Product Definition"
+    intent: "Create a product tied to a schema; defaults active=true and lifecycle_status=active so active_products is non-zero."
+    inputs:
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+      - name: product_family_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.product_family_id
+        type: uuid
+        required: true
+        sensitive: false
+      - name: product_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.product_code
+        type: string
+        required: true
+        sensitive: false
+      - name: name
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.name
+        type: string
+        required: true
+        sensitive: false
+      - name: product_type_value_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.product_type_value_id
+        type: uuid
+        required: true
+        sensitive: false
+      - name: configuration_schema_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.configuration_schema_id
+        type: uuid
+        required: true
+        sensitive: false
+      - name: availability_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.availability_policy_id
+        type: uuid
+        required: false
+        sensitive: false
+      - name: pricing_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.pricing_policy_id
+        type: uuid
+        required: false
+        sensitive: false
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.effective_from
+        type: date
+        required: false
+        sensitive: false
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.inputs.effective_to
+        type: date
+        required: false
+        sensitive: false
+    outputs:
+      - name: active
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.outputs.active
+        type: boolean
+      - name: availability_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.outputs.availability_policy_id
+        type: uuid
+      - name: configuration_schema_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.outputs.configuration_schema_id
+        type: uuid
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.outputs.effective_from
+        type: date
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.outputs.effective_to
+        type: date
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.outputs.id
+        type: uuid
+      - name: lifecycle_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.outputs.lifecycle_status
+        type: string
+      - name: name
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.outputs.name
+        type: string
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.outputs.organisation_id
+        type: uuid
+      - name: pricing_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.outputs.pricing_policy_id
+        type: uuid
+      - name: product_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.outputs.product_code
+        type: string
+      - name: product_family_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.outputs.product_family_id
+        type: uuid
+      - name: product_type_value_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.outputs.product_type_value_id
+        type: uuid
+      - name: version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.create_product_definition.outputs.version
+        type: string
+    side_effects:
+      - record.product_definition.mutate
+    risk: medium
+    approval: none
+    backing:
+      actions:
+        - create_product_definition
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+    examples:
+      - name: example
+        summary: "A typed operation result."
+        input:
+          configuration_schema_id: 11111111-1111-4111-8111-111111111111
+          name: example
+          organisation_id: 11111111-1111-4111-8111-111111111111
+          product_code: example
+          product_family_id: 11111111-1111-4111-8111-111111111111
+          product_type_value_id: 11111111-1111-4111-8111-111111111111
+        expected_output:
+          active: true
+          availability_policy_id: null
+          configuration_schema_id: 11111111-1111-4111-8111-111111111111
+          effective_from: null
+          effective_to: null
+          id: 11111111-1111-4111-8111-111111111111
+          lifecycle_status: active
+          name: example
+          organisation_id: 11111111-1111-4111-8111-111111111111
+          pricing_policy_id: null
+          product_code: example
+          product_family_id: 11111111-1111-4111-8111-111111111111
+          product_type_value_id: 11111111-1111-4111-8111-111111111111
+          version: "1"
+    execution:
+      action: create_product_definition
+      collection: product_definitions
+      entity: product_definition
+      input_schema:
+        properties:
+          availability_policy_id:
+            format: uuid
+            type:
+              - string
+              - "null"
+          configuration_schema_id:
+            format: uuid
+            type: string
+          effective_from:
+            format: date
+            type:
+              - string
+              - "null"
+          effective_to:
+            format: date
+            type:
+              - string
+              - "null"
+          name:
+            type: string
+          organisation_id:
+            format: uuid
+            type: string
+          pricing_policy_id:
+            format: uuid
+            type:
+              - string
+              - "null"
+          product_code:
+            type: string
+          product_family_id:
+            format: uuid
+            type: string
+          product_type_value_id:
+            format: uuid
+            type: string
+        required:
+          - organisation_id
+          - product_family_id
+          - product_code
+          - name
+          - product_type_value_id
+          - configuration_schema_id
+        type: object
+      kind: record_mutation
+      operation_contract:
+        aliases:
+          {}
+        collection: product_definitions
+        inputs:
+          -
+            name: organisation_id
+            nullable: null
+            required: true
+            sensitive: false
+            type: uuid
+          -
+            name: product_family_id
+            nullable: null
+            required: true
+            sensitive: false
+            type: uuid
+          -
+            name: product_code
+            nullable: null
+            required: true
+            sensitive: false
+            type: string
+          -
+            name: name
+            nullable: null
+            required: true
+            sensitive: false
+            type: string
+          -
+            name: product_type_value_id
+            nullable: null
+            required: true
+            sensitive: false
+            type: uuid
+          -
+            name: configuration_schema_id
+            nullable: null
+            required: true
+            sensitive: false
+            type: uuid
+          -
+            name: availability_policy_id
+            nullable: null
+            required: false
+            sensitive: false
+            type: uuid
+          -
+            name: pricing_policy_id
+            nullable: null
+            required: false
+            sensitive: false
+            type: uuid
+          -
+            name: effective_from
+            nullable: null
+            required: false
+            sensitive: false
+            type: date
+          -
+            name: effective_to
+            nullable: null
+            required: false
+            sensitive: false
+            type: date
+        kind: create
+        record: product_definition
+        related:
+          []
+        select:
+          - id
+          - organisation_id
+          - product_family_id
+          - product_code
+          - name
+          - product_type_value_id
+          - lifecycle_status
+          - configuration_schema_id
+          - availability_policy_id
+          - pricing_policy_id
+          - version
+          - active
+          - effective_from
+          - effective_to
+        values:
+          active: true
+          lifecycle_status: active
+          version: "1"
+        where:
+          {}
+      result_schema:
+        additionalProperties: false
+        properties:
+          active:
+            type: boolean
+          availability_policy_id:
+            format: uuid
+            type:
+              - string
+              - "null"
+          configuration_schema_id:
+            format: uuid
+            type: string
+          effective_from:
+            format: date
+            type:
+              - string
+              - "null"
+          effective_to:
+            format: date
+            type:
+              - string
+              - "null"
+          id:
+            format: uuid
+            type: string
+          lifecycle_status:
+            type: string
+          name:
+            type: string
+          organisation_id:
+            format: uuid
+            type: string
+          pricing_policy_id:
+            format: uuid
+            type:
+              - string
+              - "null"
+          product_code:
+            type: string
+          product_family_id:
+            format: uuid
+            type: string
+          product_type_value_id:
+            format: uuid
+            type: string
+          version:
+            type: string
+        required:
+          - active
+          - availability_policy_id
+          - configuration_schema_id
+          - effective_from
+          - effective_to
+          - id
+          - lifecycle_status
+          - name
+          - organisation_id
+          - pricing_policy_id
+          - product_code
+          - product_family_id
+          - product_type_value_id
+          - version
+        type: object
+      return:
+        active: "$steps.persisted.record.data.active"
+        availability_policy_id: "$steps.persisted.record.data.availability_policy_id"
+        configuration_schema_id: "$steps.persisted.record.data.configuration_schema_id"
+        effective_from: "$steps.persisted.record.data.effective_from"
+        effective_to: "$steps.persisted.record.data.effective_to"
+        id: "$steps.persisted.record.id"
+        lifecycle_status: "$steps.persisted.record.data.lifecycle_status"
+        name: "$steps.persisted.record.data.name"
+        organisation_id: "$steps.persisted.record.data.organisation_id"
+        pricing_policy_id: "$steps.persisted.record.data.pricing_policy_id"
+        product_code: "$steps.persisted.record.data.product_code"
+        product_family_id: "$steps.persisted.record.data.product_family_id"
+        product_type_value_id: "$steps.persisted.record.data.product_type_value_id"
+        version: "$steps.persisted.record.data.version"
+      steps:
+        -
+          op: require_operation_contract
+          version: 1
+        -
+          as: persisted
+          collection: product_definitions
+          entity: product_definition
+          input:
+            active: true
+            availability_policy_id: "$input.availability_policy_id"
+            configuration_schema_id: "$input.configuration_schema_id"
+            effective_from: "$input.effective_from"
+            effective_to: "$input.effective_to"
+            id: "$generated.uuid"
+            lifecycle_status: active
+            name: "$input.name"
+            organisation_id: "$input.organisation_id"
+            pricing_policy_id: "$input.pricing_policy_id"
+            product_code: "$input.product_code"
+            product_family_id: "$input.product_family_id"
+            product_type_value_id: "$input.product_type_value_id"
+            version: "1"
+          op: create
+  - id: get_product_family
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family
+    title: "Get Product Family"
+    intent: "Read-only retrieval of one family; resolved through product_catalogue_view with an explicit 1:1 return mapping for active, code, display_order, effective_from, effective_to, id, name, organisation_id and parent_family_id."
+    inputs:
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.inputs.id
+        type: uuid
+        required: true
+        sensitive: false
+    outputs:
+      - name: active
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.outputs.active
+        type: boolean
+      - name: code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.outputs.code
+        type: string
+      - name: display_order
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.outputs.display_order
+        type: integer
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.outputs.effective_from
+        type: date
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.outputs.effective_to
+        type: date
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.outputs.id
+        type: uuid
+      - name: name
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.outputs.name
+        type: string
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.outputs.organisation_id
+        type: uuid
+      - name: parent_family_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product_family.outputs.parent_family_id
+        type: uuid
+    side_effects: []
+    risk: low
+    approval: none
+    backing:
+      actions:
+        - get_product_family
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+    examples:
+      - name: example
+        summary: "A typed operation result."
+        input:
+          id: 11111111-1111-4111-8111-111111111111
+          organisation_id: 11111111-1111-4111-8111-111111111111
+        expected_output:
+          active: true
+          code: example
+          display_order: 0
+          effective_from: null
+          effective_to: null
+          id: 11111111-1111-4111-8111-111111111111
+          name: example
+          organisation_id: 11111111-1111-4111-8111-111111111111
+          parent_family_id: null
+    execution:
+      action: get_product_family
+      collection: product_families
+      entity: product_family
+      input_schema:
+        properties:
+          id:
+            format: uuid
+            type: string
+          organisation_id:
+            format: uuid
+            type: string
+        required:
+          - organisation_id
+          - id
+        type: object
+      kind: record_query
+      operation_contract:
+        aliases:
+          {}
+        collection: product_families
+        inputs:
+          -
+            name: organisation_id
+            nullable: null
+            required: true
+            sensitive: false
+            type: uuid
+          -
+            name: id
+            nullable: null
+            required: true
+            sensitive: false
+            type: uuid
+        kind: get
+        record: product_family
+        related:
+          []
+        select:
+          - id
+          - organisation_id
+          - parent_family_id
+          - code
+          - name
+          - display_order
+          - active
+          - effective_from
+          - effective_to
+        values:
+          {}
+        where:
+          id: "$input.id"
+          organisation_id: "$input.organisation_id"
+      result_schema:
+        additionalProperties: false
+        properties:
+          active:
+            type: boolean
+          code:
+            type: string
+          display_order:
+            type: integer
+          effective_from:
+            format: date
+            type:
+              - string
+              - "null"
+          effective_to:
+            format: date
+            type:
+              - string
+              - "null"
+          id:
+            format: uuid
+            type: string
+          name:
+            type: string
+          organisation_id:
+            format: uuid
+            type: string
+          parent_family_id:
+            format: uuid
+            type:
+              - string
+              - "null"
+        required:
+          - active
+          - code
+          - display_order
+          - effective_from
+          - effective_to
+          - id
+          - name
+          - organisation_id
+          - parent_family_id
+        type: object
+      return:
+        active: "$steps.persisted.data.active"
+        code: "$steps.persisted.data.code"
+        display_order: "$steps.persisted.data.display_order"
+        effective_from: "$steps.persisted.data.effective_from"
+        effective_to: "$steps.persisted.data.effective_to"
+        id: "$steps.persisted.id"
+        name: "$steps.persisted.data.name"
+        organisation_id: "$steps.persisted.data.organisation_id"
+        parent_family_id: "$steps.persisted.data.parent_family_id"
+      steps:
+        -
+          op: require_operation_contract
+          version: 1
+        -
+          as: persisted
+          collection: product_families
+          entity: product_family
+          op: find_one
+          required: true
+          unique: true
+          where:
+            id: "$input.id"
+            organisation_id: "$input.organisation_id"
+  - id: list_product_families
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families
+    title: "List Product Families"
+    intent: "Read-only discovery of product families; resolved through product_family_list_view with an explicit return mapping of items (id, code, name, display_order, active), limit, offset and total, where total counts rows under the same organisation scope and predicate."
+    inputs:
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+      - name: limit
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.inputs.limit
+        type: integer
+        required: false
+        sensitive: false
+      - name: offset
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.inputs.offset
+        type: integer
+        required: false
+        sensitive: false
+    outputs:
+      - name: items
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.outputs.items
+        type: array
+      - name: limit
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.outputs.limit
+        type: integer
+      - name: offset
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.outputs.offset
+        type: integer
+      - name: total
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.list_product_families.outputs.total
+        type: integer
+    side_effects: []
+    risk: low
+    approval: none
+    backing:
+      actions:
+        - list_product_families
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+    examples:
+      - name: example
+        summary: "A typed operation result."
+        input:
+          organisation_id: 11111111-1111-4111-8111-111111111111
+        expected_output:
+          items:
+            []
+          limit: 10
+          offset: 0
+          total: 0
+    execution:
+      action: list_product_families
+      collection: product_families
+      entity: product_family
+      input_schema:
+        properties:
+          limit:
+            type: integer
+          offset:
+            type: integer
+          organisation_id:
+            format: uuid
+            type: string
+        required:
+          - organisation_id
+        type: object
+      kind: record_query
+      operation_contract:
+        aliases:
+          {}
+        collection: product_families
+        inputs:
+          -
+            name: organisation_id
+            nullable: null
+            required: true
+            sensitive: false
+            type: uuid
+          -
+            name: limit
+            nullable: null
+            required: false
+            sensitive: false
+            type: integer
+          -
+            name: offset
+            nullable: null
+            required: false
+            sensitive: false
+            type: integer
+        kind: query
+        record: product_family
+        related:
+          []
+        select:
+          - id
+          - code
+          - name
+          - display_order
+          - active
+        values:
+          {}
+        where:
+          organisation_id: "$input.organisation_id"
+      result_schema:
+        additionalProperties: false
+        properties:
+          items:
+            items:
+              additionalProperties: false
+              properties:
+                active:
+                  type: boolean
+                code:
+                  type: string
+                display_order:
+                  type: integer
+                id:
+                  format: uuid
+                  type: string
+                name:
+                  type: string
+              required:
+                - active
+                - code
+                - display_order
+                - id
+                - name
+              type: object
+            type: array
+          limit:
+            type: integer
+          offset:
+            type: integer
+          total:
+            type: integer
+        required:
+          - items
+          - limit
+          - offset
+          - total
+        type: object
+      return:
+        items: "$steps.page.items"
+        limit: "$steps.page.limit"
+        offset: "$steps.page.offset"
+        total: "$steps.page.total"
+      steps:
+        -
+          op: require_operation_contract
+          version: 1
+        -
+          as: page
+          collection: product_families
+          entity: product_family
+          limit: "$input.limit"
+          offset: "$input.offset"
+          op: query
+          project:
+            active: active
+            code: code
+            display_order: display_order
+            id: id
+            name: name
+          select:
+            - id
+            - code
+            - name
+            - display_order
+            - active
+          where:
+            organisation_id: "$input.organisation_id"
+  - id: get_product
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product
+    title: "Get Product"
+    intent: "Read-only product retrieval; resolved through product_catalogue_view with an explicit 1:1 return mapping for active, availability_policy_id, configuration_schema_id, effective_from, effective_to, id, lifecycle_status, name, organisation_id, pricing_policy_id, product_code, product_family_id, product_type_value_id, version, plus `variants` as the nested active product_variant summaries for that product_id."
+    inputs:
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.inputs.id
+        type: uuid
+        required: true
+        sensitive: false
+    outputs:
+      - name: active
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.outputs.active
+        type: boolean
+      - name: availability_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.outputs.availability_policy_id
+        type: uuid
+      - name: configuration_schema_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.outputs.configuration_schema_id
+        type: uuid
+      - name: effective_from
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.outputs.effective_from
+        type: date
+      - name: effective_to
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.outputs.effective_to
+        type: date
+      - name: id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.outputs.id
+        type: uuid
+      - name: lifecycle_status
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.outputs.lifecycle_status
+        type: string
+      - name: name
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.outputs.name
+        type: string
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.outputs.organisation_id
+        type: uuid
+      - name: pricing_policy_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.outputs.pricing_policy_id
+        type: uuid
+      - name: product_code
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.outputs.product_code
+        type: string
+      - name: product_family_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.outputs.product_family_id
+        type: uuid
+      - name: product_type_value_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.outputs.product_type_value_id
+        type: uuid
+      - name: version
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.outputs.version
+        type: string
+      - name: variants
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.get_product.outputs.variants
+        type: array
+    side_effects: []
+    risk: low
+    approval: none
+    backing:
+      actions:
+        - get_product
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+    examples:
+      - name: example
+        summary: "A typed operation result."
+        input:
+          id: 11111111-1111-4111-8111-111111111111
+          organisation_id: 11111111-1111-4111-8111-111111111111
+        expected_output:
+          active: true
+          availability_policy_id: null
+          configuration_schema_id: 11111111-1111-4111-8111-111111111111
+          effective_from: null
+          effective_to: null
+          id: 11111111-1111-4111-8111-111111111111
+          lifecycle_status: example
+          name: example
+          organisation_id: 11111111-1111-4111-8111-111111111111
+          pricing_policy_id: null
+          product_code: example
+          product_family_id: 11111111-1111-4111-8111-111111111111
+          product_type_value_id: 11111111-1111-4111-8111-111111111111
+          variants:
+            []
+          version: example
+    execution:
+      action: get_product
+      collection: product_definitions
+      entity: product_definition
+      input_schema:
+        properties:
+          id:
+            format: uuid
+            type: string
+          organisation_id:
+            format: uuid
+            type: string
+        required:
+          - organisation_id
+          - id
+        type: object
+      kind: record_query
+      operation_contract:
+        aliases:
+          {}
+        collection: product_definitions
+        inputs:
+          -
+            name: organisation_id
+            nullable: null
+            required: true
+            sensitive: false
+            type: uuid
+          -
+            name: id
+            nullable: null
+            required: true
+            sensitive: false
+            type: uuid
+        kind: get
+        record: product_definition
+        related:
+          -
+            aliases:
+              {}
+            collection: product_variants
+            name: variants
+            record: product_variant
+            select:
+              - id
+              - variant_code
+              - name
+              - active
+            where:
+              active: true
+              organisation_id: "$input.organisation_id"
+              product_id: "$record.id"
+        select:
+          - id
+          - organisation_id
+          - product_family_id
+          - product_code
+          - name
+          - product_type_value_id
+          - lifecycle_status
+          - configuration_schema_id
+          - availability_policy_id
+          - pricing_policy_id
+          - version
+          - active
+          - effective_from
+          - effective_to
+        values:
+          {}
+        where:
+          id: "$input.id"
+          organisation_id: "$input.organisation_id"
+      result_schema:
+        additionalProperties: false
+        properties:
+          active:
+            type: boolean
+          availability_policy_id:
+            format: uuid
+            type:
+              - string
+              - "null"
+          configuration_schema_id:
+            format: uuid
+            type: string
+          effective_from:
+            format: date
+            type:
+              - string
+              - "null"
+          effective_to:
+            format: date
+            type:
+              - string
+              - "null"
+          id:
+            format: uuid
+            type: string
+          lifecycle_status:
+            type: string
+          name:
+            type: string
+          organisation_id:
+            format: uuid
+            type: string
+          pricing_policy_id:
+            format: uuid
+            type:
+              - string
+              - "null"
+          product_code:
+            type: string
+          product_family_id:
+            format: uuid
+            type: string
+          product_type_value_id:
+            format: uuid
+            type: string
+          variants:
+            items:
+              additionalProperties: false
+              properties:
+                active:
+                  type: boolean
+                id:
+                  format: uuid
+                  type: string
+                name:
+                  type: string
+                variant_code:
+                  type: string
+              required:
+                - active
+                - id
+                - name
+                - variant_code
+              type: object
+            type: array
+          version:
+            type: string
+        required:
+          - active
+          - availability_policy_id
+          - configuration_schema_id
+          - effective_from
+          - effective_to
+          - id
+          - lifecycle_status
+          - name
+          - organisation_id
+          - pricing_policy_id
+          - product_code
+          - product_family_id
+          - product_type_value_id
+          - version
+          - variants
+        type: object
+      return:
+        active: "$steps.persisted.data.active"
+        availability_policy_id: "$steps.persisted.data.availability_policy_id"
+        configuration_schema_id: "$steps.persisted.data.configuration_schema_id"
+        effective_from: "$steps.persisted.data.effective_from"
+        effective_to: "$steps.persisted.data.effective_to"
+        id: "$steps.persisted.id"
+        lifecycle_status: "$steps.persisted.data.lifecycle_status"
+        name: "$steps.persisted.data.name"
+        organisation_id: "$steps.persisted.data.organisation_id"
+        pricing_policy_id: "$steps.persisted.data.pricing_policy_id"
+        product_code: "$steps.persisted.data.product_code"
+        product_family_id: "$steps.persisted.data.product_family_id"
+        product_type_value_id: "$steps.persisted.data.product_type_value_id"
+        variants: "$steps.related_0.items"
+        version: "$steps.persisted.data.version"
+      steps:
+        -
+          op: require_operation_contract
+          version: 1
+        -
+          as: persisted
+          collection: product_definitions
+          entity: product_definition
+          op: find_one
+          required: true
+          unique: true
+          where:
+            id: "$input.id"
+            organisation_id: "$input.organisation_id"
+        -
+          as: related_0
+          collection: product_variants
+          entity: product_variant
+          op: query
+          project:
+            active: active
+            id: id
+            name: name
+            variant_code: variant_code
+          select:
+            - id
+            - variant_code
+            - name
+            - active
+          where:
+            active: true
+            organisation_id: "$input.organisation_id"
+            product_id: "$steps.persisted.data.id"
+  - id: search_products
+    i18n_key: examples.prompt_generated_sor.agent_endpoints.search_products
+    title: "Search Products"
+    intent: "Read-only product search; resolved through product_search_view with an explicit return mapping of items (id, product_code, name, product_family_id, lifecycle_status, version, active), limit, offset and total, where total counts rows under the same predicate and organisation scope."
+    inputs:
+      - name: organisation_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.search_products.inputs.organisation_id
+        type: uuid
+        required: true
+        sensitive: false
+      - name: product_family_id
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.search_products.inputs.product_family_id
+        type: uuid
+        required: true
+        sensitive: false
+      - name: limit
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.search_products.inputs.limit
+        type: integer
+        required: false
+        sensitive: false
+      - name: offset
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.search_products.inputs.offset
+        type: integer
+        required: false
+        sensitive: false
+    outputs:
+      - name: items
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.search_products.outputs.items
+        type: array
+      - name: limit
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.search_products.outputs.limit
+        type: integer
+      - name: offset
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.search_products.outputs.offset
+        type: integer
+      - name: total
+        i18n_key: examples.prompt_generated_sor.agent_endpoints.search_products.outputs.total
+        type: integer
+    side_effects: []
+    risk: low
+    approval: none
+    backing:
+      actions:
+        - search_products
+      events: []
+      policies: []
+      approvals: []
+    agent_visibility:
+      openapi: true
+      arazzo: true
+      mcp: true
+      llms_txt: true
+    examples:
+      - name: example
+        summary: "A typed operation result."
+        input:
+          organisation_id: 11111111-1111-4111-8111-111111111111
+          product_family_id: 11111111-1111-4111-8111-111111111111
+        expected_output:
+          items:
+            []
+          limit: 10
+          offset: 0
+          total: 0
+    execution:
+      action: search_products
+      collection: product_definitions
+      entity: product_definition
+      input_schema:
+        properties:
+          limit:
+            type: integer
+          offset:
+            type: integer
+          organisation_id:
+            format: uuid
+            type: string
+          product_family_id:
+            format: uuid
+            type: string
+        required:
+          - organisation_id
+          - product_family_id
+        type: object
+      kind: record_query
+      operation_contract:
+        aliases:
+          {}
+        collection: product_definitions
+        inputs:
+          -
+            name: organisation_id
+            nullable: null
+            required: true
+            sensitive: false
+            type: uuid
+          -
+            name: limit
+            nullable: null
+            required: false
+            sensitive: false
+            type: integer
+          -
+            name: offset
+            nullable: null
+            required: false
+            sensitive: false
+            type: integer
+          -
+            name: product_family_id
+            nullable: null
+            required: true
+            sensitive: false
+            type: uuid
+        kind: query
+        record: product_definition
+        related:
+          []
+        select:
+          - id
+          - product_code
+          - name
+          - product_family_id
+          - lifecycle_status
+          - version
+          - active
+        values:
+          {}
+        where:
+          organisation_id: "$input.organisation_id"
+          product_family_id: "$input.product_family_id"
+      result_schema:
+        additionalProperties: false
+        properties:
+          items:
+            items:
+              additionalProperties: false
+              properties:
+                active:
+                  type: boolean
+                id:
+                  format: uuid
+                  type: string
+                lifecycle_status:
+                  type: string
+                name:
+                  type: string
+                product_code:
+                  type: string
+                product_family_id:
+                  format: uuid
+                  type: string
+                version:
+                  type: string
+              required:
+                - active
+                - id
+                - lifecycle_status
+                - name
+                - product_code
+                - product_family_id
+                - version
+              type: object
+            type: array
+          limit:
+            type: integer
+          offset:
+            type: integer
+          total:
+            type: integer
+        required:
+          - items
+          - limit
+          - offset
+          - total
+        type: object
+      return:
+        items: "$steps.page.items"
+        limit: "$steps.page.limit"
+        offset: "$steps.page.offset"
+        total: "$steps.page.total"
+      steps:
+        -
+          op: require_operation_contract
+          version: 1
+        -
+          as: page
+          collection: product_definitions
+          entity: product_definition
+          limit: "$input.limit"
+          offset: "$input.offset"
+          op: query
+          project:
+            active: active
+            id: id
+            lifecycle_status: lifecycle_status
+            name: name
+            product_code: product_code
+            product_family_id: product_family_id
+            version: version
+          select:
+            - id
+            - product_code
+            - name
+            - product_family_id
+            - lifecycle_status
+            - version
+            - active
+          where:
+            organisation_id: "$input.organisation_id"
+            product_family_id: "$input.product_family_id"

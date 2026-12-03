@@ -1,0 +1,152 @@
+[
+  {
+    "id": "update_product_family",
+    "title": "Update product family",
+    "intent": "Update the selected family and return persisted fields.",
+    "operation": {
+      "kind": "update",
+      "record": "product_family",
+      "collection": "product_families",
+      "inputs": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "sensitive": false,
+          "nullable": false
+        },
+        {
+          "name": "organisation_id",
+          "type": "uuid",
+          "required": true,
+          "sensitive": false,
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "sensitive": false,
+          "nullable": false
+        },
+        {
+          "name": "parent_family_id",
+          "type": "uuid",
+          "required": true,
+          "sensitive": false,
+          "nullable": true
+        }
+      ],
+      "where": {
+        "id": "$input.id",
+        "organisation_id": "$input.organisation_id"
+      },
+      "values": {
+        "name": "$input.name",
+        "parent_family_id": "$input.parent_family_id"
+      }
+    },
+    "examples": [
+      {
+        "name": "update",
+        "summary": "Update a family including an explicitly null parent.",
+        "input": {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "organisation_id": "11111111-1111-4111-8111-111111111111",
+          "name": "Updated family",
+          "parent_family_id": null
+        },
+        "expected_output": {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "organisation_id": "11111111-1111-4111-8111-111111111111",
+          "code": "FAMILY-A",
+          "name": "Updated family",
+          "display_order": 0,
+          "active": true,
+          "parent_family_id": null,
+          "effective_from": null,
+          "effective_to": null
+        }
+      }
+    ],
+    "backing": {
+      "actions": [
+        "update_product_family"
+      ]
+    },
+    "risk": "low",
+    "approval": "none",
+    "side_effects": []
+  },
+  {
+    "id": "publish_product_version",
+    "title": "Publish product version",
+    "intent": "Persist the explicit lifecycle transition and return resulting fields.",
+    "operation": {
+      "kind": "transition",
+      "record": "product_definition",
+      "collection": "product_definitions",
+      "inputs": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "sensitive": false,
+          "nullable": false
+        },
+        {
+          "name": "organisation_id",
+          "type": "uuid",
+          "required": true,
+          "sensitive": false,
+          "nullable": false
+        }
+      ],
+      "where": {
+        "id": "$input.id",
+        "organisation_id": "$input.organisation_id",
+        "lifecycle_status": "active"
+      },
+      "values": {
+        "lifecycle_status": "published"
+      },
+      "select": [
+        "id",
+        "name",
+        "product_code",
+        "active",
+        "lifecycle_status",
+        "version"
+      ],
+      "aliases": {
+        "product_definition_id": "id"
+      }
+    },
+    "examples": [
+      {
+        "name": "publish",
+        "summary": "Publish a record from its declared active state.",
+        "input": {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "organisation_id": "11111111-1111-4111-8111-111111111111"
+        },
+        "expected_output": {
+          "product_definition_id": "11111111-1111-4111-8111-111111111111",
+          "name": "Product A",
+          "product_code": "PRODUCT-A",
+          "active": true,
+          "lifecycle_status": "published",
+          "version": "1"
+        }
+      }
+    ],
+    "backing": {
+      "actions": [
+        "publish_product_version"
+      ]
+    },
+    "risk": "low",
+    "approval": "none",
+    "side_effects": []
+  }
+]

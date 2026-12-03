@@ -1,0 +1,23 @@
+[package]
+name = "sorla-native-return-contract-tests"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Cross-repository compatibility harness; keep runtime dependencies outside the
+# compiler's published dependency graph.
+[workspace]
+
+[dev-dependencies]
+greentic-sorx-core = { path = "../../../greentic-sorx/crates/greentic-sorx-core" }
+serde_json = "1"
+greentic-sorla-lib = { path = "../../crates/greentic-sorla-lib", default-features = false }
+greentic-sorla-pack = { path = "../../crates/greentic-sorla-pack", default-features = false }
+
+[[test]]
+name = "native_returns"
+path = "native_returns.rs"
+
+[[test]]
+name = "typed_contracts"
+path = "typed_contracts.rs"

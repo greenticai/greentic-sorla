@@ -41,6 +41,8 @@ use greentic_types::{
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+pub mod operation_contract;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::{Cursor, Read, Seek, Write};
@@ -1198,8 +1200,8 @@ pub fn generate_agent_endpoint_action_catalog_from_ir(
                     package: ir.package.name.clone(),
                     contract_hash: contract_hash.clone(),
                 },
-                input_schema: object_schema_value(&endpoint.inputs),
-                output_schema: output_object_schema_value(&endpoint.outputs),
+                input_schema: endpoint_input_schema_value(endpoint),
+                output_schema: endpoint_output_schema_value(endpoint),
                 risk: agent_endpoint_risk_label(&endpoint.risk).to_string(),
                 approval: agent_endpoint_approval_label(&endpoint.approval).to_string(),
                 side_effects: endpoint.side_effects.clone(),
@@ -1276,8 +1278,8 @@ fn designer_node_type_for_endpoint(
             },
             "additionalProperties": false
         }),
-        input_schema: object_schema_value(&endpoint.inputs),
-        output_schema: output_object_schema_value(&endpoint.outputs),
+        input_schema: endpoint_input_schema_value(endpoint),
+        output_schema: endpoint_output_schema_value(endpoint),
         ui: DesignerNodeUi {
             fields: endpoint
                 .inputs
@@ -1323,6 +1325,24 @@ fn designer_node_type_for_endpoint(
             },
         },
     }
+}
+
+fn endpoint_input_schema_value(endpoint: &AgentEndpointIr) -> serde_json::Value {
+    endpoint
+        .execution
+        .as_ref()
+        .and_then(|execution| execution.get("input_schema"))
+        .cloned()
+        .unwrap_or_else(|| object_schema_value(&endpoint.inputs))
+}
+
+fn endpoint_output_schema_value(endpoint: &AgentEndpointIr) -> serde_json::Value {
+    endpoint
+        .execution
+        .as_ref()
+        .and_then(|execution| execution.get("result_schema"))
+        .cloned()
+        .unwrap_or_else(|| output_object_schema_value(&endpoint.outputs))
 }
 
 fn output_object_schema_value(outputs: &[AgentEndpointOutputIr]) -> serde_json::Value {
@@ -5158,8 +5178,8 @@ pub fn agent_gateway_handoff_manifest(ir: &CanonicalIr) -> AgentGatewayHandoffMa
                 risk: agent_endpoint_risk_label(&endpoint.risk).to_string(),
                 approval: agent_endpoint_approval_label(&endpoint.approval).to_string(),
                 authorization: endpoint.authorization.clone(),
-                input_schema: object_schema_value(&endpoint.inputs),
-                output_schema: output_object_schema_value(&endpoint.outputs),
+                input_schema: endpoint_input_schema_value(endpoint),
+                output_schema: endpoint_output_schema_value(endpoint),
                 inputs: endpoint
                     .inputs
                     .iter()
@@ -5279,6 +5299,14 @@ fn sorx_runtime_command_spec(
     ir: &CanonicalIr,
 ) -> Option<serde_json::Value> {
     if let Some(execution) = &endpoint.execution {
+        if execution.get("operation_contract").is_some() {
+            let endpoint_value = serde_json::to_value(endpoint).ok()?;
+            let records = serde_json::to_value(&ir.records).ok()?;
+            return operation_contract::compile_operation_endpoint(&endpoint_value, &records)
+                .ok()?
+                .get("execution")
+                .cloned();
+        }
         return Some(execution.clone());
     }
 
@@ -6272,6 +6300,14 @@ fn sorx_runtime_id_input(endpoint: &AgentEndpointIr, entity: &str) -> Option<Str
 }
 
 fn sorx_runtime_entity(endpoint: &AgentEndpointIr, ir: &CanonicalIr) -> String {
+    if let Some(entity) = endpoint
+        .execution
+        .as_ref()
+        .and_then(|execution| execution.get("entity"))
+        .and_then(serde_json::Value::as_str)
+    {
+        return entity.to_string();
+    }
     if endpoint_uses_dynamic_record_selector(endpoint) {
         return "Record".to_string();
     }
@@ -6385,6 +6421,14 @@ fn best_scored_record_for_endpoint<'a>(
 }
 
 fn sorx_runtime_collection(endpoint: &AgentEndpointIr, ir: &CanonicalIr) -> String {
+    if let Some(collection) = endpoint
+        .execution
+        .as_ref()
+        .and_then(|execution| execution.get("collection"))
+        .and_then(serde_json::Value::as_str)
+    {
+        return collection.to_string();
+    }
     if endpoint_uses_dynamic_record_selector(endpoint) {
         return "records".to_string();
     }
@@ -6650,7 +6694,7 @@ fn arazzo_yaml(ir: &CanonicalIr) -> String {
                 "workflowId": endpoint.id,
                 "summary": endpoint.title,
                 "description": endpoint.intent,
-                "inputs": object_schema_value(&endpoint.inputs),
+                "inputs": endpoint_input_schema_value(endpoint),
                 "steps": [
                     {
                         "stepId": format!("request_{}", endpoint.id),
@@ -6691,9 +6735,9 @@ fn mcp_tools_json(ir: &CanonicalIr) -> String {
                 "operation_id": endpoint.id,
                 "title": endpoint.title,
                 "description": endpoint.intent,
-                "input_schema": object_schema_value(&endpoint.inputs),
-                "output_schema": output_object_schema_value(&endpoint.outputs),
-                "inputSchema": object_schema_value(&endpoint.inputs),
+                "input_schema": endpoint_input_schema_value(endpoint),
+                "output_schema": endpoint_output_schema_value(endpoint),
+                "inputSchema": endpoint_input_schema_value(endpoint),
                 "annotations": {
                     "risk": agent_endpoint_risk_label(&endpoint.risk),
                     "approval": agent_endpoint_approval_label(&endpoint.approval),
@@ -6833,6 +6877,24 @@ fn agent_endpoint_input_transport(method: &str) -> &'static str {
 pub fn agent_endpoint_contract_warnings(ir: &CanonicalIr) -> Vec<AgentEndpointContractWarning> {
     let mut warnings = Vec::new();
     for endpoint in &ir.agent_endpoints {
+        if endpoint
+            .execution
+            .as_ref()
+            .is_some_and(|e| e.get("operation_contract").is_some())
+            && let Err(error) = operation_contract::compile_operation_endpoint(
+                &serde_json::to_value(endpoint).expect("endpoint JSON"),
+                &serde_json::to_value(&ir.records).expect("record JSON"),
+            )
+        {
+            warnings.push(AgentEndpointContractWarning {
+                endpoint_id: endpoint.id.clone(),
+                code: "sorla.agent_endpoint.operation_contract".to_string(),
+                message: format!(
+                    "typed operation `{}` failed canonical compilation: {error}",
+                    endpoint.id
+                ),
+            });
+        }
         let command = sorx_runtime_command_spec(endpoint, ir);
         let operation = sorx_runtime_operation(endpoint, command.as_ref());
 
@@ -6849,8 +6911,13 @@ pub fn agent_endpoint_contract_warnings(ir: &CanonicalIr) -> Vec<AgentEndpointCo
                 endpoint_id: endpoint.id.clone(),
                 code: "sorla.agent_endpoint.output_contract".to_string(),
                 message: format!(
-                    "agent endpoint `{}` declares output fields `{outputs}`, but the generated `{operation}` backing has no explicit return mapping for them",
-                    endpoint.id
+                    "agent endpoint `{}` declares output fields `{outputs}`, but the generated `{operation}` backing has no explicit return mapping for them; backing_command={}; classification={}; declared_output_schema={}; present_return_mappings={}; missing_return_mappings={}; stage=pack_contract_validation; repair_attempted=false; candidate_accepted=false",
+                    endpoint.id,
+                    command.as_ref().and_then(|command| command.get("action")).unwrap_or(&serde_json::Value::Null),
+                    command.as_ref().and_then(|command| command.get("kind")).unwrap_or(&serde_json::Value::Null),
+                    endpoint_output_schema_value(endpoint),
+                    command.as_ref().and_then(|command| command.get("return")).unwrap_or(&serde_json::Value::Null),
+                    endpoint.outputs.iter().filter(|output| command.as_ref().and_then(|command| command.get("return")).and_then(|returns| returns.get(&output.name)).is_none_or(serde_json::Value::is_null)).map(|output| output.name.as_str()).collect::<Vec<_>>().join(", ")
                 ),
             });
         }
@@ -6879,10 +6946,11 @@ fn declared_outputs_are_explicitly_returned(
     let Some(return_map) = command.get("return").and_then(serde_json::Value::as_object) else {
         return endpoint.outputs.is_empty();
     };
-    endpoint
-        .outputs
-        .iter()
-        .all(|output| return_map.contains_key(&output.name))
+    endpoint.outputs.iter().all(|output| {
+        return_map
+            .get(&output.name)
+            .is_some_and(|value| !value.is_null())
+    })
 }
 
 fn generic_backing_underspecifies_intent(endpoint: &AgentEndpointIr) -> bool {
@@ -9229,6 +9297,65 @@ agent_endpoints:
             warning.endpoint_id == "join_waiting_list"
                 && warning.code == "sorla.agent_endpoint.generic_backing"
         }));
+    }
+
+    #[test]
+    fn explicit_null_is_not_a_backing_result_mapping() {
+        let parsed = parse_package(
+            r#"
+package:
+  name: generic
+  version: 0.1.0
+records:
+  - name: Record
+    fields:
+      - name: name
+        type: string
+agent_endpoints:
+  - id: create_record
+    title: Create record
+    intent: Create a record and return its persisted name.
+    outputs:
+      - name: name
+        type: string
+    execution:
+      kind: record_mutation
+      action: create_record
+      steps:
+        - op: create
+          as: saved
+          entity: Record
+          collection: records
+          input:
+            name: $input.name
+      return:
+        name: null
+"#,
+        )
+        .unwrap();
+        let mut ir = lower_package(&parsed.package);
+        let warnings = agent_endpoint_contract_warnings(&ir);
+        let warning = warnings
+            .iter()
+            .find(|warning| warning.code == "sorla.agent_endpoint.output_contract")
+            .unwrap();
+        for detail in [
+            "backing_command=",
+            "classification=",
+            "declared_output_schema=",
+            "present_return_mappings=",
+            "missing_return_mappings=name",
+            "stage=pack_contract_validation",
+        ] {
+            assert!(warning.message.contains(detail), "{}", warning.message);
+        }
+        ir.agent_endpoints[0].execution.as_mut().unwrap()["return"]["name"] =
+            serde_json::json!("$steps.saved.record.data.name");
+        assert!(
+            !agent_endpoint_contract_warnings(&ir)
+                .iter()
+                .any(|warning| warning.code == "sorla.agent_endpoint.output_contract")
+        );
     }
 
     #[test]

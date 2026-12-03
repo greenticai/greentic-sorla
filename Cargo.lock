@@ -2160,7 +2160,9 @@ dependencies = [
 name = "greentic-sorla-pack"
 version = "1.2.0-dev.0"
 dependencies = [
+ "chrono",
  "ciborium",
+ "email_address",
  "greentic-pack-lib",
  "greentic-sorla-ir",
  "greentic-sorla-lang",
@@ -2171,6 +2173,7 @@ dependencies = [
  "serde_yaml",
  "sha2 0.11.0",
  "tempfile",
+ "url",
  "zip",
 ]
 

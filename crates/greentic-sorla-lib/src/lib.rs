@@ -11172,11 +11172,24 @@ fn yaml_key(value: &str) -> String {
     if value
         .chars()
         .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '_' | '-'))
+        && yaml_plain_string(value)
     {
         value.to_string()
     } else {
-        yaml_scalar_string(value)
+        serde_json::to_string(value).expect("string serializes")
     }
+}
+
+fn yaml_plain_string(value: &str) -> bool {
+    if value.parse::<f64>().is_ok()
+        || matches!(
+            value.to_ascii_lowercase().as_str(),
+            "true" | "false" | "null" | "yes" | "no" | "on" | "off"
+        )
+    {
+        return false;
+    }
+    matches!(serde_yaml::from_str::<serde_yaml::Value>(value), Ok(serde_yaml::Value::String(parsed)) if parsed == value)
 }
 
 fn yaml_scalar_string(value: &str) -> String {
@@ -11184,10 +11197,7 @@ fn yaml_scalar_string(value: &str) -> String {
         && value
             .chars()
             .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '_' | '-' | '.' | '/' | '{' | '}'))
-        && !matches!(
-            value,
-            "true" | "false" | "null" | "yes" | "no" | "on" | "off"
-        )
+        && yaml_plain_string(value)
     {
         value.to_string()
     } else {
@@ -13316,7 +13326,7 @@ mod tests {
         let mut output = engine
             .next_turn(prompt::PromptTurnInput {
                 session,
-                user_message: "We manage rental properties for landlords and tenants.".to_string(),
+                user_message: "We handle customer onboarding cases.".to_string(),
             })
             .unwrap();
         for answer in [
@@ -13350,8 +13360,8 @@ mod tests {
                 .any(|path| path == "sorla.yaml")
         );
         let yaml = fs::read_to_string(output_dir.join("sorla.yaml")).unwrap();
-        assert!(yaml.contains("landlord"));
-        assert!(yaml.contains("maintenance_request"));
+        assert!(yaml.contains("case"));
+        assert!(!yaml.contains("landlord"));
         assert_eq!(
             summary.pack_path.as_deref(),
             Some("prompt-generated-sor.gtpack")
@@ -16422,5 +16432,36 @@ metrics:
         }
         fs::create_dir_all(&path).unwrap();
         path
+    }
+}
+
+#[cfg(test)]
+mod executable_scalar_roundtrip_tests {
+    use super::*;
+    #[test]
+    fn yaml_execution_payloads_preserve_string_types_and_business_keys() {
+        for text in [
+            "1",
+            "01",
+            "1.0",
+            "-1",
+            "TRUE",
+            "false",
+            "null",
+            "Null",
+            "~",
+            ".nan",
+            "123e4",
+            "{}",
+            "[]",
+            "plain_name",
+            "2026-01-01",
+        ] {
+            let input = serde_json::json!({text:text,"version":text});
+            let mut lines = Vec::new();
+            render_json_value(&input, 0, &mut lines);
+            let restored: serde_json::Value = serde_yaml::from_str(&lines.join("\n")).unwrap();
+            assert_eq!(restored, input, "{text}");
+        }
     }
 }

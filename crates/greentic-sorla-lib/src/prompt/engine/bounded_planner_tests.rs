@@ -30,6 +30,7 @@ fn large_draft() -> SorDesignDraft {
                         type_name: if field == 0 { "uuid" } else { "string" }.into(),
                         required: true,
                         sensitive: false,
+                        default: None,
                         description: Some(
                             "Preserve the customer's original field semantics. ".repeat(4),
                         ),

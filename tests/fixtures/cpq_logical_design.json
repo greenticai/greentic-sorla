@@ -1,0 +1,3319 @@
+{
+  "actions": [
+    {
+      "description": "Read-only discovery of product families; resolved through product_family_list_view with an explicit return mapping of items (id, code, name, display_order, active), limit, offset and total, where total counts rows under the same organisation scope and predicate.",
+      "name": "list_product_families",
+      "risk": "low"
+    },
+    {
+      "description": "Read-only retrieval of one family; resolved through product_catalogue_view with an explicit 1:1 return mapping for active, code, display_order, effective_from, effective_to, id, name, organisation_id and parent_family_id.",
+      "name": "get_product_family",
+      "risk": "low"
+    },
+    {
+      "description": "Read-only product search; resolved through product_search_view with an explicit return mapping of items (id, product_code, name, product_family_id, lifecycle_status, version, active), limit, offset and total, where total counts rows under the same predicate and organisation scope.",
+      "name": "search_products",
+      "risk": "low"
+    },
+    {
+      "description": "Read-only product retrieval; resolved through product_catalogue_view with an explicit 1:1 return mapping for active, availability_policy_id, configuration_schema_id, effective_from, effective_to, id, lifecycle_status, name, organisation_id, pricing_policy_id, product_code, product_family_id, product_type_value_id, version, plus `variants` as the nested active product_variant summaries for that product_id.",
+      "name": "get_product",
+      "risk": "low"
+    },
+    {
+      "description": "Read-only retrieval of product schema; resolved through product_configuration_schema_view with explicit 1:1 output mapping.",
+      "name": "get_product_configuration_schema",
+      "risk": "low"
+    },
+    {
+      "description": "Read-only retrieval of visible questions; resolved through applicable_configuration_question_list_view with explicit items/limit/offset/total mapping.",
+      "name": "get_applicable_configuration_questions",
+      "risk": "low"
+    },
+    {
+      "description": "Read-only retrieval of allowed values; resolved through allowed_attribute_value_list_view with explicit items/limit/offset/total mapping.",
+      "name": "list_allowed_attribute_values",
+      "risk": "low"
+    },
+    {
+      "description": "Read-only retrieval of a calculation; resolved through pricing_calculation_detail_view with explicit 1:1 output mapping.",
+      "name": "get_pricing_calculation",
+      "risk": "low"
+    },
+    {
+      "description": "Read-only explanation of calculation lines; resolved through pricing_explanation_view.",
+      "name": "explain_pricing_calculation",
+      "risk": "low"
+    },
+    {
+      "description": "Read-only availability check; resolved through availability_summary_view.",
+      "name": "get_product_availability",
+      "risk": "low"
+    },
+    {
+      "description": "Read-only solution availability check; resolved through availability_summary_view with alternatives.",
+      "name": "check_solution_availability",
+      "risk": "low"
+    },
+    {
+      "description": "Create a product family record.",
+      "name": "create_product_family",
+      "risk": "medium"
+    },
+    {
+      "description": "Create a product tied to a schema; defaults active=true and lifecycle_status=active so active_products is non-zero.",
+      "name": "create_product_definition",
+      "risk": "medium"
+    },
+    {
+      "description": "Create a reusable configuration schema; defaults lifecycle_status=active and active=true.",
+      "name": "create_configuration_schema",
+      "risk": "medium"
+    },
+    {
+      "description": "Create a typed attribute definition.",
+      "name": "create_attribute_definition",
+      "risk": "medium"
+    },
+    {
+      "description": "Create a deterministic configuration rule.",
+      "name": "create_configuration_rule",
+      "risk": "medium"
+    },
+    {
+      "description": "Create a price book.",
+      "name": "create_price_book",
+      "risk": "medium"
+    },
+    {
+      "description": "Associate a product with a price book.",
+      "name": "create_price_book_entry",
+      "risk": "medium"
+    },
+    {
+      "description": "Create a customer record; defaults status=active and active=true so active_customers is non-zero.",
+      "name": "create_customer",
+      "risk": "medium"
+    },
+    {
+      "description": "Create a working solution; defaults configuration_status=draft and version=1.",
+      "name": "create_solution_configuration",
+      "risk": "low"
+    },
+    {
+      "description": "Add a product line to a solution.",
+      "name": "add_solution_configuration_line",
+      "risk": "low"
+    },
+    {
+      "description": "Set a typed attribute value.",
+      "name": "set_solution_attribute_value",
+      "risk": "low"
+    },
+    {
+      "description": "Run deterministic validation and persist results.",
+      "name": "validate_solution_configuration",
+      "risk": "medium"
+    },
+    {
+      "description": "Run deterministic pricing and persist; defaults calculation_status=valid so valid_priced_amount is non-zero.",
+      "name": "calculate_solution_price",
+      "risk": "medium"
+    },
+    {
+      "description": "Evaluate availability with alternatives.",
+      "name": "evaluate_solution_availability",
+      "risk": "medium"
+    },
+    {
+      "description": "Determine approval requirements.",
+      "name": "determine_approval_requirements",
+      "risk": "medium"
+    },
+    {
+      "description": "Create a draft quote; defaults quote_status=draft, revision_number=1 and approval_status=not_required.",
+      "name": "create_draft_quote",
+      "risk": "medium"
+    },
+    {
+      "description": "Create a pending approval request; defaults request_status=pending.",
+      "name": "submit_quote_for_approval",
+      "risk": "medium"
+    },
+    {
+      "description": "Record an authorised decision.",
+      "name": "record_approval_decision",
+      "risk": "high"
+    },
+    {
+      "description": "Issue an approved quote; sets quote_status=issued and stamps issue_date.",
+      "name": "issue_quote",
+      "risk": "high"
+    },
+    {
+      "description": "Accept a quote idempotently; sets quote_status=accepted.",
+      "name": "accept_quote",
+      "risk": "high"
+    },
+    {
+      "description": "Create exactly one order; defaults order_status=created and fulfilment_status=not_started.",
+      "name": "create_order_from_accepted_quote",
+      "risk": "high"
+    },
+    {
+      "description": "Create an atomic capacity reservation.",
+      "name": "reserve_solution_capacity",
+      "risk": "high"
+    },
+    {
+      "description": "Release a temporary reservation.",
+      "name": "release_capacity_reservation",
+      "risk": "medium"
+    },
+    {
+      "description": "Create a fulfilment request; defaults request_status=open so open_fulfilment_requests is non-zero.",
+      "name": "create_fulfilment_request",
+      "risk": "medium"
+    },
+    {
+      "description": "Record a fulfilment status transition.",
+      "name": "update_fulfilment_status",
+      "risk": "medium"
+    }
+  ],
+  "approvals": [
+    {
+      "description": "Approvers define value, discount, margin, segment and duration thresholds as data.",
+      "name": "approval_policy_definition",
+      "required": true
+    },
+    {
+      "description": "Quotes above threshold or with exceptions create pending approval requests.",
+      "name": "approval_request_creation",
+      "required": true
+    },
+    {
+      "description": "Only authorised commercial approvers may record decisions.",
+      "name": "approval_decision_recording",
+      "required": true
+    },
+    {
+      "description": "The AI worker and requester cannot approve their own exceptions.",
+      "name": "self_approval_prevention",
+      "required": true
+    },
+    {
+      "description": "Quotes requiring approval cannot be issued until approved for the current version.",
+      "name": "quote_issuance_after_approval",
+      "required": true
+    },
+    {
+      "description": "Material changes create a revision and trigger approval reevaluation.",
+      "name": "reapproval_on_material_change",
+      "required": true
+    }
+  ],
+  "events": [
+    {
+      "description": "Emitted when a product version becomes available.",
+      "name": "product_published"
+    },
+    {
+      "description": "Emitted when a schema or rule changes.",
+      "name": "product_configuration_changed"
+    },
+    {
+      "description": "Emitted when a price book version becomes effective.",
+      "name": "price_book_published"
+    },
+    {
+      "description": "Emitted when resource availability changes.",
+      "name": "resource_availability_changed"
+    },
+    {
+      "description": "Emitted when a draft quote is created.",
+      "name": "quote_created"
+    },
+    {
+      "description": "Emitted when a quote is submitted for approval.",
+      "name": "quote_approval_requested"
+    },
+    {
+      "description": "Emitted when required approvals are satisfied.",
+      "name": "quote_approved"
+    },
+    {
+      "description": "Emitted when a quote is issued and snapshotted.",
+      "name": "quote_issued"
+    },
+    {
+      "description": "Emitted when an authorised customer accepts a quote.",
+      "name": "quote_accepted"
+    },
+    {
+      "description": "Emitted when a quote passes its expiry date.",
+      "name": "quote_expired"
+    },
+    {
+      "description": "Emitted when a capacity reservation expires.",
+      "name": "reservation_expired"
+    },
+    {
+      "description": "Emitted when exactly one order is created.",
+      "name": "order_created"
+    },
+    {
+      "description": "Emitted when a fulfilment request changes status.",
+      "name": "fulfilment_status_changed"
+    }
+  ],
+  "metrics": [
+    {
+      "aggregate": "count",
+      "depends_on": [
+        "product_definition"
+      ],
+      "description": "Count of active product definitions.",
+      "dimensions": [
+        "organisation_id",
+        "product_family_id"
+      ],
+      "field": "id",
+      "filters": [
+        {
+          "field": "active",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "formula": null,
+      "grain": "day",
+      "label": "Active products",
+      "name": "active_products",
+      "source_record": "product_definition",
+      "time_field": "effective_from",
+      "unit": "products"
+    },
+    {
+      "aggregate": "count",
+      "depends_on": [
+        "product_family"
+      ],
+      "description": "Count of active product families exposed by the catalogue read endpoints.",
+      "dimensions": [
+        "organisation_id"
+      ],
+      "field": "id",
+      "filters": [
+        {
+          "field": "active",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "formula": null,
+      "grain": "day",
+      "label": "Active product families",
+      "name": "active_product_families",
+      "source_record": "product_family",
+      "time_field": "effective_from",
+      "unit": "families"
+    },
+    {
+      "aggregate": "count",
+      "depends_on": [
+        "quote"
+      ],
+      "description": "Count of quotes in draft status.",
+      "dimensions": [
+        "organisation_id",
+        "customer_id"
+      ],
+      "field": "id",
+      "filters": [
+        {
+          "field": "quote_status",
+          "operator": "equals",
+          "value": "draft"
+        }
+      ],
+      "formula": null,
+      "grain": "day",
+      "label": "Draft quotes",
+      "name": "draft_quotes",
+      "source_record": "quote",
+      "time_field": "created_at",
+      "unit": "quotes"
+    },
+    {
+      "aggregate": "count",
+      "depends_on": [
+        "quote"
+      ],
+      "description": "Count of quotes in issued status.",
+      "dimensions": [
+        "organisation_id",
+        "customer_id"
+      ],
+      "field": "id",
+      "filters": [
+        {
+          "field": "quote_status",
+          "operator": "equals",
+          "value": "issued"
+        }
+      ],
+      "formula": null,
+      "grain": "day",
+      "label": "Issued quotes",
+      "name": "issued_quotes",
+      "source_record": "quote",
+      "time_field": "issue_date",
+      "unit": "quotes"
+    },
+    {
+      "aggregate": "count",
+      "depends_on": [
+        "quote"
+      ],
+      "description": "Count of quotes in accepted status.",
+      "dimensions": [
+        "organisation_id",
+        "customer_id"
+      ],
+      "field": "id",
+      "filters": [
+        {
+          "field": "quote_status",
+          "operator": "equals",
+          "value": "accepted"
+        }
+      ],
+      "formula": null,
+      "grain": "day",
+      "label": "Accepted quotes",
+      "name": "accepted_quotes",
+      "source_record": "quote",
+      "time_field": "issue_date",
+      "unit": "quotes"
+    },
+    {
+      "aggregate": "count",
+      "depends_on": [
+        "approval_request"
+      ],
+      "description": "Count of approval requests in pending status.",
+      "dimensions": [
+        "organisation_id",
+        "quote_id"
+      ],
+      "field": "id",
+      "filters": [
+        {
+          "field": "request_status",
+          "operator": "equals",
+          "value": "pending"
+        }
+      ],
+      "formula": null,
+      "grain": "day",
+      "label": "Pending approvals",
+      "name": "pending_approvals",
+      "source_record": "approval_request",
+      "time_field": "requested_at",
+      "unit": "requests"
+    },
+    {
+      "aggregate": "count",
+      "depends_on": [
+        "order"
+      ],
+      "description": "Count of orders in created status.",
+      "dimensions": [
+        "organisation_id",
+        "customer_id"
+      ],
+      "field": "id",
+      "filters": [
+        {
+          "field": "order_status",
+          "operator": "equals",
+          "value": "created"
+        }
+      ],
+      "formula": null,
+      "grain": "day",
+      "label": "Orders created",
+      "name": "orders_created",
+      "source_record": "order",
+      "time_field": "acceptance_timestamp",
+      "unit": "orders"
+    },
+    {
+      "aggregate": "sum",
+      "depends_on": [
+        "pricing_calculation"
+      ],
+      "description": "Sum of total_amount for valid pricing calculations.",
+      "dimensions": [
+        "organisation_id",
+        "currency_code"
+      ],
+      "field": "total_amount",
+      "filters": [
+        {
+          "field": "calculation_status",
+          "operator": "equals",
+          "value": "valid"
+        }
+      ],
+      "formula": null,
+      "grain": "day",
+      "label": "Valid priced amount",
+      "name": "valid_priced_amount",
+      "source_record": "pricing_calculation",
+      "time_field": "calculated_at",
+      "unit": null
+    },
+    {
+      "aggregate": "count",
+      "depends_on": [
+        "customer"
+      ],
+      "description": "Count of customers with status active.",
+      "dimensions": [
+        "organisation_id",
+        "commercial_segment_id"
+      ],
+      "field": "id",
+      "filters": [
+        {
+          "field": "status",
+          "operator": "equals",
+          "value": "active"
+        }
+      ],
+      "formula": null,
+      "grain": "day",
+      "label": "Active customers",
+      "name": "active_customers",
+      "source_record": "customer",
+      "time_field": null,
+      "unit": "customers"
+    },
+    {
+      "aggregate": "count",
+      "depends_on": [
+        "fulfilment_request"
+      ],
+      "description": "Count of fulfilment requests in open status.",
+      "dimensions": [
+        "organisation_id",
+        "order_id"
+      ],
+      "field": "id",
+      "filters": [
+        {
+          "field": "request_status",
+          "operator": "equals",
+          "value": "open"
+        }
+      ],
+      "formula": null,
+      "grain": "day",
+      "label": "Open fulfilment requests",
+      "name": "open_fulfilment_requests",
+      "source_record": "fulfilment_request",
+      "time_field": "requested_at",
+      "unit": "requests"
+    }
+  ],
+  "migrations": [
+    {
+      "description": "Create core CPQ records, relationships, indexes and seed reference sets.",
+      "name": "initial_cpq_schema"
+    },
+    {
+      "description": "Seed one organisation, currencies and commercial settings.",
+      "name": "seed_demo_organisation_and_currency"
+    },
+    {
+      "description": "Seed two unrelated product families with schemas, pricing and availability.",
+      "name": "seed_two_product_families"
+    },
+    {
+      "description": "Seed price books, tiers, pools and windows for non-zero demo metrics.",
+      "name": "seed_pricing_and_availability_demo"
+    },
+    {
+      "description": "Add indexes on organisation_id, product_family_id, product_id, quote_number, quote_status, order_number, customer_id and status fields.",
+      "name": "add_commercial_indexes"
+    },
+    {
+      "description": "Create provider contract and idempotency mapping for atomic capacity reservation if needed.",
+      "name": "external_capacity_bridge"
+    },
+    {
+      "description": "Additive repair: register product_catalogue_view, product_family_list_view and product_search_view as the explicit output providers for get_product, get_product_family, list_product_families and search_products, including the items/limit/offset/total envelope. No records or actions are removed; indexes on product_code, product_family_id and lifecycle_status support the search projection.",
+      "name": "bind_read_endpoint_projection_views"
+    },
+    {
+      "description": "Bounded retry for endpoint batch 1: re-assert the explicit return mapping for get_product (14 scalar fields plus nested variants from product_variant), get_product_family (9 fields), list_product_families and search_products (items/limit/offset/total with total under the same predicate). Additive only; no records, fields, actions, relationships or approvals are removed.",
+      "name": "bind_read_endpoint_projection_views_retry"
+    },
+    {
+      "description": "Additive repair: register product_configuration_schema_view, pricing_calculation_detail_view, applicable_configuration_question_list_view and allowed_attribute_value_list_view as the explicit output providers for get_product_configuration_schema, get_pricing_calculation, get_applicable_configuration_questions and list_allowed_attribute_values, including the items/limit/offset/total envelope for list endpoints. No records, actions or relationships are removed.",
+      "name": "bind_batch_two_endpoint_projection_views"
+    }
+  ],
+  "policies": [
+    {
+      "description": "Every record with organisation_id is scoped to the selling organisation, including the product catalogue read endpoints.",
+      "name": "organisation_isolation"
+    },
+    {
+      "description": "Customers and agents access only their own records.",
+      "name": "customer_isolation"
+    },
+    {
+      "description": "Negotiated prices, margins and thresholds are restricted.",
+      "name": "commercial_sensitivity"
+    },
+    {
+      "description": "AI workers and requesters cannot approve their own exceptions.",
+      "name": "approval_separation"
+    },
+    {
+      "description": "accept_quote and order creation require idempotency and create exactly one order.",
+      "name": "idempotent_quote_acceptance"
+    },
+    {
+      "description": "Mutable commercial records require version or ETag checks.",
+      "name": "optimistic_concurrency"
+    },
+    {
+      "description": "Price books, rules and availability use effective dates; issued quotes remain immutable.",
+      "name": "effective_dating"
+    },
+    {
+      "description": "Pricing, validation and availability decisions must be deterministic and explainable.",
+      "name": "deterministic_calculation"
+    },
+    {
+      "description": "All list and search read endpoints return the items/limit/offset/total envelope from their projection, with limit bounded and total computed over the same predicate as items.",
+      "name": "read_endpoint_pagination_contract"
+    }
+  ],
+  "projections": [
+    {
+      "description": "Endpoint backing for get_product_family and get_product with an explicit 1:1 return mapping for every declared output field. get_product_family outputs: id, organisation_id, parent_family_id, code, name, display_order, active, effective_from, effective_to. get_product outputs: id, organisation_id, product_family_id, product_code, name, product_type_value_id, lifecycle_status, configuration_schema_id, availability_policy_id, pricing_policy_id, version, active, effective_from, effective_to, variants. `variants` is produced by joining product_variant on product_id and projecting the active variant summaries; the product rows are filtered by organisation_id and product id.",
+      "name": "product_catalogue_view"
+    },
+    {
+      "description": "Endpoint backing for list_product_families: returns items (family summary fields id, code, name, display_order, active), limit, offset and total, where total is the filtered family count for the same organisation scope and predicate.",
+      "name": "product_family_list_view"
+    },
+    {
+      "description": "Endpoint backing for search_products: returns items (product summary fields id, product_code, name, product_family_id, lifecycle_status, version, active), limit, offset and total, where total is the filtered product count for the same predicate and organisation scope; indexed on product_code, product_family_id and lifecycle_status.",
+      "name": "product_search_view"
+    },
+    {
+      "description": "Endpoint backing for get_product_configuration_schema with an explicit 1:1 output mapping for every declared field: id, organisation_id, product_id (resolved through product_definition.configuration_schema_id), schema_code, name, version, lifecycle_status, active, attributes (ordered attribute definitions) and sections (grouped configuration sections).",
+      "name": "product_configuration_schema_view"
+    },
+    {
+      "description": "Endpoint backing for get_pricing_calculation with an explicit 1:1 output mapping for every declared field: id, organisation_id, solution_configuration_id, configuration_version, currency_code, total_amount, calculated_at, calculation_status, lines, one_time_subtotal, recurring_subtotal, estimated_usage_charges, discount_total, tax_total, valid_until, price_book_versions and agreement_ids.",
+      "name": "pricing_calculation_detail_view"
+    },
+    {
+      "description": "Endpoint backing for get_applicable_configuration_questions: returns items (visible question fields), limit, offset and total, where total is the filtered visible-question count for the same schema, product and predicate.",
+      "name": "applicable_configuration_question_list_view"
+    },
+    {
+      "description": "Endpoint backing for list_allowed_attribute_values: returns items (allowed value fields), limit, offset and total, where total is the filtered allowed-value count for the same attribute and predicate.",
+      "name": "allowed_attribute_value_list_view"
+    },
+    {
+      "description": "Visible, required and allowed configuration questions.",
+      "name": "configuration_question_view"
+    },
+    {
+      "description": "Calculation lines, applied rules and explanations.",
+      "name": "pricing_explanation_view"
+    },
+    {
+      "description": "Available capacity, reservations and alternatives.",
+      "name": "availability_summary_view"
+    },
+    {
+      "description": "Quote status, revisions, approvals, charges and documents.",
+      "name": "quote_summary_view"
+    },
+    {
+      "description": "Order lines, fulfilment requests and status history.",
+      "name": "order_fulfilment_view"
+    },
+    {
+      "description": "Pending approval requests by role and quote value.",
+      "name": "approval_inbox_view"
+    }
+  ],
+  "provider_requirements": [
+    {
+      "capability": "uuid_and_decimal",
+      "category": "database",
+      "description": "Stable UUID identifiers, decimal arithmetic and transactional integrity."
+    },
+    {
+      "capability": "oauth2_oidc_and_service_principals",
+      "category": "identity",
+      "description": "Authenticate customers, agents, sales users, approvers and administrators."
+    },
+    {
+      "capability": "reliable_outbox_delivery",
+      "category": "event_bus",
+      "description": "Deliver commercial events reliably with retries."
+    },
+    {
+      "capability": "quote_pdf_and_json",
+      "category": "document_generation",
+      "description": "Generate human-readable and machine-readable quote documents."
+    },
+    {
+      "capability": "deterministic_pricing_primitives",
+      "category": "external_pricing_engine",
+      "description": "Optional external component for unsupported pricing primitives."
+    },
+    {
+      "capability": "atomic_reservation_and_over_allocation_prevention",
+      "category": "external_capacity_manager",
+      "description": "Transactional capacity holds for overlapping allocations."
+    },
+    {
+      "capability": "jurisdiction_tax_determination",
+      "category": "tax_engine",
+      "description": "Deterministic tax lookup by jurisdiction, product and customer."
+    },
+    {
+      "capability": "email_portal_and_api_delivery",
+      "category": "notification",
+      "description": "Deliver quotes and approval notifications through channels."
+    },
+    {
+      "capability": "typed_tool_endpoints",
+      "category": "agent_gateway",
+      "description": "Expose read-only and authorised write operations to agents, with read tools bound to projection views that declare explicit output field mappings and a consistent items/limit/offset/total envelope."
+    }
+  ],
+  "records": [
+    {
+      "description": "Organisation selling products or services.",
+      "fields": [
+        {
+          "description": "Stable organisation identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Unique organisation code.",
+          "name": "code",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 80,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Display name.",
+          "name": "name",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 240,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Default ISO currency code.",
+          "name": "default_currency_code",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 3,
+            "min": "",
+            "min_length": 3,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Default language code.",
+          "name": "default_language_code",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 16,
+            "min": "",
+            "min_length": 2,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Default IANA timezone.",
+          "name": "timezone",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 80,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Whether the organisation is active; defaults to true on create.",
+          "name": "active",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "boolean"
+        }
+      ],
+      "name": "organisation"
+    },
+    {
+      "description": "Hierarchical commercial product category; backs list_product_families and get_product_family output fields through product_family_list_view and product_catalogue_view.",
+      "fields": [
+        {
+          "description": "Stable identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Owning organisation.",
+          "name": "organisation_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Optional parent family.",
+          "name": "parent_family_id",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Unique family code.",
+          "name": "code",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 80,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Family name.",
+          "name": "name",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 240,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Display order; defaults to 0.",
+          "name": "display_order",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": 0,
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "integer"
+        },
+        {
+          "description": "Whether family is active; defaults to true.",
+          "name": "active",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "boolean"
+        },
+        {
+          "description": "Start date.",
+          "name": "effective_from",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "date"
+        },
+        {
+          "description": "End date.",
+          "name": "effective_to",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "date"
+        }
+      ],
+      "name": "product_family"
+    },
+    {
+      "description": "Configurable commercial product; backs get_product and search_products output fields exactly as declared through product_catalogue_view and product_search_view.",
+      "fields": [
+        {
+          "description": "Stable identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Owning organisation.",
+          "name": "organisation_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Product family.",
+          "name": "product_family_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Unique product code; indexed for search_products.",
+          "name": "product_code",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 80,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Product name.",
+          "name": "name",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 240,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Reference value classifying product type.",
+          "name": "product_type_value_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Lifecycle status; create_product_definition defaults to active; indexed for search filtering.",
+          "name": "lifecycle_status",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 40,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Configuration schema.",
+          "name": "configuration_schema_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Availability model.",
+          "name": "availability_policy_id",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Default pricing model.",
+          "name": "pricing_policy_id",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Product version; defaults to 1.0.",
+          "name": "version",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 40,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Whether product is active; defaults to true so active_products is non-zero.",
+          "name": "active",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "boolean"
+        },
+        {
+          "description": "Start date.",
+          "name": "effective_from",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "date"
+        },
+        {
+          "description": "End date.",
+          "name": "effective_to",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "date"
+        }
+      ],
+      "name": "product_definition"
+    },
+    {
+      "description": "Commercially selectable variant; joined into the get_product `variants` output by product_id.",
+      "fields": [
+        {
+          "description": "Stable identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Owning organisation.",
+          "name": "organisation_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Parent product.",
+          "name": "product_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Unique variant code.",
+          "name": "variant_code",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 80,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Variant name.",
+          "name": "name",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 240,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Variant attribute values.",
+          "name": "attribute_values_json",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 4000,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Optional schema override.",
+          "name": "config_schema_override_id",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Whether variant is active; defaults to true.",
+          "name": "active",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "boolean"
+        }
+      ],
+      "name": "product_variant"
+    },
+    {
+      "description": "Reusable configuration template.",
+      "fields": [
+        {
+          "description": "Stable identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Owning organisation.",
+          "name": "organisation_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Unique schema code.",
+          "name": "schema_code",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 80,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Schema name.",
+          "name": "name",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 240,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Schema version.",
+          "name": "version",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 40,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Schema lifecycle status; defaults to active.",
+          "name": "lifecycle_status",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 40,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Whether schema is active; defaults to true.",
+          "name": "active",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "boolean"
+        }
+      ],
+      "name": "configuration_schema"
+    },
+    {
+      "description": "Commercially applicable price list.",
+      "fields": [
+        {
+          "description": "Stable identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Owning organisation.",
+          "name": "organisation_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Unique code.",
+          "name": "price_book_code",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 80,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Price book name.",
+          "name": "name",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 240,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Currency.",
+          "name": "currency_code",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 3,
+            "min": "",
+            "min_length": 3,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Resolution priority; defaults to 0.",
+          "name": "priority",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": 0,
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "integer"
+        },
+        {
+          "description": "Start date.",
+          "name": "effective_from",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "date"
+        },
+        {
+          "description": "End date.",
+          "name": "effective_to",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "date"
+        },
+        {
+          "description": "Version.",
+          "name": "version",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 40,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Whether active; defaults to true.",
+          "name": "active",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "boolean"
+        }
+      ],
+      "name": "price_book"
+    },
+    {
+      "description": "Associates a product with a price book and pricing model.",
+      "fields": [
+        {
+          "description": "Stable identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Owning organisation.",
+          "name": "organisation_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Price book.",
+          "name": "price_book_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Product.",
+          "name": "product_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Optional variant.",
+          "name": "variant_id",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Pricing model.",
+          "name": "pricing_model_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Unit price.",
+          "name": "unit_price",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": 0,
+            "min_length": 0,
+            "pattern": "",
+            "precision": 18,
+            "scale": 4,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "decimal"
+        },
+        {
+          "description": "Billing unit.",
+          "name": "billing_unit_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Charge frequency.",
+          "name": "charge_frequency",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 40,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Whether active; defaults to true.",
+          "name": "active",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "boolean"
+        }
+      ],
+      "name": "price_book_entry"
+    },
+    {
+      "description": "Organisation or individual purchasing products.",
+      "fields": [
+        {
+          "description": "Stable identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Owning organisation.",
+          "name": "organisation_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Commercial segment.",
+          "name": "commercial_segment_id",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Legal name.",
+          "name": "legal_name",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 240,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Customer organisation type.",
+          "name": "organisation_type",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 80,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Preferred billing currency.",
+          "name": "billing_currency_code",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 3,
+            "min": "",
+            "min_length": 3,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Customer status; create_customer defaults to active.",
+          "name": "status",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 40,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Whether customer is active; defaults to true.",
+          "name": "active",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "boolean"
+        }
+      ],
+      "name": "customer"
+    },
+    {
+      "description": "Customer or prospective customer working solution.",
+      "fields": [
+        {
+          "description": "Stable identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Owning organisation.",
+          "name": "organisation_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Optional customer.",
+          "name": "customer_id",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Solution currency.",
+          "name": "currency_code",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 3,
+            "min": "",
+            "min_length": 3,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Status; create_solution_configuration defaults to draft.",
+          "name": "configuration_status",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 40,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Configuration version; starts at 1.",
+          "name": "version",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": 1,
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "integer"
+        },
+        {
+          "description": "Creation timestamp.",
+          "name": "created_at",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "datetime"
+        },
+        {
+          "description": "Modification timestamp.",
+          "name": "modified_at",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "datetime"
+        },
+        {
+          "description": "Latest indicative total.",
+          "name": "total_indicative_amount",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": 0,
+            "min_length": 0,
+            "pattern": "",
+            "precision": 18,
+            "scale": 4,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "decimal"
+        }
+      ],
+      "name": "solution_configuration"
+    },
+    {
+      "description": "Deterministic pricing calculation.",
+      "fields": [
+        {
+          "description": "Stable identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Owning organisation.",
+          "name": "organisation_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Solution configuration.",
+          "name": "solution_configuration_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Priced version.",
+          "name": "configuration_version",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": 1,
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "integer"
+        },
+        {
+          "description": "Currency.",
+          "name": "currency_code",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 3,
+            "min": "",
+            "min_length": 3,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Total amount.",
+          "name": "total_amount",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": 0,
+            "min_length": 0,
+            "pattern": "",
+            "precision": 18,
+            "scale": 4,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "decimal"
+        },
+        {
+          "description": "Calculation timestamp.",
+          "name": "calculated_at",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "datetime"
+        },
+        {
+          "description": "Calculation status; calculate_solution_price defaults to valid.",
+          "name": "calculation_status",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 40,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        }
+      ],
+      "name": "pricing_calculation"
+    },
+    {
+      "description": "Formal commercial proposal.",
+      "fields": [
+        {
+          "description": "Stable identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Owning organisation.",
+          "name": "organisation_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Human-readable quote number.",
+          "name": "quote_number",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 80,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Customer.",
+          "name": "customer_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Solution configuration.",
+          "name": "solution_configuration_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Quoted configuration version.",
+          "name": "configuration_version",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": 1,
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "integer"
+        },
+        {
+          "description": "Pricing calculation.",
+          "name": "pricing_calculation_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Currency.",
+          "name": "currency_code",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 3,
+            "min": "",
+            "min_length": 3,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Quote lifecycle status; create_draft_quote defaults to draft.",
+          "name": "quote_status",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 40,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Revision number; starts at 1.",
+          "name": "revision_number",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": 1,
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "integer"
+        },
+        {
+          "description": "Creation timestamp.",
+          "name": "created_at",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "datetime"
+        },
+        {
+          "description": "Issue date.",
+          "name": "issue_date",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "date"
+        },
+        {
+          "description": "Expiry date.",
+          "name": "expiry_date",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "date"
+        },
+        {
+          "description": "Approval status; defaults to not_required.",
+          "name": "approval_status",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 40,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Contract value where determinable.",
+          "name": "contract_value",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": 0,
+            "min_length": 0,
+            "pattern": "",
+            "precision": 18,
+            "scale": 4,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "decimal"
+        }
+      ],
+      "name": "quote"
+    },
+    {
+      "description": "Specific commercial or technical approval request.",
+      "fields": [
+        {
+          "description": "Stable identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Owning organisation.",
+          "name": "organisation_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Quote.",
+          "name": "quote_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Approval policy.",
+          "name": "approval_policy_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Request status; submit_quote_for_approval defaults to pending.",
+          "name": "request_status",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 40,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Request timestamp.",
+          "name": "requested_at",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "datetime"
+        },
+        {
+          "description": "Requester identity.",
+          "name": "requested_by",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 240,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        }
+      ],
+      "name": "approval_request"
+    },
+    {
+      "description": "Customer order created from accepted quote.",
+      "fields": [
+        {
+          "description": "Stable identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Owning organisation.",
+          "name": "organisation_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Human-readable order number.",
+          "name": "order_number",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 80,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Accepted quote.",
+          "name": "accepted_quote_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Customer.",
+          "name": "customer_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Currency.",
+          "name": "currency_code",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 3,
+            "min": "",
+            "min_length": 3,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Order status; create_order_from_accepted_quote defaults to created.",
+          "name": "order_status",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 40,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Quote acceptance timestamp.",
+          "name": "acceptance_timestamp",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "datetime"
+        },
+        {
+          "description": "Fulfilment status; defaults to not_started.",
+          "name": "fulfilment_status",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 40,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        }
+      ],
+      "name": "order"
+    },
+    {
+      "description": "Request to deliver or fulfil an order line.",
+      "fields": [
+        {
+          "description": "Stable identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Owning organisation.",
+          "name": "organisation_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Order.",
+          "name": "order_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Order line.",
+          "name": "order_line_id",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Fulfilment policy.",
+          "name": "fulfilment_policy_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Request status; create_fulfilment_request defaults to open.",
+          "name": "request_status",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 40,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Request timestamp.",
+          "name": "requested_at",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "datetime"
+        }
+      ],
+      "name": "fulfilment_request"
+    }
+  ],
+  "relationships": [
+    {
+      "description": "Optional family hierarchy.",
+      "from": "product_family.parent_family_id",
+      "name": "product_family_parent",
+      "to": "product_family.id"
+    },
+    {
+      "description": "Product belongs to a family.",
+      "from": "product_definition.product_family_id",
+      "name": "product_definition_family",
+      "to": "product_family.id"
+    },
+    {
+      "description": "Product uses a configuration schema.",
+      "from": "product_definition.configuration_schema_id",
+      "name": "product_definition_schema",
+      "to": "configuration_schema.id"
+    },
+    {
+      "description": "Variant belongs to a product; backs the nested `variants` output of get_product.",
+      "from": "product_variant.product_id",
+      "name": "product_variant_product",
+      "to": "product_definition.id"
+    },
+    {
+      "description": "Entry belongs to a price book.",
+      "from": "price_book_entry.price_book_id",
+      "name": "price_book_entry_book",
+      "to": "price_book.id"
+    },
+    {
+      "description": "Entry prices a product.",
+      "from": "price_book_entry.product_id",
+      "name": "price_book_entry_product",
+      "to": "product_definition.id"
+    },
+    {
+      "description": "Optional customer for the working solution.",
+      "from": "solution_configuration.customer_id",
+      "name": "solution_configuration_customer",
+      "to": "customer.id"
+    },
+    {
+      "description": "Calculation belongs to a solution version.",
+      "from": "pricing_calculation.solution_configuration_id",
+      "name": "pricing_calculation_solution",
+      "to": "solution_configuration.id"
+    },
+    {
+      "description": "Quote belongs to a customer.",
+      "from": "quote.customer_id",
+      "name": "quote_customer",
+      "to": "customer.id"
+    },
+    {
+      "description": "Quote snapshots a solution version.",
+      "from": "quote.solution_configuration_id",
+      "name": "quote_solution",
+      "to": "solution_configuration.id"
+    },
+    {
+      "description": "Quote references a pricing calculation.",
+      "from": "quote.pricing_calculation_id",
+      "name": "quote_pricing",
+      "to": "pricing_calculation.id"
+    },
+    {
+      "description": "Approval request references a quote.",
+      "from": "approval_request.quote_id",
+      "name": "approval_request_quote",
+      "to": "quote.id"
+    },
+    {
+      "description": "Order created from an accepted quote.",
+      "from": "order.accepted_quote_id",
+      "name": "order_quote",
+      "to": "quote.id"
+    },
+    {
+      "description": "Order belongs to a customer.",
+      "from": "order.customer_id",
+      "name": "order_customer",
+      "to": "customer.id"
+    },
+    {
+      "description": "Fulfilment request belongs to an order.",
+      "from": "fulfilment_request.order_id",
+      "name": "fulfilment_request_order",
+      "to": "order.id"
+    }
+  ],
+  "summary": "Generic CPQ System of Record, scope unchanged. Bounded additive repair for endpoint batch 1: get_product, get_product_family, list_product_families and search_products now resolve through explicit projection field contracts with 1:1 output mappings and a consistent items/limit/offset/total envelope. Existing records, UUID fields, actions, relationships, approvals and write flows are fully preserved."
+}

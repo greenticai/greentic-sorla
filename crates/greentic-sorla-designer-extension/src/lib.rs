@@ -1022,7 +1022,16 @@ pub fn generate_prompt_answers(input: serde_json::Value) -> serde_json::Value {
                 "diagnostics": []
             })
         }
-        Err(err) => prompt_error("sorla.prompt.answers", err),
+        Err(err) => {
+            let mut error = prompt_error("sorla.prompt.answers", err);
+            error["status"] = serde_json::json!("error");
+            error["design_plan"] = serde_json::to_value(&request.session.draft_model)
+                .unwrap_or(serde_json::Value::Null);
+            error["session"] =
+                serde_json::to_value(&request.session).unwrap_or(serde_json::Value::Null);
+            error["previous_design_preserved"] = serde_json::json!(true);
+            error
+        }
     }
 }
 
@@ -1927,11 +1936,13 @@ records:
         let generated = generate_prompt_answers(serde_json::json!({
             "session": turn["session"].clone()
         }));
-        assert_eq!(generated["status"], "valid");
-        assert_eq!(
-            generated["answers_json"]["records"]["items"][0]["name"],
-            "landlord"
-        );
+        assert_eq!(generated["status"], "error");
+        assert!(generated["answers_json"].is_null());
+        assert_eq!(generated["session"], turn["session"]);
+        assert_eq!(generated["design_plan"], turn["session"]["draft_model"]);
+        assert_eq!(generated["previous_design_preserved"], true);
+        assert_eq!(generated["diagnostics"][0]["code"], "sorla.prompt.answers");
+        assert!(generated["questions"].as_array().unwrap().is_empty());
 
         let rendered = serde_json::to_string(&generated).unwrap();
         assert!(!rendered.contains("secret"));

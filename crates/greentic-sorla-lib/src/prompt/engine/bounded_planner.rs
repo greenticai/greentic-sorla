@@ -127,7 +127,7 @@ pub(super) fn generate_answers<Llm: LlmCapability>(
     let mut current = draft.clone();
     let mut validation_error = String::new();
     for attempt in 0..=MAX_ANSWER_REPAIRS + 1 {
-        match generate_staged_answers_from_draft(&current) {
+        match reviewed_answers_base(&current) {
             Ok(staged) => {
                 return complete_staged_endpoint_contracts(
                     llm,

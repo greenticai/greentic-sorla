@@ -38,6 +38,8 @@ pub struct DraftRecord {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct DraftField {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default: Option<serde_json::Value>,
     pub name: String,
     pub type_name: String,
     pub required: bool,
@@ -54,6 +56,8 @@ impl<'de> Deserialize<'de> for DraftField {
     {
         #[derive(Deserialize)]
         struct RawDraftField {
+            #[serde(default)]
+            default: Option<serde_json::Value>,
             #[serde(default = "default_field_name")]
             name: String,
             #[serde(default)]
@@ -72,6 +76,7 @@ impl<'de> Deserialize<'de> for DraftField {
 
         let raw = RawDraftField::deserialize(deserializer)?;
         Ok(Self {
+            default: raw.default,
             name: raw.name,
             type_name: raw
                 .type_name
@@ -109,6 +114,8 @@ pub struct DraftAction {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DraftEvent {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub record: Option<String>,
     #[serde(default = "default_event_name")]
     pub name: String,
     #[serde(default)]
@@ -117,6 +124,10 @@ pub struct DraftEvent {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DraftProjection {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub record: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_event: Option<String>,
     #[serde(default = "default_projection_name")]
     pub name: String,
     #[serde(default)]
@@ -276,6 +287,7 @@ mod tests {
                 name: "supplier".to_string(),
                 description: Some("Approved maintenance supplier.".to_string()),
                 fields: vec![DraftField {
+                    default: None,
                     name: "name".to_string(),
                     type_name: "string".to_string(),
                     required: true,
