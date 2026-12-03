@@ -1,5 +1,6 @@
 pub mod answers_v2;
 pub mod draft;
+mod endpoint_contract;
 pub mod engine;
 pub mod llm;
 pub mod questions;
