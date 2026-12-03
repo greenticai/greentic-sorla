@@ -35,3 +35,23 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Verify publishable packages
         run: bash ci/local_check.sh
+
+  native-operation-contracts:
+    name: Native operation contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: greentic-sorla
+      - uses: actions/checkout@v4
+        with:
+          repository: greenticai/greentic-sorx
+          # Companion runtime adds the versioned operation contract executor.
+          ref: e5baf8159aaac5db1d8fcb2290c91588c4b36a23
+          path: greentic-sorx
+      - uses: dtolnay/rust-toolchain@1.95.0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: greentic-sorla/tests/runtime-return-mappings
+      - name: Execute compiled generic and catalogue contracts
+        run: cargo test --manifest-path greentic-sorla/tests/runtime-return-mappings/Cargo.toml

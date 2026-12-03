@@ -489,10 +489,10 @@ fn record_definition_regressions(answers: &Value, draft: &Value) -> Vec<String> 
                     changed = true;
                 }
             }
-            if let Some(default) = field.get("default").filter(|v| !v.is_null()) {
-                if current.get("default") != Some(default) {
-                    changed = true;
-                }
+            if let Some(default) = field.get("default").filter(|v| !v.is_null())
+                && current.get("default") != Some(default)
+            {
+                changed = true;
             }
             if field.pointer("/rules/unique").and_then(Value::as_bool) == Some(true)
                 && current.pointer("/rules/unique").and_then(Value::as_bool) != Some(true)

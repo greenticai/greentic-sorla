@@ -334,16 +334,14 @@ fn validate_values(
             .as_str()
             .filter(|_| literal.is_none())
             .and_then(|s| s.strip_prefix("$input."))
+            && f.get("required").and_then(Value::as_bool) == Some(true)
+            && inputs
+                .iter()
+                .any(|input| input.name == name && input.nullable == Some(true))
         {
-            if f.get("required").and_then(Value::as_bool) == Some(true)
-                && inputs
-                    .iter()
-                    .any(|input| input.name == name && input.nullable == Some(true))
-            {
-                return Err(format!(
-                    "operation.{name}: a non-null record field cannot depend on a nullable input"
-                ));
-            }
+            return Err(format!(
+                "operation.{name}: a non-null record field cannot depend on a nullable input"
+            ));
         }
         if let Some(source) = if literal.is_none() {
             expression_type(value, inputs, parent)?
@@ -398,15 +396,15 @@ fn validate_values(
                 .get("enum_values")
                 .and_then(Value::as_array)
                 .filter(|v| !v.is_empty())
+                && !value.is_null()
+                && !enumeration.contains(value)
             {
-                if !value.is_null() && !enumeration.contains(value) {
-                    return Err(format!(
-                        "operation.{name}: literal is not a declared enum value"
-                    ));
-                }
+                return Err(format!(
+                    "operation.{name}: literal is not a declared enum value"
+                ));
             }
-            if !valid
-                && !(value.is_null() && f.get("required").and_then(Value::as_bool) != Some(true))
+            if !(valid
+                || value.is_null() && f.get("required").and_then(Value::as_bool) != Some(true))
             {
                 return Err(format!(
                     "operation.{name}: literal does not match record type `{target}`"
@@ -505,12 +503,12 @@ pub fn compile_operation_endpoint(endpoint: &Value, records: &Value) -> Result<V
     // A missing optional input must not turn a unique predicate into null.
     if contract.kind != OperationKind::Query {
         for value in contract.filter.values() {
-            if let Some(name) = value.as_str().and_then(|s| s.strip_prefix("$input.")) {
-                if !contract.inputs.iter().any(|i| i.name == name && i.required) {
-                    return Err(format!(
-                        "operation.where: lookup input `{name}` must be required"
-                    ));
-                }
+            if let Some(name) = value.as_str().and_then(|s| s.strip_prefix("$input."))
+                && !contract.inputs.iter().any(|i| i.name == name && i.required)
+            {
+                return Err(format!(
+                    "operation.where: lookup input `{name}` must be required"
+                ));
             }
         }
     }
@@ -674,8 +672,7 @@ pub fn compile_operation_endpoint(endpoint: &Value, records: &Value) -> Result<V
             .get(key)
             .and_then(Value::as_array)
             .filter(|v| !v.is_empty())
-        {
-            if declared.len() != expected.len()
+            && (declared.len() != expected.len()
                 || declared.iter().any(|d| {
                     !expected.iter().any(|e| {
                         e["name"] == d["name"]
@@ -684,12 +681,11 @@ pub fn compile_operation_endpoint(endpoint: &Value, records: &Value) -> Result<V
                                 || e["required"].as_bool().unwrap_or(false)
                                     == d["required"].as_bool().unwrap_or(false))
                     })
-                })
-            {
-                return Err(format!(
-                    "operation.{key}: declared schema disagrees with the authoritative record operation"
-                ));
-            }
+                }))
+        {
+            return Err(format!(
+                "operation.{key}: declared schema disagrees with the authoritative record operation"
+            ));
         }
     }
     let mut input_properties = Map::new();

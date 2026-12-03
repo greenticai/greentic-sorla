@@ -12,13 +12,13 @@ Runtime changes enforce cardinality before updates, record CRUD authorization fo
 
 ## Verification and evidence
 
-The supplied draft remains unchanged: 14 records, 128 fields and 36 actions. A recorded structured model response supplies declarative contracts for its six catalogue endpoints. The actual authoring engine, validator, YAML serializer, IR compiler, gateway generator and native SoRx runtime execute those contracts. Two supplementary contracts test update_product_family and publish_product_version, which are absent from the supplied draft.
+The supplied draft remains unchanged: 14 records, 128 fields and 36 actions. A recorded structured model response supplies declarative contracts for its six catalogue endpoints. The full answers generation/repair path, validator, YAML serializer, IR compiler, gateway generator and native SoRx runtime execute those contracts. A separate real authoring-engine regression runs the six catalogue contracts through bounded batches using explicit reviewed event/projection bindings and a six-action scope, retaining all 14 records. It does not claim the other 30 business actions were implemented. Two supplementary contracts test update_product_family and publish_product_version, which are absent from the supplied draft.
 
 Runtime assertions cover all eight catalogue operations: create_product_family, get_product_family, list_product_families, update_product_family, create_product_definition, get_product, search_products and publish_product_version. They verify returned identities, actual persisted updates, null parent fields, string versions, active related variants, selected fields, scoped pagination, empty results and missing-record errors. Separate renamed record/field catalogs exercise the same compiler, including output aliases, without endpoint-name conventions. Runtime policy tests also verify denied CRUD access and ambiguous updates leave records unchanged.
 
 The captured answers, YAML and gateway in the adjacent evidence directory contain the original six compiled endpoints. runtime-results.json captures the eight-operation runtime scenario. Source fixtures live in tests/fixtures/cpq_logical_design.json, cpq_catalogue_contract_response.json and cpq_supplemental_operation_contracts.json. The cross-repository runtime harness is tests/runtime-return-mappings.
 
-Verification passed: 25 Designer extension tests, 161 authoring library tests, 87 pack tests, 173 core runtime tests, and both cross-repository harness targets (16 and 17 tests, including shared boundary regressions). Formatting and patch whitespace checks passed.
+Verification passed: 25 Designer extension tests, 176 authoring library tests, 87 pack tests, 252 core runtime tests, and both cross-repository harness targets (16 and 17 tests, including shared boundary regressions). Strict all-target/all-feature workspace Clippy, formatting and patch whitespace checks passed. The release WASM built for wasm32-wasip2 and passed wasm-tools validation. Cross-repository runtime tests are also enforced by a pinned CI job.
 
 ## Scope and deployment
 

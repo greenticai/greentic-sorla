@@ -1200,8 +1200,8 @@ pub fn generate_agent_endpoint_action_catalog_from_ir(
                     package: ir.package.name.clone(),
                     contract_hash: contract_hash.clone(),
                 },
-                input_schema: endpoint_input_schema_value(&endpoint),
-                output_schema: endpoint_output_schema_value(&endpoint),
+                input_schema: endpoint_input_schema_value(endpoint),
+                output_schema: endpoint_output_schema_value(endpoint),
                 risk: agent_endpoint_risk_label(&endpoint.risk).to_string(),
                 approval: agent_endpoint_approval_label(&endpoint.approval).to_string(),
                 side_effects: endpoint.side_effects.clone(),
@@ -1278,8 +1278,8 @@ fn designer_node_type_for_endpoint(
             },
             "additionalProperties": false
         }),
-        input_schema: endpoint_input_schema_value(&endpoint),
-        output_schema: endpoint_output_schema_value(&endpoint),
+        input_schema: endpoint_input_schema_value(endpoint),
+        output_schema: endpoint_output_schema_value(endpoint),
         ui: DesignerNodeUi {
             fields: endpoint
                 .inputs
@@ -5178,8 +5178,8 @@ pub fn agent_gateway_handoff_manifest(ir: &CanonicalIr) -> AgentGatewayHandoffMa
                 risk: agent_endpoint_risk_label(&endpoint.risk).to_string(),
                 approval: agent_endpoint_approval_label(&endpoint.approval).to_string(),
                 authorization: endpoint.authorization.clone(),
-                input_schema: endpoint_input_schema_value(&endpoint),
-                output_schema: endpoint_output_schema_value(&endpoint),
+                input_schema: endpoint_input_schema_value(endpoint),
+                output_schema: endpoint_output_schema_value(endpoint),
                 inputs: endpoint
                     .inputs
                     .iter()
@@ -6694,7 +6694,7 @@ fn arazzo_yaml(ir: &CanonicalIr) -> String {
                 "workflowId": endpoint.id,
                 "summary": endpoint.title,
                 "description": endpoint.intent,
-                "inputs": endpoint_input_schema_value(&endpoint),
+                "inputs": endpoint_input_schema_value(endpoint),
                 "steps": [
                     {
                         "stepId": format!("request_{}", endpoint.id),
@@ -6735,9 +6735,9 @@ fn mcp_tools_json(ir: &CanonicalIr) -> String {
                 "operation_id": endpoint.id,
                 "title": endpoint.title,
                 "description": endpoint.intent,
-                "input_schema": endpoint_input_schema_value(&endpoint),
-                "output_schema": endpoint_output_schema_value(&endpoint),
-                "inputSchema": endpoint_input_schema_value(&endpoint),
+                "input_schema": endpoint_input_schema_value(endpoint),
+                "output_schema": endpoint_output_schema_value(endpoint),
+                "inputSchema": endpoint_input_schema_value(endpoint),
                 "annotations": {
                     "risk": agent_endpoint_risk_label(&endpoint.risk),
                     "approval": agent_endpoint_approval_label(&endpoint.approval),
@@ -6881,20 +6881,19 @@ pub fn agent_endpoint_contract_warnings(ir: &CanonicalIr) -> Vec<AgentEndpointCo
             .execution
             .as_ref()
             .is_some_and(|e| e.get("operation_contract").is_some())
-        {
-            if let Err(error) = operation_contract::compile_operation_endpoint(
+            && let Err(error) = operation_contract::compile_operation_endpoint(
                 &serde_json::to_value(endpoint).expect("endpoint JSON"),
                 &serde_json::to_value(&ir.records).expect("record JSON"),
-            ) {
-                warnings.push(AgentEndpointContractWarning {
-                    endpoint_id: endpoint.id.clone(),
-                    code: "sorla.agent_endpoint.operation_contract".to_string(),
-                    message: format!(
-                        "typed operation `{}` failed canonical compilation: {error}",
-                        endpoint.id
-                    ),
-                });
-            }
+            )
+        {
+            warnings.push(AgentEndpointContractWarning {
+                endpoint_id: endpoint.id.clone(),
+                code: "sorla.agent_endpoint.operation_contract".to_string(),
+                message: format!(
+                    "typed operation `{}` failed canonical compilation: {error}",
+                    endpoint.id
+                ),
+            });
         }
         let command = sorx_runtime_command_spec(endpoint, ir);
         let operation = sorx_runtime_operation(endpoint, command.as_ref());
@@ -6916,7 +6915,7 @@ pub fn agent_endpoint_contract_warnings(ir: &CanonicalIr) -> Vec<AgentEndpointCo
                     endpoint.id,
                     command.as_ref().and_then(|command| command.get("action")).unwrap_or(&serde_json::Value::Null),
                     command.as_ref().and_then(|command| command.get("kind")).unwrap_or(&serde_json::Value::Null),
-                    endpoint_output_schema_value(&endpoint),
+                    endpoint_output_schema_value(endpoint),
                     command.as_ref().and_then(|command| command.get("return")).unwrap_or(&serde_json::Value::Null),
                     endpoint.outputs.iter().filter(|output| command.as_ref().and_then(|command| command.get("return")).and_then(|returns| returns.get(&output.name)).is_none_or(serde_json::Value::is_null)).map(|output| output.name.as_str()).collect::<Vec<_>>().join(", ")
                 ),
