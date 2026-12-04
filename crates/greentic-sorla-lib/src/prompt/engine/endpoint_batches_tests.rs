@@ -407,6 +407,23 @@ fn a_small_plan_uses_the_same_capability_question_path_as_a_large_batch() {
     assert_eq!(result.session.phase, PromptPhase::AskingTargetedQuestions);
     assert!(result.answers_document.is_none());
     assert!(!result.next_questions.is_empty());
+    for phase in [
+        PromptPhase::ReviewingDomainModel,
+        PromptPhase::AskingQuestions,
+    ] {
+        let mut continued = session.clone();
+        continued.phase = phase;
+        let result = engine
+            .next_turn(PromptTurnInput {
+                session: continued,
+                user_message: "generate answers".into(),
+            })
+            .unwrap();
+        assert_eq!(result.session.phase, PromptPhase::AskingTargetedQuestions);
+        assert_eq!(result.session.draft_model, session.draft_model);
+        assert!(result.answers_document.is_none());
+        assert!(!result.next_questions.is_empty());
+    }
 }
 
 #[test]
@@ -454,4 +471,16 @@ fn repair_cannot_weaken_field_types_required_inputs_or_sensitive_markers() {
         );
     }
     repair::preserve_interface(&original, &original).unwrap();
+}
+
+#[test]
+fn a_repair_preserves_proven_nullability_without_depending_on_union_order() {
+    let before = serde_json::json!({"inputs":[{"name":"value","type":"string"}],
+        "execution":{"input_schema":{"properties":{"value":{"type":["string","null"]}}}}});
+    let mut after = before.clone();
+    after["execution"]["input_schema"]["properties"]["value"]["type"] =
+        serde_json::json!(["null", "string"]);
+    repair::preserve_interface(&before, &after).unwrap();
+    after["execution"]["input_schema"]["properties"]["value"]["type"] = serde_json::json!("string");
+    assert!(repair::preserve_interface(&before, &after).is_err());
 }

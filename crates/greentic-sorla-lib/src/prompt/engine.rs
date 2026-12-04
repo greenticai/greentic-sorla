@@ -236,15 +236,7 @@ where
             PromptPhase::AskingTargetedQuestions | PromptPhase::AskingQuestions => {
                 if should_generate_now(&input.user_message) {
                     session.phase = PromptPhase::GeneratingAnswers;
-                    let answers = self.generate_answers(session.clone())?;
-                    session.phase = PromptPhase::Completed;
-                    return Ok(PromptTurnOutput {
-                        session,
-                        assistant_message: "Generated answers.json.".to_string(),
-                        next_questions: Vec::new(),
-                        design_plan: None,
-                        answers_document: Some(answers),
-                    });
+                    return generate_prompt_turn(self, session);
                 }
 
                 let Some(question) = next_questions_for_session(&session).into_iter().next() else {
@@ -310,15 +302,7 @@ where
             | PromptPhase::ReadyToGenerateAnswers
             | PromptPhase::GeneratingAnswers => {
                 session.phase = PromptPhase::GeneratingAnswers;
-                let answers = self.generate_answers(session.clone())?;
-                session.phase = PromptPhase::Completed;
-                Ok(PromptTurnOutput {
-                    session,
-                    assistant_message: "Generated answers.json.".to_string(),
-                    next_questions: Vec::new(),
-                    design_plan: None,
-                    answers_document: Some(answers),
-                })
+                generate_prompt_turn(self, session)
             }
             PromptPhase::Completed => Ok(PromptTurnOutput {
                 session,
@@ -474,6 +458,27 @@ where
                     )
                 })
             }
+        }
+    }
+}
+
+fn generate_prompt_turn(
+    engine: &impl PromptAuthoringEngine,
+    mut session: PromptSessionState,
+) -> Result<PromptTurnOutput, SorlaError> {
+    match engine.generate_answers(session.clone()) {
+        Ok(answers) => {
+            session.phase = PromptPhase::Completed;
+            Ok(PromptTurnOutput {
+                session,
+                assistant_message: "Generated answers.json.".into(),
+                next_questions: Vec::new(),
+                design_plan: None,
+                answers_document: Some(answers),
+            })
+        }
+        Err(error) => {
+            super::generation_requirements::generation_clarification(session, &error).ok_or(error)
         }
     }
 }

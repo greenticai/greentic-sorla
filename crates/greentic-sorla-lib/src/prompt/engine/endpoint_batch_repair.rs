@@ -72,11 +72,28 @@ impl<Llm: LlmCapability> BatchGenerator<'_, Llm> {
                     .ok_or("Missing endpoint id")?
                     .to_string();
                 let canonical = canonical_endpoint(self.staged, &item);
-                let result = previous
-                    .get(&id)
-                    .map(|before| preserve_interface(before, &canonical))
-                    .unwrap_or(Ok(()))
-                    .and_then(|()| validate_subset(self.staged, vec![item]));
+                let result = if canonical.get("operation_compile_error").is_some()
+                    || canonical.get("operation_json").is_some()
+                {
+                    // An invalid operation is rejected on its primary error;
+                    // interface preservation gates every executable repair.
+                    validate_subset(self.staged, vec![item])
+                } else {
+                    previous
+                        .get(&id)
+                        .map(|before| {
+                            preserve_interface(before, &canonical)?;
+                            preserve_operation_projection(
+                                before,
+                                &canonical,
+                                self.staged
+                                    .pointer("/records/items")
+                                    .unwrap_or(&Value::Null),
+                            )
+                        })
+                        .unwrap_or(Ok(()))
+                        .and_then(|()| validate_subset(self.staged, vec![item]))
+                };
                 match result {
                     Ok(candidate) => {
                         accepted
@@ -134,6 +151,28 @@ pub(super) fn preserve_interface(before: &Value, after: &Value) -> Result<(), St
                 .ok_or_else(|| format!("repair.{kind}: must preserve field `{name}`; do not replace the operation with simpler behavior"))?;
             if field.get("type").is_some() && field["type"] != replacement["type"] {
                 return Err(format!("repair.{kind}: must preserve the type of `{name}`"));
+            }
+            let schema_key = if kind == "inputs" {
+                "input_schema"
+            } else {
+                "result_schema"
+            };
+            let schema_type = |endpoint: &Value| {
+                endpoint
+                    .pointer(&format!("/execution/{schema_key}/properties/{name}/type"))
+                    .map(|kind| match kind {
+                        Value::Array(kinds) => {
+                            kinds.iter().map(Value::to_string).collect::<BTreeSet<_>>()
+                        }
+                        kind => BTreeSet::from([kind.to_string()]),
+                    })
+            };
+            if let Some(original) = schema_type(before)
+                && schema_type(after) != Some(original)
+            {
+                return Err(format!(
+                    "repair.{kind}: must preserve schema type and nullability of `{name}`"
+                ));
             }
             if kind == "inputs" {
                 for property in ["required", "sensitive"] {
@@ -215,3 +254,198 @@ pub(super) fn preserve_authorization(before: &Value, after: &Value) -> Result<()
     }
     Ok(())
 }
+
+/// A typed operation declares outputs through select/aliases even when the
+/// model leaves endpoint.outputs empty for compiler derivation. Preserve those
+/// grounded mappings too; an invalid unrelated value must not erase them.
+fn preserve_operation_projection(
+    before: &Value,
+    after: &Value,
+    records: &Value,
+) -> Result<(), String> {
+    use greentic_sorla_pack::operation_contract::OperationContract;
+    fn contract(value: &Value) -> Option<OperationContract> {
+        serde_json::from_value(
+            value
+                .get("operation")
+                .or_else(|| value.pointer("/execution/operation_contract"))?
+                .clone(),
+        )
+        .ok()
+    }
+    let Some(original) = contract(before) else {
+        return Ok(());
+    };
+    let replacement =
+        contract(after).ok_or("repair.operation: preserve the authoritative typed contract")?;
+    for input in &original.inputs {
+        let next = replacement
+            .inputs
+            .iter()
+            .find(|next| next.name == input.name)
+            .ok_or_else(|| format!("repair.operation.inputs: preserve input `{}`", input.name))?;
+        if (input.required && !next.required) || (input.sensitive && !next.sensitive) {
+            return Err(format!(
+                "repair.operation.inputs: preserve required/sensitive constraints for `{}`",
+                input.name
+            ));
+        }
+    }
+    let mut references = original
+        .inputs
+        .iter()
+        .map(|i| format!("$input.{}", i.name))
+        .collect::<BTreeSet<_>>();
+    preserve_predicates(
+        &original.record,
+        &original.filter,
+        &replacement.filter,
+        &references,
+        records,
+    )?;
+    if let Some(fields) = records
+        .as_array()
+        .and_then(|rs| rs.iter().find(|r| r["name"] == original.record))
+        .and_then(|r| r["fields"].as_array())
+    {
+        references.extend(
+            fields
+                .iter()
+                .filter_map(|f| f["name"].as_str())
+                .map(|name| format!("$record.{name}")),
+        );
+    }
+    preserve_projection(
+        &original.record,
+        &original.select,
+        &original.aliases,
+        &replacement.select,
+        &replacement.aliases,
+        records,
+    )?;
+    for related in &original.related {
+        if records
+            .as_array()
+            .is_some_and(|records| records.iter().any(|r| r["name"] == related.record))
+        {
+            let next = replacement
+                .related
+                .iter()
+                .find(|next| next.name == related.name)
+                .ok_or_else(|| {
+                    format!(
+                        "repair.operation.related: preserve collection `{}`",
+                        related.name
+                    )
+                })?;
+            if next.record != related.record || next.collection != related.collection {
+                return Err(format!(
+                    "repair.operation.related: preserve backing for `{}`",
+                    related.name
+                ));
+            }
+            preserve_predicates(
+                &related.record,
+                &related.filter,
+                &next.filter,
+                &references,
+                records,
+            )?;
+            preserve_projection(
+                &related.record,
+                &related.select,
+                &related.aliases,
+                &next.select,
+                &next.aliases,
+                records,
+            )?;
+        }
+    }
+    Ok(())
+}
+
+fn preserve_projection(
+    record: &str,
+    selected: &[String],
+    aliases: &BTreeMap<String, String>,
+    next_selected: &[String],
+    next_aliases: &BTreeMap<String, String>,
+    records: &Value,
+) -> Result<(), String> {
+    let Some(fields) = records
+        .as_array()
+        .and_then(|records| records.iter().find(|r| r["name"] == record))
+        .and_then(|record| record["fields"].as_array())
+    else {
+        return Ok(());
+    };
+    let project = |selection: &[String], aliases: &BTreeMap<String, String>| {
+        let mut result = BTreeMap::new();
+        for field in fields
+            .iter()
+            .filter_map(|f| f["name"].as_str())
+            .filter(|field| selection.is_empty() || selection.iter().any(|name| name == field))
+        {
+            let renamed = aliases
+                .iter()
+                .filter(|(_, source)| source.as_str() == field)
+                .collect::<Vec<_>>();
+            if renamed.is_empty() {
+                result.insert(field.to_string(), field.to_string());
+            } else {
+                for (name, _) in renamed {
+                    result.insert(name.clone(), field.to_string());
+                }
+            }
+        }
+        result
+    };
+    let original = project(selected, aliases);
+    let replacement = project(next_selected, next_aliases);
+    for (output, source) in original {
+        if replacement.get(&output) != Some(&source) {
+            return Err(format!(
+                "repair.operation.select: preserve `{output}` from `{record}.{source}`"
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn preserve_predicates(
+    record: &str,
+    before: &serde_json::Map<String, Value>,
+    after: &serde_json::Map<String, Value>,
+    references: &BTreeSet<String>,
+    records: &Value,
+) -> Result<(), String> {
+    let Some(fields) = records
+        .as_array()
+        .and_then(|rs| rs.iter().find(|r| r["name"] == record))
+        .and_then(|r| r["fields"].as_array())
+    else {
+        return Ok(());
+    };
+    for (name, value) in before
+        .iter()
+        .filter(|(name, _)| fields.iter().any(|f| f["name"] == name.as_str()))
+    {
+        let next = after.get(name).ok_or_else(|| {
+            format!("repair.operation.where: preserve predicate `{record}.{name}`")
+        })?;
+        if value
+            .as_str()
+            .is_some_and(|expression| references.contains(expression))
+            && next != value
+        {
+            return Err(format!(
+                "repair.operation.where: preserve the input or parent-record binding of `{record}.{name}`"
+            ));
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+#[path = "endpoint_batch_projection_tests.rs"]
+mod projection_tests;
