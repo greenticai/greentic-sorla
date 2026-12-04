@@ -38,6 +38,7 @@ struct BatchLlm {
     requests: RefCell<Vec<LlmRequest>>,
     truncate_first: bool,
     fail_id: Option<String>,
+    invalid_first_id: Option<String>,
 }
 
 impl LlmCapability for BatchLlm {
@@ -67,7 +68,13 @@ impl LlmCapability for BatchLlm {
         let items = ids
             .iter()
             .filter(|id| Some(id.as_str().unwrap()) != self.fail_id.as_deref())
-            .map(|id| self.good[id.as_str().unwrap()].clone())
+            .map(|id| {
+                let mut item = self.good[id.as_str().unwrap()].clone();
+                if is_first && self.invalid_first_id.as_deref() == id.as_str() {
+                    item["examples"] = serde_json::json!([]);
+                }
+                item
+            })
             .collect::<Vec<_>>();
         Ok(LlmResponse {content:serde_json::json!({"agent_endpoints":{"enabled":true,"items":items},"records":{"items":[]}}).to_string(),usage:None})
     }
@@ -84,6 +91,7 @@ fn mock(good: &Value, truncate_first: bool, fail_id: Option<&str>) -> BatchLlm {
         requests: RefCell::new(vec![]),
         truncate_first,
         fail_id: fail_id.map(str::to_string),
+        invalid_first_id: None,
     }
 }
 
@@ -288,4 +296,139 @@ fn structured_role_schema_accepts_constraints_and_rejects_empty_objects() {
             "invalid role constraint accepted: {value}"
         );
     }
+}
+
+#[test]
+fn repair_requests_only_the_rejected_endpoint_and_keeps_accepted_contracts() {
+    let good = fixture();
+    let mut staged = good.clone();
+    for item in staged["agent_endpoints"]["items"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .take(4)
+    {
+        item["examples"] = serde_json::json!([]);
+    }
+    let expected = inferred(&staged);
+    let mut llm = mock(&good, false, None);
+    llm.invalid_first_id = Some("endpoint_1".into());
+    let result = complete(
+        &llm,
+        &config(),
+        "Reviewed model",
+        &[],
+        staged,
+        None,
+        &expected,
+    )
+    .unwrap();
+    assert_eq!(
+        result["agent_endpoints"]["items"],
+        good["agent_endpoints"]["items"]
+    );
+    let requests = llm.requests.borrow();
+    assert_eq!(requests.len(), 2);
+    let retry: Value = serde_json::from_str(&requests[1].messages[1].content).unwrap();
+    assert_eq!(
+        retry["required_endpoint_ids"],
+        serde_json::json!(["endpoint_1"])
+    );
+    assert_eq!(
+        retry["previous_candidates"]["endpoint_1"]["outputs"],
+        good["agent_endpoints"]["items"][1]["outputs"]
+    );
+}
+
+#[test]
+fn a_validation_contract_cannot_be_repaired_into_a_lookup() {
+    let before = serde_json::json!({"inputs":[{"name":"value","type":"string"}],
+        "outputs":[{"name":"valid","type":"boolean"},{"name":"messages","type":"array"}],
+        "execution":{"capability":"rule_evaluator"}});
+    let lookup = serde_json::json!({"inputs":[{"name":"record_id","type":"uuid"}],
+        "outputs":[{"name":"id","type":"uuid"}],"execution":{"kind":"record_query"}});
+    assert!(repair::preserve_interface(&before, &lookup).is_err());
+    let mut disguised = before.clone();
+    disguised["execution"] = lookup["execution"].clone();
+    assert!(
+        repair::preserve_interface(&before, &disguised)
+            .unwrap_err()
+            .contains("capability")
+    );
+}
+
+#[test]
+fn completion_cannot_remove_existing_authorization() {
+    let before = serde_json::json!({"authorization":{"roles":{"all_of":["reviewer"]},"policies":["tenant_scope"]}});
+    let unrestricted = serde_json::json!({"authorization":{"roles":null,"policies":[]}});
+    assert!(repair::preserve_authorization(&before, &unrestricted).is_err());
+    repair::preserve_authorization(&before, &before).unwrap();
+}
+
+#[test]
+fn a_small_plan_uses_the_same_capability_question_path_as_a_large_batch() {
+    struct MissingEvaluator;
+    impl LlmCapability for MissingEvaluator {
+        fn complete(&self, request: LlmRequest) -> Result<LlmResponse, String> {
+            let batch: Value = serde_json::from_str(&request.messages[1].content).unwrap();
+            let requirements=batch["required_endpoint_ids"].as_array().unwrap().iter().map(|id|
+                serde_json::json!({"endpoint_id":id,"category":"evaluation","capability":"policy_evaluator",
+                    "reason":"This operation requires a configured evaluator."})
+            ).collect::<Vec<_>>();
+            Ok(LlmResponse {
+                content: serde_json::json!({"agent_endpoints":{"enabled":true,"items":[]},
+                "capability_requirements":requirements})
+                .to_string(),
+                usage: None,
+            })
+        }
+    }
+    let engine = DefaultPromptAuthoringEngine::new(MissingEvaluator);
+    let mut session = engine
+        .start_session(PromptSessionConfig {
+            locale: None,
+            schema_version: None,
+            package_name_hint: None,
+            package_version_hint: None,
+            llm: config(),
+        })
+        .unwrap();
+    session.business_prompt = Some("Inspect an item against a policy".into());
+    session.draft_model=Some(serde_json::from_value(serde_json::json!({"summary":"Inspect inventory",
+        "records":[{"name":"item","fields":[{"name":"id","type_name":"uuid","required":true}]}],
+        "actions":[{"name":"inspect_item","description":"Evaluate a policy for the supplied item."}]})).unwrap());
+    let error = engine.generate_answers(session.clone()).unwrap_err();
+    let result = super::super::super::generation_requirements::generation_clarification(
+        session.clone(),
+        &error,
+    )
+    .unwrap();
+    assert_eq!(result.session.draft_model, session.draft_model);
+    assert_eq!(result.session.phase, PromptPhase::AskingTargetedQuestions);
+    assert!(result.answers_document.is_none());
+    assert!(!result.next_questions.is_empty());
+}
+
+#[test]
+fn batch_context_keeps_security_and_namespace_without_unrelated_execution_payloads() {
+    let staged = fixture();
+    let before = staged.clone();
+    let context = context("Reviewed plan", &[], &staged, None);
+    assert_eq!(context["reviewed_answers"]["records"], staged["records"]);
+    assert_eq!(context["reviewed_answers"]["actions"], staged["actions"]);
+    let catalog = context["reviewed_answers"]["agent_endpoints"]["items"]
+        .as_array()
+        .unwrap();
+    assert_eq!(catalog.len(), 9);
+    for (summary, original) in catalog
+        .iter()
+        .zip(staged["agent_endpoints"]["items"].as_array().unwrap())
+    {
+        for key in ["id", "backing", "authorization"] {
+            assert_eq!(summary[key], original[key]);
+        }
+        assert!(summary.get("execution").is_none());
+        assert!(summary.get("examples").is_none());
+    }
+    assert_eq!(staged, before);
 }
