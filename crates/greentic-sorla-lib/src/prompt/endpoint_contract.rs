@@ -620,6 +620,14 @@ pub(super) fn generated_endpoint_errors(answers: &Value) -> Vec<String> {
             }
         }
 
+        // A rejected authoritative operation has not produced a result schema
+        // or executable returns yet. Report its cause, rather than asking the
+        // model to repair derivative mappings and examples independently.
+        if endpoint.get("operation_compile_error").is_some()
+            || endpoint.get("operation_json").is_some()
+        {
+            continue;
+        }
         validate_execution_returns(endpoint, &path, &mut errors);
         if let Some(execution) = endpoint.get("execution").filter(|e| {
             e.get("record_selector").is_none() && answers.pointer("/records/items").is_some()
@@ -1053,4 +1061,19 @@ mod tests {
             "{errors}"
         );
     }
+}
+
+#[cfg(test)]
+#[test]
+fn failed_authoritative_operations_do_not_report_derivative_return_errors() {
+    let answers = serde_json::json!({"agent_endpoints":{"items":[{
+        "id":"change_item", "operation_compile_error":"required field depends on an optional input",
+        "outputs":[{"name":"id","type":"uuid"}],
+        "execution":{"steps":[{"op":"not_a_native_operation"}]},
+        "examples":[{"name":"example","summary":"A representative call","input":{},"expected_output":{}}]
+    }]}});
+    let errors = generated_endpoint_errors(&answers);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert!(errors[0].contains("operation_compile_error"));
+    assert!(errors[0].contains("optional input"));
 }

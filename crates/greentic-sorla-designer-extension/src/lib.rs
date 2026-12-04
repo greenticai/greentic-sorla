@@ -1022,18 +1022,30 @@ pub fn generate_prompt_answers(input: serde_json::Value) -> serde_json::Value {
                 "diagnostics": []
             })
         }
-        Err(err) => {
-            let mut error = prompt_error("sorla.prompt.answers", err);
-            error["status"] = serde_json::json!("error");
-            error["design_plan"] = serde_json::to_value(&request.session.draft_model)
-                .unwrap_or(serde_json::Value::Null);
-            error["session"] =
-                serde_json::to_value(&request.session).unwrap_or(serde_json::Value::Null);
-            error["previous_design_preserved"] = serde_json::json!(true);
-            error
-        }
+        Err(err) => prompt_generation_error(request.session, err),
     }
 }
+
+fn prompt_generation_error(session: PromptSessionState, err: String) -> serde_json::Value {
+    if let Some(output) =
+        greentic_sorla_lib::prompt::generation_clarification(session.clone(), &err)
+    {
+        let mut result = prompt_turn_json(Ok(output));
+        result["previous_design_preserved"] = serde_json::json!(true);
+        return result;
+    }
+    let mut error = prompt_error("sorla.prompt.answers", err);
+    error["status"] = serde_json::json!("error");
+    error["design_plan"] =
+        serde_json::to_value(&session.draft_model).unwrap_or(serde_json::Value::Null);
+    error["session"] = serde_json::to_value(&session).unwrap_or(serde_json::Value::Null);
+    error["previous_design_preserved"] = serde_json::json!(true);
+    error
+}
+
+#[cfg(test)]
+#[path = "prompt_generation_tests.rs"]
+mod prompt_generation_tests;
 
 /// Deterministic stub LLM used only by the native build (tests, CLI). The wasm
 /// component routes through the designer host's `llm` import instead — see
