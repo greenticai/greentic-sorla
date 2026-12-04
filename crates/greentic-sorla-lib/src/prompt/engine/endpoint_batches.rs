@@ -203,16 +203,28 @@ fn validate_subset(staged: &Value, items: Vec<Value>) -> Result<Value, String> {
     let report = crate::validate_model(&model, ValidateOptions);
     for diagnostic in report.diagnostics {
         let path = diagnostic.path.as_deref().unwrap_or_default();
-        let selected_warning = selected.iter().any(|endpoint| {
-            let id = endpoint["id"].as_str().unwrap_or_default();
-            path == format!("agent_endpoints.{id}")
-        });
+        let selected_warning = selected
+            .iter()
+            .filter(|endpoint| {
+                endpoint.get("operation_compile_error").is_none()
+                    && endpoint.get("operation_json").is_none()
+            })
+            .any(|endpoint| {
+                let id = endpoint["id"].as_str().unwrap_or_default();
+                path == format!("agent_endpoints.{id}")
+            });
         let selected_parse_warning = path
             .strip_prefix("agent_endpoints[")
             .and_then(|tail| tail.split_once(']'))
             .and_then(|(index, _)| index.parse::<usize>().ok())
             .and_then(|index| staged["agent_endpoints"]["items"].get(index))
-            .is_some_and(|endpoint| selected.iter().any(|item| item["id"] == endpoint["id"]));
+            .is_some_and(|endpoint| {
+                selected.iter().any(|item| {
+                    item["id"] == endpoint["id"]
+                        && item.get("operation_compile_error").is_none()
+                        && item.get("operation_json").is_none()
+                })
+            });
         if diagnostic.severity == crate::DiagnosticSeverity::Error
             || (diagnostic.code.starts_with("sorla.agent_endpoint.") && selected_warning)
             || (diagnostic.code == "sorla.parse.warning" && selected_parse_warning)

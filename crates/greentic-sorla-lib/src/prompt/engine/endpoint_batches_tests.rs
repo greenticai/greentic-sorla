@@ -432,3 +432,26 @@ fn batch_context_keeps_security_and_namespace_without_unrelated_execution_payloa
     }
     assert_eq!(staged, before);
 }
+
+#[test]
+fn repair_cannot_weaken_field_types_required_inputs_or_sensitive_markers() {
+    let original = serde_json::json!({"inputs":[{"name":"proof","type":"string","required":true,"sensitive":true}],
+        "outputs":[{"name":"valid","type":"boolean"}]});
+    for pointer in [
+        "/outputs/0/type",
+        "/inputs/0/required",
+        "/inputs/0/sensitive",
+    ] {
+        let mut weakened = original.clone();
+        *weakened.pointer_mut(pointer).unwrap() = if pointer.ends_with("type") {
+            serde_json::json!("string")
+        } else {
+            serde_json::json!(false)
+        };
+        assert!(
+            repair::preserve_interface(&original, &weakened).is_err(),
+            "{pointer}"
+        );
+    }
+    repair::preserve_interface(&original, &original).unwrap();
+}

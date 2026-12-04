@@ -129,13 +129,20 @@ pub(super) fn preserve_interface(before: &Value, after: &Value) -> Result<(), St
             let name = field["name"]
                 .as_str()
                 .ok_or("Invalid previous contract field")?;
-            if !after[kind]
-                .as_array()
-                .is_some_and(|fields| fields.iter().any(|f| f["name"] == name))
-            {
-                return Err(format!(
-                    "repair.{kind}: must preserve field `{name}`; do not replace the operation with simpler behavior"
-                ));
+            let replacement = after[kind].as_array()
+                .and_then(|fields| fields.iter().find(|f| f["name"] == name))
+                .ok_or_else(|| format!("repair.{kind}: must preserve field `{name}`; do not replace the operation with simpler behavior"))?;
+            if field.get("type").is_some() && field["type"] != replacement["type"] {
+                return Err(format!("repair.{kind}: must preserve the type of `{name}`"));
+            }
+            if kind == "inputs" {
+                for property in ["required", "sensitive"] {
+                    if field[property] == true && replacement[property] != true {
+                        return Err(format!(
+                            "repair.inputs: must preserve `{property}` for `{name}`"
+                        ));
+                    }
+                }
             }
         }
     }
