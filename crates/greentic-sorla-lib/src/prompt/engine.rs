@@ -3153,6 +3153,20 @@ fn answers_response_schema_json() -> serde_json::Value {
         &schema["properties"]["agent_endpoints"]["properties"]["items"]["items"]["properties"];
     let inputs = endpoint["inputs"].clone();
     let outputs = endpoint["outputs"].clone();
+    // A present role constraint must contain a real restriction. Match the
+    // parser instead of inviting strict-output models to emit two empty lists.
+    let role_names = serde_json::json!({"type":"array","items":{"type":"string"}});
+    let nonempty_role_names =
+        serde_json::json!({"type":"array","items":{"type":"string"},"minItems":1});
+    schema["properties"]["agent_endpoints"]["properties"]["items"]["items"]["properties"]["authorization"]
+        ["properties"]["roles"] = serde_json::json!({
+        "description":"Use null when no role constraint is specified. Otherwise use declared role ids with at least one nonempty any_of or all_of list. Never remove an existing restriction or invent role ids.",
+        "anyOf":[
+            {"type":"null"},
+            {"type":"object","properties":{"any_of":nonempty_role_names,"all_of":role_names}},
+            {"type":"object","properties":{"any_of":role_names,"all_of":nonempty_role_names}}
+        ]
+    });
     schema["properties"]["actions"]["items"] = serde_json::json!({
         "type":"object", "properties": {
             "name":{"type":"string"},

@@ -237,3 +237,55 @@ fn context_preserves_business_descriptions_without_duplicating_the_full_plan() {
         "Stable public identifier"
     );
 }
+
+#[test]
+fn empty_role_restrictions_are_rejected_without_silently_removing_them() {
+    let good = fixture();
+    let mut endpoint = good["agent_endpoints"]["items"][0].clone();
+    endpoint["authorization"]["roles"] = serde_json::json!({"any_of":[],"all_of":[]});
+    let before = endpoint.clone();
+    let error = validate_subset(&good, vec![endpoint.clone()]).unwrap_err();
+    assert!(
+        error.contains("declare at least one `any_of` or `all_of` role"),
+        "{error}"
+    );
+    assert_eq!(endpoint, before);
+
+    // A model may explicitly represent absence of a restriction as null.
+    endpoint["authorization"]["roles"] = Value::Null;
+    validate_subset(&good, vec![endpoint.clone()]).unwrap();
+
+    // A fabricated role is not a valid repair either.
+    endpoint["authorization"]["roles"] =
+        serde_json::json!({"any_of":["undeclared_role"],"all_of":[]});
+    assert!(validate_subset(&good, vec![endpoint]).is_err());
+}
+
+#[test]
+fn structured_role_schema_accepts_constraints_and_rejects_empty_objects() {
+    let schema = openai_strict_json_schema(answers_response_schema_json());
+    let roles = schema.pointer("/properties/agent_endpoints/properties/items/items/properties/authorization/properties/roles").unwrap();
+    let validator = jsonschema::validator_for(roles).unwrap();
+    for value in [
+        Value::Null,
+        serde_json::json!({"any_of":["reviewer"],"all_of":[]}),
+        serde_json::json!({"any_of":[],"all_of":["reviewer"]}),
+        serde_json::json!({"any_of":["reviewer"],"all_of":["operator"]}),
+    ] {
+        assert!(
+            validator.is_valid(&value),
+            "valid role constraint rejected: {value}"
+        );
+    }
+    for value in [
+        serde_json::json!({}),
+        serde_json::json!({"any_of":[],"all_of":[]}),
+        serde_json::json!({"any_of":null,"all_of":[]}),
+        serde_json::json!({"any_of":[42],"all_of":[]}),
+    ] {
+        assert!(
+            !validator.is_valid(&value),
+            "invalid role constraint accepted: {value}"
+        );
+    }
+}
