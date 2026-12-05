@@ -240,6 +240,11 @@ fn validate_native_steps(steps: &Value, path: &str, errors: &mut Vec<String>) {
         let step_path = format!("{path}.execution.steps[{index}]");
         match step.get("op").and_then(Value::as_str) {
             Some("create"|"delete_where"|"update_where"|"increment_where"|"query"|"find_one"|"query_one"|"emit_event")=>{},
+            Some("validate_value") => {
+                if !step.get("schema").is_some_and(|schema| schema.is_object() || schema.is_boolean() || schema.is_string()) || step.get("value").is_none() {
+                    errors.push(format!("{step_path}: validate_value requires schema and a typed value"));
+                }
+            },
             Some("require_operation_contract")=>if step.get("version").and_then(Value::as_u64)!=Some(1) {errors.push(format!("{step_path}: unsupported_operation_contract version"));},
             Some("foreach")=>if let Some(body)=step.get("do") {validate_native_steps(body,&step_path,errors);}else{errors.push(format!("{step_path}: foreach requires a native do body"));},
             other=>errors.push(format!("{step_path}: unsupported_command_return_semantics; unsupported native operation {other:?}; supply supported executable backing")),
@@ -302,6 +307,8 @@ fn validate_direct_return_types(
         }
         let step = matches[0];
         let native_type = match (step.get("op").and_then(Value::as_str), result_path) {
+            (Some("validate_value"), "valid" | "truncated") => Some("boolean"),
+            (Some("validate_value"), "errors") => Some("array"),
             (Some("query"), "count" | "total" | "limit" | "offset") => Some("integer"),
             (Some("query"), "items" | "records") => Some("array"),
             (Some("create"), "id" | "record.id") | (Some("find_one" | "query_one"), "id") => {
@@ -365,7 +372,7 @@ fn validate_direct_return_types(
 fn validate_query_steps(steps: Option<&Value>, path: &str, errors: &mut Vec<String>) {
     for step in steps.and_then(Value::as_array).into_iter().flatten() {
         match step.get("op").and_then(Value::as_str) {
-            Some("query" | "find_one" | "query_one" | "require_operation_contract") => {},
+            Some("validate_value" | "query" | "find_one" | "query_one" | "require_operation_contract") => {},
             Some("foreach") => validate_query_steps(step.get("do"), path, errors),
             _ => errors.push(format!("{path}.execution.steps: side_effect_classification; record_query contains a mutating or unsupported step: {}", step.get("op").unwrap_or(&Value::Null))),
         }
@@ -1076,4 +1083,28 @@ fn failed_authoritative_operations_do_not_report_derivative_return_errors() {
     assert_eq!(errors.len(), 1, "{errors:?}");
     assert!(errors[0].contains("operation_compile_error"));
     assert!(errors[0].contains("optional input"));
+}
+
+#[cfg(test)]
+#[test]
+fn internal_value_validation_has_native_typed_return_contracts() {
+    let mut endpoint = serde_json::json!({"id":"check_value",
+        "outputs":[{"name":"valid","type":"boolean"},{"name":"errors","type":"array"}],
+        "execution":{"kind":"record_query","steps":[
+            {"op":"validate_value","as":"checked","schema":{"type":"number","multipleOf":0.5},"value":"$input.value"}
+        ],"return":{"valid":"$steps.checked.valid","errors":"$steps.checked.errors"}}});
+    let mut errors = Vec::new();
+    validate_execution_returns(&endpoint, "endpoint", &mut errors);
+    validate_direct_return_types(&endpoint, None, "endpoint", &mut errors);
+    assert!(errors.is_empty(), "{errors:?}");
+    endpoint["outputs"][0]["type"] = serde_json::json!("string");
+    validate_direct_return_types(&endpoint, None, "endpoint", &mut errors);
+    assert!(errors.iter().any(|error| error.contains("type_mismatch")));
+    errors.clear();
+    endpoint["execution"]["steps"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("schema");
+    validate_execution_returns(&endpoint, "endpoint", &mut errors);
+    assert!(errors.iter().any(|error| error.contains("requires schema")));
 }

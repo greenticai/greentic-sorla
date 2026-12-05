@@ -484,3 +484,43 @@ fn a_repair_preserves_proven_nullability_without_depending_on_union_order() {
     after["execution"]["input_schema"]["properties"]["value"]["type"] = serde_json::json!("string");
     assert!(repair::preserve_interface(&before, &after).is_err());
 }
+
+#[test]
+fn internal_schema_validation_completes_without_an_external_capability_question() {
+    let mut good = fixture();
+    let item = &mut good["agent_endpoints"]["items"][0];
+    item.as_object_mut().unwrap().remove("operation");
+    item["inputs"] = serde_json::json!([{"name":"value","type":"decimal","required":true}]);
+    item["outputs"] =
+        serde_json::json!([{"name":"valid","type":"boolean"},{"name":"errors","type":"array"}]);
+    item["execution"] = serde_json::json!({"kind":"record_query","steps":[
+        {"op":"validate_value","as":"checked","schema":{"type":"number","minimum":0,"multipleOf":0.5},"value":"$input.value"}
+    ],"return":{"valid":"$steps.checked.valid","errors":"$steps.checked.errors"}});
+    item["examples"] = serde_json::json!([{"name":"allowed","summary":"A valid typed value","input":{"value":1.5},"expected_output":{"valid":true,"errors":[]}}]);
+    validate_generated_answers_document(&good).unwrap();
+    let mut staged = good.clone();
+    staged["agent_endpoints"]["items"][0]["outputs"] = serde_json::json!([]);
+    staged["agent_endpoints"]["items"][0]["examples"] = serde_json::json!([]);
+    let expected = inferred(&staged);
+    let llm = mock(&good, false, None);
+    let result = complete(
+        &llm,
+        &config(),
+        "Validate typed attribute values internally",
+        &[],
+        staged,
+        None,
+        &expected,
+    )
+    .unwrap();
+    assert_eq!(
+        result["agent_endpoints"]["items"][0]["execution"],
+        good["agent_endpoints"]["items"][0]["execution"]
+    );
+    assert_eq!(llm.requests.borrow().len(), 1);
+    assert!(
+        llm.requests.borrow()[0]
+            .system_prompt
+            .contains("record-driven JSON Schemas")
+    );
+}
