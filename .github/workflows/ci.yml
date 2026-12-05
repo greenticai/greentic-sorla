@@ -46,8 +46,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: greenticai/greentic-sorx
-          # Companion runtime adds the versioned operation contract executor.
-          ref: e5baf8159aaac5db1d8fcb2290c91588c4b36a23
+          # Companion runtime adds native typed JSON Schema evaluation.
+          ref: ca67014242619f01b8d70c47c08ac91a725ad28e
           path: greentic-sorx
       - uses: dtolnay/rust-toolchain@1.95.0
       - uses: Swatinem/rust-cache@v2
