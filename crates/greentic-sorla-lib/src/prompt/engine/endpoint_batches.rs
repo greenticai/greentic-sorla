@@ -7,6 +7,7 @@ use std::collections::BTreeSet;
 mod repair;
 
 pub(super) const MAX_BATCH_ITEMS: usize = 4;
+pub(super) const MAX_BATCH_ATTEMPTS: usize = 6;
 
 pub(super) fn context(
     prompt: &str,

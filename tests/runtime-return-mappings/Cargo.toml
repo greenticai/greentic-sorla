@@ -21,3 +21,7 @@ path = "native_returns.rs"
 [[test]]
 name = "typed_contracts"
 path = "typed_contracts.rs"
+
+[[test]]
+name = "derived_contracts"
+path = "derived_contracts.rs"

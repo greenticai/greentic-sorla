@@ -46,8 +46,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: greenticai/greentic-sorx
-          # Companion runtime adds native typed JSON Schema evaluation.
-          ref: ca67014242619f01b8d70c47c08ac91a725ad28e
+          # Companion runtime includes native validation, graph traversal and calculations.
+          ref: a43c31e3cf273b88d7397ed152758d8df209d270
           path: greentic-sorx
       - uses: dtolnay/rust-toolchain@1.95.0
       - uses: Swatinem/rust-cache@v2

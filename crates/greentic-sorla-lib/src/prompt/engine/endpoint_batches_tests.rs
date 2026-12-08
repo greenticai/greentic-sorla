@@ -139,6 +139,12 @@ fn incomplete_contracts_are_batched_without_rewriting_valid_endpoints_or_records
     );
     let requests = llm.requests.borrow();
     assert_eq!(requests.len(), 3); // retry + batches of four and two
+    let retry: Value = serde_json::from_str(&requests[1].messages[1].content).unwrap();
+    assert_eq!(
+        retry["previous_response"],
+        r#"{"agent_endpoints":{"items":["#
+    );
+
     let ids = requests
         .iter()
         .map(|r| serde_json::from_str::<Value>(&r.messages[1].content).unwrap())
@@ -178,7 +184,7 @@ fn a_late_failed_batch_never_returns_a_partial_endpoint_set() {
     .unwrap_err();
     assert!(error.contains("Endpoint batch 2 failed"), "{error}");
     assert!(error.contains("exactly once"), "{error}");
-    assert_eq!(llm.requests.borrow().len(), 3);
+    assert_eq!(llm.requests.borrow().len(), 1 + MAX_BATCH_ATTEMPTS);
     assert_eq!(staged, before);
 }
 
