@@ -171,6 +171,22 @@ impl Context<'_> {
                 self.mutation = true;
             }
             let ty = match op {
+                "validate_value" => {
+                    for key in ["schema", "value"] {
+                        self.expr(
+                            step.get(key)
+                                .ok_or("validate_value requires schema and value")?,
+                            item,
+                            None,
+                            0,
+                        )?;
+                    }
+                    object([
+                        ("valid", Type::Boolean),
+                        ("errors", Type::Array(Box::new(Type::Any))),
+                        ("truncated", Type::Boolean),
+                    ])
+                }
                 "calculate" => {
                     let value = step
                         .get("value")

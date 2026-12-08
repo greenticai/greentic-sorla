@@ -2149,6 +2149,7 @@ dependencies = [
  "greentic-sorla-ir",
  "greentic-sorla-lang",
  "greentic-sorla-pack",
+ "jsonschema",
  "serde",
  "serde_json",
  "serde_yaml",

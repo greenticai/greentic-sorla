@@ -134,3 +134,20 @@ fn every_independent_output_type_error_is_reported_in_one_validation_round() {
         "{error}"
     );
 }
+
+#[test]
+fn native_value_validation_can_feed_derived_calculations() {
+    let mut endpoint = json!({"inputs":[{"name":"value","type":"number"}],
+        "outputs":[{"name":"valid","type":"boolean"},{"name":"error_count","type":"integer"}],
+        "execution":{"kind":"record_query","steps":[
+            {"op":"validate_value","as":"checked","schema":{"type":"number","minimum":0},"value":"$input.value"},
+            {"op":"calculate","as":"counted","value":{"$calc":"count","args":["$steps.checked.errors"]}}
+        ],"return":{"valid":"$steps.checked.valid","error_count":"$steps.counted.value"}}});
+    validate(&endpoint, &json!([])).unwrap();
+    endpoint["execution"]["return"]["valid"] = json!("$steps.counted.value");
+    assert!(
+        validate(&endpoint, &json!([]))
+            .unwrap_err()
+            .contains("declares boolean")
+    );
+}

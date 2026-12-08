@@ -368,3 +368,27 @@ fn supplied_catalogue_batch_executes_persisted_reads_writes_and_nested_variants(
         json!({"family":family,"updated":updated,"product":product,"published":published,"page":page,"fetched":fetched,"search":search,"empty":empty})
     );
 }
+
+#[test]
+fn compiled_internal_validation_preserves_typed_values_and_returns_real_failures() {
+    let mut answers = generic_answers("item", "label");
+    answers["actions"].as_array_mut().unwrap().push(json!({"name":"check_value"}));
+    answers["agent_endpoints"]["items"].as_array_mut().unwrap().push(json!({
+        "id":"check_value", "title":"Check a typed value", "intent":"Evaluate supplied value constraints internally",
+        "backing":{"actions":["check_value"]},"risk":"low","approval":"none",
+        "inputs":[{"name":"value","type":"decimal","required":true}],
+        "outputs":[{"name":"valid","type":"boolean"},{"name":"errors","type":"array"}],
+        "execution":{"kind":"record_query", "steps":[{"op":"validate_value","as":"checked",
+            "schema":{"type":"number","minimum":0,"maximum":10,"multipleOf":0.5},"value":"$input.value"}],
+            "return":{"valid":"$steps.checked.valid","errors":"$steps.checked.errors"}},
+        "examples":[{"name":"valid","summary":"A number satisfying the constraints","input":{"value":1.5},"expected_output":{"valid":true,"errors":[]}}]
+    }));
+    let gateway = compile(answers);
+    let (runtime, _) = runtime(&gateway);
+    assert_eq!(invoke(&runtime,"check_value",json!({"value":1.5}))["valid"],true);
+    for value in [json!(-1),json!(11),json!(1.3)] {
+        let result=invoke(&runtime,"check_value",json!({"value":value}));
+        assert_eq!(result["valid"],false);
+        assert!(!result["errors"].as_array().unwrap().is_empty());
+    }
+}

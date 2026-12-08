@@ -409,6 +409,11 @@ fn validate_native_steps(steps: &Value, path: &str, errors: &mut Vec<String>) {
         let step_path = format!("{path}.execution.steps[{index}]");
         match step.get("op").and_then(Value::as_str) {
             Some("create"|"delete_where"|"update_where"|"increment_where"|"query"|"find_one"|"query_one"|"emit_event")=>{},
+            Some("validate_value") => {
+                if !step.get("schema").is_some_and(|schema| schema.is_object() || schema.is_boolean() || schema.is_string()) || step.get("value").is_none() {
+                    errors.push(format!("{step_path}: validate_value requires schema and a typed value"));
+                }
+            },
             Some("require_operation_contract")=>if step.get("version").and_then(Value::as_u64)!=Some(1) {errors.push(format!("{step_path}: unsupported_operation_contract version"));},
             Some("calculate"|"traverse_graph")=>{},
             Some("foreach")=>if let Some(body)=step.get("do") {validate_native_steps(body,&step_path,errors);}else{errors.push(format!("{step_path}: foreach requires a native do body"));},
@@ -472,6 +477,8 @@ fn validate_direct_return_types(
         }
         let step = matches[0];
         let native_type = match (step.get("op").and_then(Value::as_str), result_path) {
+            (Some("validate_value"), "valid" | "truncated") => Some("boolean"),
+            (Some("validate_value"), "errors") => Some("array"),
             (Some("query"), "count" | "total" | "limit" | "offset") => Some("integer"),
             (Some("query"), "items" | "records") => Some("array"),
             (Some("create"), "id" | "record.id") | (Some("find_one" | "query_one"), "id") => {
@@ -535,7 +542,7 @@ fn validate_direct_return_types(
 fn validate_query_steps(steps: Option<&Value>, path: &str, errors: &mut Vec<String>) {
     for step in steps.and_then(Value::as_array).into_iter().flatten() {
         match step.get("op").and_then(Value::as_str) {
-            Some("query" | "find_one" | "query_one" | "require_operation_contract" | "calculate" | "traverse_graph") => {},
+            Some("calculate" | "traverse_graph" | "validate_value" | "query" | "find_one" | "query_one" | "require_operation_contract") => {},
             Some("foreach") => validate_query_steps(step.get("do"), path, errors),
             _ => errors.push(format!("{path}.execution.steps: side_effect_classification; record_query contains a mutating or unsupported step: {}", step.get("op").unwrap_or(&Value::Null))),
         }
@@ -790,6 +797,14 @@ pub(super) fn generated_endpoint_errors(answers: &Value) -> Vec<String> {
             }
         }
 
+        // A rejected authoritative operation has not produced a result schema
+        // or executable returns yet. Report its cause, rather than asking the
+        // model to repair derivative mappings and examples independently.
+        if endpoint.get("operation_compile_error").is_some()
+            || endpoint.get("operation_json").is_some()
+        {
+            continue;
+        }
         validate_execution_returns(endpoint, &path, &mut errors);
         if greentic_sorla_pack::derived_contract::uses_derived(&endpoint["execution"]["steps"])
             && let Err(error) = greentic_sorla_pack::derived_contract::validate(
@@ -969,65 +984,6 @@ mod tests {
     use super::*;
     use serde_json::json;
 
-    #[test]
-    fn generated_operations_reconcile_required_fields_and_only_backing_action_markers() {
-        let records = serde_json::json!([{"name":"asset","fields":[
-            {"name":"id","type":"uuid","required":true,"rules":{"unique":true}},
-            {"name":"name","type":"string","required":true,"sensitive":true}
-        ]}]);
-        let mut answers = serde_json::json!({"records":{"items":records},"agent_endpoints":{"items":[{
-            "id":"create_asset","operation":{"kind":"create","record":"asset","collection":"assets",
-                "inputs":[{"name":"name","type":"string","required":false}],
-                "values":{"id":"$generated.uuid","name":"$input.name"}}
-        },{
-            "id":"list_assets","backing":{"actions":["list_assets"]},"side_effects":["action.list_assets"],
-            "operation":{"kind":"query","record":"asset","collection":"assets","inputs":[{"name":"limit","type":"integer","required":true},{"name":"offset","type":"integer","required":true}]}
-        }]}});
-        normalize_endpoint_payloads(&mut answers);
-        for endpoint in answers["agent_endpoints"]["items"].as_array().unwrap() {
-            assert!(
-                endpoint.get("operation_compile_error").is_none(),
-                "{endpoint}"
-            );
-        }
-        assert_eq!(
-            answers["agent_endpoints"]["items"][0]["inputs"][0]["required"],
-            true
-        );
-        assert_eq!(
-            answers["agent_endpoints"]["items"][0]["inputs"][0]["sensitive"],
-            true
-        );
-        assert_eq!(
-            answers["agent_endpoints"]["items"][1]["side_effects"],
-            serde_json::json!([])
-        );
-        let mut read = serde_json::json!({"operation":{"kind":"query","record":"asset","collection":"assets"},
-            "backing":{"actions":["list_assets"]},"side_effects":["action.list_assets","record.asset.mutate"]});
-        normalize_operation_inputs(&mut read, &records);
-        assert_eq!(
-            read["side_effects"],
-            serde_json::json!(["record.asset.mutate"])
-        );
-        assert!(
-            greentic_sorla_pack::operation_contract::compile_operation_endpoint(&read, &records)
-                .is_err()
-        );
-        let original = answers.clone();
-        normalize_endpoint_payloads(&mut answers);
-        assert_eq!(answers, original);
-    }
-
-    #[test]
-    fn explicit_value_defaults_do_not_force_optional_inputs_to_be_required() {
-        let mut endpoint = serde_json::json!({"operation":{"kind":"create","record":"asset","collection":"assets",
-            "inputs":[{"name":"status","type":"string","required":false}],
-            "values":{"status":{"default":["$input.status","ACTIVE"]}}}});
-        let records = serde_json::json!([{"name":"asset","fields":[{"name":"status","type":"string","required":true}]}]);
-        normalize_operation_inputs(&mut endpoint, &records);
-        assert_eq!(endpoint["operation"]["inputs"][0]["required"], false);
-    }
-
     fn direct_record_fixture(op: &str) -> Value {
         json!({"records":{"items":[{"name":"Record", "fields":[
             {"name":"record_id","type":"uuid"}, {"name":"name","type":"string"},
@@ -1161,45 +1117,18 @@ mod tests {
     }
 
     #[test]
-    fn persisted_echo_repair_refuses_conditional_or_ambiguous_mutations() {
-        for variant in 0..3 {
-            let mut answers = direct_record_fixture("create");
-            let endpoint = &mut answers["agent_endpoints"]["items"][0];
-            endpoint["execution"]["return"] = json!({"name":"$input.name"});
-            match variant {
-                0 => endpoint["execution"]["steps"][0]["when"] = json!("$input.enabled"),
-                1 => {
-                    let step = endpoint["execution"]["steps"][0].clone();
-                    endpoint["execution"]["steps"]
-                        .as_array_mut()
-                        .unwrap()
-                        .push(step);
-                }
-                _ => endpoint["execution"]["steps"]
-                    .as_array_mut()
-                    .unwrap()
-                    .push(json!({"op":"update_where","as":"later"})),
-            }
-            normalize_endpoint_payloads(&mut answers);
-            assert!(
-                generated_endpoint_errors(&answers)
-                    .join(";")
-                    .contains("persisted_result_required")
-            );
-        }
-    }
-
-    #[test]
-    fn unambiguous_create_input_echoes_are_repaired_but_unsupported_plans_are_rejected() {
+    fn unsupported_native_plans_and_input_echoes_are_rejected_before_acceptance() {
         let mut answers = direct_record_fixture("create");
+        answers["agent_endpoints"]["items"][0]["execution"]["steps"][0]["when"] =
+            json!("$input.enabled");
         answers["agent_endpoints"]["items"][0]["execution"]["return"] =
             serde_json::json!({"name":"$input.name"});
         normalize_endpoint_payloads(&mut answers);
-        assert_eq!(
-            answers["agent_endpoints"]["items"][0]["execution"]["return"]["name"],
-            "$steps.result.record.data.name"
+        assert!(
+            generated_endpoint_errors(&answers)
+                .join(";")
+                .contains("persisted_result_required")
         );
-        assert!(generated_endpoint_errors(&answers).is_empty());
         answers["agent_endpoints"]["items"][0]["execution"]["steps"][0]["op"] =
             serde_json::json!("invented_business_engine");
         assert!(
@@ -1272,6 +1201,114 @@ mod tests {
     }
 
     #[test]
+    fn generated_operations_reconcile_required_fields_and_only_backing_action_markers() {
+        let records = serde_json::json!([{"name":"asset","fields":[
+            {"name":"id","type":"uuid","required":true,"rules":{"unique":true}},
+            {"name":"name","type":"string","required":true,"sensitive":true}
+        ]}]);
+        let mut answers = serde_json::json!({"records":{"items":records},"agent_endpoints":{"items":[{
+            "id":"create_asset","operation":{"kind":"create","record":"asset","collection":"assets",
+                "inputs":[{"name":"name","type":"string","required":false}],
+                "values":{"id":"$generated.uuid","name":"$input.name"}}
+        },{
+            "id":"list_assets","backing":{"actions":["list_assets"]},"side_effects":["action.list_assets"],
+            "operation":{"kind":"query","record":"asset","collection":"assets","inputs":[{"name":"limit","type":"integer","required":true},{"name":"offset","type":"integer","required":true}]}
+        }]}});
+        normalize_endpoint_payloads(&mut answers);
+        for endpoint in answers["agent_endpoints"]["items"].as_array().unwrap() {
+            assert!(
+                endpoint.get("operation_compile_error").is_none(),
+                "{endpoint}"
+            );
+        }
+        assert_eq!(
+            answers["agent_endpoints"]["items"][0]["inputs"][0]["required"],
+            true
+        );
+        assert_eq!(
+            answers["agent_endpoints"]["items"][0]["inputs"][0]["sensitive"],
+            true
+        );
+        assert_eq!(
+            answers["agent_endpoints"]["items"][1]["side_effects"],
+            serde_json::json!([])
+        );
+        let mut read = serde_json::json!({"operation":{"kind":"query","record":"asset","collection":"assets"},
+            "backing":{"actions":["list_assets"]},"side_effects":["action.list_assets","record.asset.mutate"]});
+        normalize_operation_inputs(&mut read, &records);
+        assert_eq!(
+            read["side_effects"],
+            serde_json::json!(["record.asset.mutate"])
+        );
+        assert!(
+            greentic_sorla_pack::operation_contract::compile_operation_endpoint(&read, &records)
+                .is_err()
+        );
+        let original = answers.clone();
+        normalize_endpoint_payloads(&mut answers);
+        assert_eq!(answers, original);
+    }
+
+    #[test]
+    fn explicit_value_defaults_do_not_force_optional_inputs_to_be_required() {
+        let mut endpoint = serde_json::json!({"operation":{"kind":"create","record":"asset","collection":"assets",
+            "inputs":[{"name":"status","type":"string","required":false}],
+            "values":{"status":{"default":["$input.status","ACTIVE"]}}}});
+        let records = serde_json::json!([{"name":"asset","fields":[{"name":"status","type":"string","required":true}]}]);
+        normalize_operation_inputs(&mut endpoint, &records);
+        assert_eq!(endpoint["operation"]["inputs"][0]["required"], false);
+    }
+
+    #[test]
+    fn persisted_echo_repair_refuses_conditional_or_ambiguous_mutations() {
+        for variant in 0..3 {
+            let mut answers = direct_record_fixture("create");
+            let endpoint = &mut answers["agent_endpoints"]["items"][0];
+            endpoint["execution"]["return"] = json!({"name":"$input.name"});
+            match variant {
+                0 => endpoint["execution"]["steps"][0]["when"] = json!("$input.enabled"),
+                1 => {
+                    let step = endpoint["execution"]["steps"][0].clone();
+                    endpoint["execution"]["steps"]
+                        .as_array_mut()
+                        .unwrap()
+                        .push(step);
+                }
+                _ => endpoint["execution"]["steps"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(json!({"op":"update_where","as":"later"})),
+            }
+            normalize_endpoint_payloads(&mut answers);
+            assert!(
+                generated_endpoint_errors(&answers)
+                    .join(";")
+                    .contains("persisted_result_required")
+            );
+        }
+    }
+
+    #[test]
+    fn unambiguous_create_input_echoes_are_repaired_but_unsupported_plans_are_rejected() {
+        let mut answers = direct_record_fixture("create");
+        answers["agent_endpoints"]["items"][0]["execution"]["return"] =
+            serde_json::json!({"name":"$input.name"});
+        normalize_endpoint_payloads(&mut answers);
+        assert_eq!(
+            answers["agent_endpoints"]["items"][0]["execution"]["return"]["name"],
+            "$steps.result.record.data.name"
+        );
+        assert!(generated_endpoint_errors(&answers).is_empty());
+        answers["agent_endpoints"]["items"][0]["execution"]["steps"][0]["op"] =
+            serde_json::json!("invented_business_engine");
+        assert!(
+            generated_endpoint_errors(&answers)
+                .join(";")
+                .contains("unsupported native operation")
+        );
+    }
+
+    #[test]
     fn transports_arbitrary_business_keys_without_losing_types_or_expressions() {
         let execution = json!({"kind":"record_query", "return":{"count":"$steps.sites.count"}});
         let input = json!({"site_id":"site-1", "business_payload":{"name":{"en":"literal"}}});
@@ -1320,4 +1357,43 @@ mod tests {
             "{errors}"
         );
     }
+}
+
+#[cfg(test)]
+#[test]
+fn failed_authoritative_operations_do_not_report_derivative_return_errors() {
+    let answers = serde_json::json!({"agent_endpoints":{"items":[{
+        "id":"change_item", "operation_compile_error":"required field depends on an optional input",
+        "outputs":[{"name":"id","type":"uuid"}],
+        "execution":{"steps":[{"op":"not_a_native_operation"}]},
+        "examples":[{"name":"example","summary":"A representative call","input":{},"expected_output":{}}]
+    }]}});
+    let errors = generated_endpoint_errors(&answers);
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert!(errors[0].contains("operation_compile_error"));
+    assert!(errors[0].contains("optional input"));
+}
+
+#[cfg(test)]
+#[test]
+fn internal_value_validation_has_native_typed_return_contracts() {
+    let mut endpoint = serde_json::json!({"id":"check_value",
+        "outputs":[{"name":"valid","type":"boolean"},{"name":"errors","type":"array"}],
+        "execution":{"kind":"record_query","steps":[
+            {"op":"validate_value","as":"checked","schema":{"type":"number","multipleOf":0.5},"value":"$input.value"}
+        ],"return":{"valid":"$steps.checked.valid","errors":"$steps.checked.errors"}}});
+    let mut errors = Vec::new();
+    validate_execution_returns(&endpoint, "endpoint", &mut errors);
+    validate_direct_return_types(&endpoint, None, "endpoint", &mut errors);
+    assert!(errors.is_empty(), "{errors:?}");
+    endpoint["outputs"][0]["type"] = serde_json::json!("string");
+    validate_direct_return_types(&endpoint, None, "endpoint", &mut errors);
+    assert!(errors.iter().any(|error| error.contains("type_mismatch")));
+    errors.clear();
+    endpoint["execution"]["steps"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("schema");
+    validate_execution_returns(&endpoint, "endpoint", &mut errors);
+    assert!(errors.iter().any(|error| error.contains("requires schema")));
 }
