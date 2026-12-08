@@ -1,6 +1,9 @@
 //! Structured-output transport and quality checks for generated endpoint contracts.
 use serde_json::Value;
 
+#[path = "native_plan.rs"]
+mod native_plan;
+
 /// Strict response schemas cannot express arbitrary business object keys. Keep
 /// those payloads encoded on the LLM boundary, then restore the native format.
 pub(super) fn normalize_endpoint_payloads(answers: &mut Value) {
@@ -16,6 +19,13 @@ pub(super) fn normalize_endpoint_payloads(answers: &mut Value) {
     {
         decode_payload(endpoint, "execution_json", "execution", true);
         decode_payload(endpoint, "operation_json", "operation", true);
+        if let Some(plan) = endpoint
+            .get_mut("execution")
+            .filter(|plan| plan.is_object())
+        {
+            *plan = native_plan::normalize(plan, &Value::Null);
+        }
+        normalize_operation_inputs(endpoint, &records);
         if endpoint.get("operation").is_some()
             || endpoint.pointer("/execution/operation_contract").is_some()
         {
@@ -30,6 +40,7 @@ pub(super) fn normalize_endpoint_payloads(answers: &mut Value) {
         }
         repair_direct_returns(endpoint, &records);
         bind_unambiguous_execution(endpoint, &records);
+        repair_persisted_input_echoes(endpoint, &records);
         for example in endpoint
             .get_mut("examples")
             .and_then(Value::as_array_mut)
@@ -39,6 +50,84 @@ pub(super) fn normalize_endpoint_payloads(answers: &mut Value) {
             decode_payload(example, "input_json", "input", false);
             decode_payload(example, "expected_output_json", "expected_output", false);
         }
+    }
+}
+
+/// Repair transport-level inconsistencies from the reviewed record contract.
+/// Genuine mutation effects and expressions with explicit defaults stay intact.
+fn normalize_operation_inputs(endpoint: &mut Value, records: &Value) {
+    let operation = endpoint
+        .get("operation")
+        .or_else(|| endpoint.pointer("/execution/operation_contract"));
+    let Some(mut operation) = operation.cloned().filter(Value::is_object) else {
+        return;
+    };
+    let kind = operation["kind"].as_str().unwrap_or_default().to_owned();
+    if matches!(kind.as_str(), "get" | "query") {
+        let markers: Vec<_> = endpoint
+            .pointer("/backing/actions")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .map(|name| format!("action.{name}"))
+            .collect();
+        if let Some(effects) = endpoint
+            .get_mut("side_effects")
+            .and_then(Value::as_array_mut)
+        {
+            effects.retain(|effect| {
+                !effect
+                    .as_str()
+                    .is_some_and(|effect| markers.iter().any(|marker| marker == effect))
+            });
+        }
+    }
+    if matches!(kind.as_str(), "create" | "update" | "transition") {
+        let matching: Vec<_> = records
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|record| record["name"] == operation["record"])
+            .collect();
+        if matching.len() == 1 {
+            let mut required = std::collections::BTreeSet::new();
+            let mut sensitive = std::collections::BTreeSet::new();
+            for field in matching[0]["fields"].as_array().into_iter().flatten() {
+                let Some(name) = field["name"].as_str() else {
+                    continue;
+                };
+                let Some(input) = operation["values"][name]
+                    .as_str()
+                    .and_then(|value| value.strip_prefix("$input."))
+                else {
+                    continue;
+                };
+                if field["required"] == true {
+                    required.insert(input.to_owned());
+                }
+                if field["sensitive"] == true {
+                    sensitive.insert(input.to_owned());
+                }
+            }
+            if let Some(inputs) = operation.get_mut("inputs").and_then(Value::as_array_mut) {
+                for input in inputs.iter_mut() {
+                    let name = input["name"].as_str().unwrap_or_default().to_owned();
+                    if required.contains(&name) {
+                        input["required"] = Value::Bool(true);
+                    }
+                    if sensitive.contains(&name) {
+                        input["sensitive"] = Value::Bool(true);
+                    }
+                }
+                inputs.sort_by_key(|input| input["required"] != true);
+            }
+        }
+    }
+    if endpoint.get("operation").is_some() {
+        endpoint["operation"] = operation;
+    } else {
+        endpoint["execution"]["operation_contract"] = operation;
     }
 }
 
@@ -196,6 +285,86 @@ fn repair_direct_returns(endpoint: &mut Value, records: &Value) {
     }
 }
 
+/// Replace generated input echoes only when there is one unconditional native
+/// create and all other steps are reads. Return the actual stored record data.
+fn repair_persisted_input_echoes(endpoint: &mut Value, records: &Value) {
+    if endpoint.pointer("/execution/kind").and_then(Value::as_str) != Some("record_mutation") {
+        return;
+    }
+    let Some(steps) = endpoint
+        .pointer("/execution/steps")
+        .and_then(Value::as_array)
+    else {
+        return;
+    };
+    if steps.iter().any(|step| {
+        !matches!(
+            step["op"].as_str(),
+            Some("create" | "query" | "find_one" | "query_one" | "calculate" | "traverse_graph")
+        )
+    }) {
+        return;
+    }
+    let creates: Vec<_> = steps.iter().filter(|step| step["op"] == "create").collect();
+    if creates.len() != 1 || creates[0].get("when").is_some() {
+        return;
+    }
+    let step = creates[0];
+    let Some(alias) = step["as"]
+        .as_str()
+        .filter(|alias| !alias.is_empty() && !alias.contains('.'))
+    else {
+        return;
+    };
+    let Some(entity) = step["entity"].as_str() else {
+        return;
+    };
+    if endpoint
+        .pointer("/execution/entity")
+        .and_then(Value::as_str)
+        != Some(entity)
+    {
+        return;
+    }
+    let matching: Vec<_> = records
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|record| record["name"] == entity)
+        .collect();
+    if matching.len() != 1 {
+        return;
+    }
+    let mut replacements = serde_json::Map::new();
+    for output in endpoint["outputs"].as_array().into_iter().flatten() {
+        let Some(name) = output["name"].as_str() else {
+            continue;
+        };
+        if endpoint["execution"]["return"][name]
+            .as_str()
+            .is_some_and(|value| value.starts_with("$input."))
+            && matching[0]["fields"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .any(|field| {
+                    field["name"] == name && type_assignable(field.get("type"), output.get("type"))
+                })
+        {
+            replacements.insert(
+                name.to_owned(),
+                Value::String(format!("$steps.{alias}.record.data.{name}")),
+            );
+        }
+    }
+    if let Some(returns) = endpoint
+        .pointer_mut("/execution/return")
+        .and_then(Value::as_object_mut)
+    {
+        returns.extend(replacements);
+    }
+}
+
 fn validate_execution_returns(endpoint: &Value, path: &str, errors: &mut Vec<String>) {
     let Some(execution) = endpoint.get("execution") else {
         return;
@@ -241,6 +410,7 @@ fn validate_native_steps(steps: &Value, path: &str, errors: &mut Vec<String>) {
         match step.get("op").and_then(Value::as_str) {
             Some("create"|"delete_where"|"update_where"|"increment_where"|"query"|"find_one"|"query_one"|"emit_event")=>{},
             Some("require_operation_contract")=>if step.get("version").and_then(Value::as_u64)!=Some(1) {errors.push(format!("{step_path}: unsupported_operation_contract version"));},
+            Some("calculate"|"traverse_graph")=>{},
             Some("foreach")=>if let Some(body)=step.get("do") {validate_native_steps(body,&step_path,errors);}else{errors.push(format!("{step_path}: foreach requires a native do body"));},
             other=>errors.push(format!("{step_path}: unsupported_command_return_semantics; unsupported native operation {other:?}; supply supported executable backing")),
         }
@@ -365,7 +535,7 @@ fn validate_direct_return_types(
 fn validate_query_steps(steps: Option<&Value>, path: &str, errors: &mut Vec<String>) {
     for step in steps.and_then(Value::as_array).into_iter().flatten() {
         match step.get("op").and_then(Value::as_str) {
-            Some("query" | "find_one" | "query_one" | "require_operation_contract") => {},
+            Some("query" | "find_one" | "query_one" | "require_operation_contract" | "calculate" | "traverse_graph") => {},
             Some("foreach") => validate_query_steps(step.get("do"), path, errors),
             _ => errors.push(format!("{path}.execution.steps: side_effect_classification; record_query contains a mutating or unsupported step: {}", step.get("op").unwrap_or(&Value::Null))),
         }
@@ -621,6 +791,15 @@ pub(super) fn generated_endpoint_errors(answers: &Value) -> Vec<String> {
         }
 
         validate_execution_returns(endpoint, &path, &mut errors);
+        if greentic_sorla_pack::derived_contract::uses_derived(&endpoint["execution"]["steps"])
+            && let Err(error) = greentic_sorla_pack::derived_contract::validate(
+                endpoint,
+                answers.pointer("/records/items").unwrap_or(&Value::Null),
+            )
+        {
+            errors.push(format!("{path}.execution: {error}"));
+        }
+
         if let Some(execution) = endpoint.get("execution").filter(|e| {
             e.get("record_selector").is_none() && answers.pointer("/records/items").is_some()
         }) {
@@ -790,6 +969,65 @@ mod tests {
     use super::*;
     use serde_json::json;
 
+    #[test]
+    fn generated_operations_reconcile_required_fields_and_only_backing_action_markers() {
+        let records = serde_json::json!([{"name":"asset","fields":[
+            {"name":"id","type":"uuid","required":true,"rules":{"unique":true}},
+            {"name":"name","type":"string","required":true,"sensitive":true}
+        ]}]);
+        let mut answers = serde_json::json!({"records":{"items":records},"agent_endpoints":{"items":[{
+            "id":"create_asset","operation":{"kind":"create","record":"asset","collection":"assets",
+                "inputs":[{"name":"name","type":"string","required":false}],
+                "values":{"id":"$generated.uuid","name":"$input.name"}}
+        },{
+            "id":"list_assets","backing":{"actions":["list_assets"]},"side_effects":["action.list_assets"],
+            "operation":{"kind":"query","record":"asset","collection":"assets","inputs":[{"name":"limit","type":"integer","required":true},{"name":"offset","type":"integer","required":true}]}
+        }]}});
+        normalize_endpoint_payloads(&mut answers);
+        for endpoint in answers["agent_endpoints"]["items"].as_array().unwrap() {
+            assert!(
+                endpoint.get("operation_compile_error").is_none(),
+                "{endpoint}"
+            );
+        }
+        assert_eq!(
+            answers["agent_endpoints"]["items"][0]["inputs"][0]["required"],
+            true
+        );
+        assert_eq!(
+            answers["agent_endpoints"]["items"][0]["inputs"][0]["sensitive"],
+            true
+        );
+        assert_eq!(
+            answers["agent_endpoints"]["items"][1]["side_effects"],
+            serde_json::json!([])
+        );
+        let mut read = serde_json::json!({"operation":{"kind":"query","record":"asset","collection":"assets"},
+            "backing":{"actions":["list_assets"]},"side_effects":["action.list_assets","record.asset.mutate"]});
+        normalize_operation_inputs(&mut read, &records);
+        assert_eq!(
+            read["side_effects"],
+            serde_json::json!(["record.asset.mutate"])
+        );
+        assert!(
+            greentic_sorla_pack::operation_contract::compile_operation_endpoint(&read, &records)
+                .is_err()
+        );
+        let original = answers.clone();
+        normalize_endpoint_payloads(&mut answers);
+        assert_eq!(answers, original);
+    }
+
+    #[test]
+    fn explicit_value_defaults_do_not_force_optional_inputs_to_be_required() {
+        let mut endpoint = serde_json::json!({"operation":{"kind":"create","record":"asset","collection":"assets",
+            "inputs":[{"name":"status","type":"string","required":false}],
+            "values":{"status":{"default":["$input.status","ACTIVE"]}}}});
+        let records = serde_json::json!([{"name":"asset","fields":[{"name":"status","type":"string","required":true}]}]);
+        normalize_operation_inputs(&mut endpoint, &records);
+        assert_eq!(endpoint["operation"]["inputs"][0]["required"], false);
+    }
+
     fn direct_record_fixture(op: &str) -> Value {
         json!({"records":{"items":[{"name":"Record", "fields":[
             {"name":"record_id","type":"uuid"}, {"name":"name","type":"string"},
@@ -923,16 +1161,45 @@ mod tests {
     }
 
     #[test]
-    fn unsupported_native_plans_and_input_echoes_are_rejected_before_acceptance() {
+    fn persisted_echo_repair_refuses_conditional_or_ambiguous_mutations() {
+        for variant in 0..3 {
+            let mut answers = direct_record_fixture("create");
+            let endpoint = &mut answers["agent_endpoints"]["items"][0];
+            endpoint["execution"]["return"] = json!({"name":"$input.name"});
+            match variant {
+                0 => endpoint["execution"]["steps"][0]["when"] = json!("$input.enabled"),
+                1 => {
+                    let step = endpoint["execution"]["steps"][0].clone();
+                    endpoint["execution"]["steps"]
+                        .as_array_mut()
+                        .unwrap()
+                        .push(step);
+                }
+                _ => endpoint["execution"]["steps"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(json!({"op":"update_where","as":"later"})),
+            }
+            normalize_endpoint_payloads(&mut answers);
+            assert!(
+                generated_endpoint_errors(&answers)
+                    .join(";")
+                    .contains("persisted_result_required")
+            );
+        }
+    }
+
+    #[test]
+    fn unambiguous_create_input_echoes_are_repaired_but_unsupported_plans_are_rejected() {
         let mut answers = direct_record_fixture("create");
         answers["agent_endpoints"]["items"][0]["execution"]["return"] =
             serde_json::json!({"name":"$input.name"});
         normalize_endpoint_payloads(&mut answers);
-        assert!(
-            generated_endpoint_errors(&answers)
-                .join(";")
-                .contains("persisted_result_required")
+        assert_eq!(
+            answers["agent_endpoints"]["items"][0]["execution"]["return"]["name"],
+            "$steps.result.record.data.name"
         );
+        assert!(generated_endpoint_errors(&answers).is_empty());
         answers["agent_endpoints"]["items"][0]["execution"]["steps"][0]["op"] =
             serde_json::json!("invented_business_engine");
         assert!(

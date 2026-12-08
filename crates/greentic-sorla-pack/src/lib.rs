@@ -41,6 +41,7 @@ use greentic_types::{
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+pub mod derived_contract;
 pub mod operation_contract;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -6891,6 +6892,24 @@ pub fn agent_endpoint_contract_warnings(ir: &CanonicalIr) -> Vec<AgentEndpointCo
                 code: "sorla.agent_endpoint.operation_contract".to_string(),
                 message: format!(
                     "typed operation `{}` failed canonical compilation: {error}",
+                    endpoint.id
+                ),
+            });
+        }
+        if endpoint
+            .execution
+            .as_ref()
+            .is_some_and(|e| derived_contract::uses_derived(&e["steps"]))
+            && let Err(error) = derived_contract::validate(
+                &serde_json::to_value(endpoint).expect("endpoint JSON"),
+                &serde_json::to_value(&ir.records).expect("records JSON"),
+            )
+        {
+            warnings.push(AgentEndpointContractWarning {
+                endpoint_id: endpoint.id.clone(),
+                code: "sorla.agent_endpoint.execution_contract".to_string(),
+                message: format!(
+                    "derived execution `{}` failed validation: {error}",
                     endpoint.id
                 ),
             });

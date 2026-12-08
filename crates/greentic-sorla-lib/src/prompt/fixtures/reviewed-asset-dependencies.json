@@ -1,0 +1,435 @@
+{
+  "actions": [
+    {
+      "description": "Create an asset with a caller-supplied UUID asset_id, name, and status defaulting to ACTIVE; rejects duplicate asset_id values.",
+      "name": "create_asset",
+      "risk": "low"
+    },
+    {
+      "description": "Retrieve a single persisted asset by its asset_id, returning not-found when no matching record exists.",
+      "name": "get_asset",
+      "risk": "low"
+    },
+    {
+      "description": "List persisted assets in the workspace, optionally filtered by status ACTIVE or RETIRED, ordered by created_at.",
+      "name": "list_assets",
+      "risk": "low"
+    },
+    {
+      "description": "Create a directed dependency between two existing assets; validates both references, rejects self-links and duplicate source-to-target pairs.",
+      "name": "create_dependency",
+      "risk": "medium"
+    },
+    {
+      "description": "Traverse persisted source-to-target dependency links from an asset with cycle protection and a depth limit of 16, returning affected_assets, affected_count, and a truncated flag; the starting asset is excluded from the list and count.",
+      "name": "downstream_impact",
+      "risk": "low"
+    }
+  ],
+  "approvals": [],
+  "events": [
+    {
+      "description": "Emitted when a new asset record is persisted.",
+      "name": "asset_created",
+      "record": "asset"
+    },
+    {
+      "description": "Emitted when an asset transitions between ACTIVE and RETIRED.",
+      "name": "asset_status_changed",
+      "record": "asset"
+    },
+    {
+      "description": "Emitted when a new source-to-target dependency link is persisted.",
+      "name": "dependency_created",
+      "record": "dependency"
+    },
+    {
+      "description": "Emitted when a dependency link is removed from the inventory.",
+      "name": "dependency_deleted",
+      "record": "dependency"
+    }
+  ],
+  "metrics": [
+    {
+      "aggregate": "count",
+      "depends_on": [],
+      "description": "Count of all asset records in the workspace.",
+      "dimensions": [
+        "status"
+      ],
+      "field": null,
+      "filters": [],
+      "formula": null,
+      "grain": "month",
+      "label": "Total assets",
+      "name": "total_assets",
+      "source_record": "asset",
+      "time_field": "created_at",
+      "unit": null
+    },
+    {
+      "aggregate": "count",
+      "depends_on": [],
+      "description": "Count of assets currently in ACTIVE status.",
+      "dimensions": [],
+      "field": null,
+      "filters": [
+        {
+          "field": "status",
+          "operator": "equals",
+          "value": "ACTIVE"
+        }
+      ],
+      "formula": null,
+      "grain": "month",
+      "label": "Active assets",
+      "name": "active_assets",
+      "source_record": "asset",
+      "time_field": "created_at",
+      "unit": null
+    },
+    {
+      "aggregate": "count",
+      "depends_on": [],
+      "description": "Count of assets currently in RETIRED status.",
+      "dimensions": [],
+      "field": null,
+      "filters": [
+        {
+          "field": "status",
+          "operator": "equals",
+          "value": "RETIRED"
+        }
+      ],
+      "formula": null,
+      "grain": "month",
+      "label": "Retired assets",
+      "name": "retired_assets",
+      "source_record": "asset",
+      "time_field": "created_at",
+      "unit": null
+    },
+    {
+      "aggregate": "count",
+      "depends_on": [],
+      "description": "Count of persisted directed dependency links.",
+      "dimensions": [],
+      "field": null,
+      "filters": [],
+      "formula": null,
+      "grain": "month",
+      "label": "Total dependencies",
+      "name": "total_dependencies",
+      "source_record": "dependency",
+      "time_field": "created_at",
+      "unit": null
+    },
+    {
+      "aggregate": "count_distinct",
+      "depends_on": [],
+      "description": "Count of distinct source assets that have at least one outgoing dependency link.",
+      "dimensions": [],
+      "field": "source_asset_id",
+      "filters": [],
+      "formula": null,
+      "grain": "month",
+      "label": "Assets with downstream dependencies",
+      "name": "assets_with_dependencies",
+      "source_record": "dependency",
+      "time_field": "created_at",
+      "unit": null
+    },
+    {
+      "aggregate": "count_distinct",
+      "depends_on": [],
+      "description": "Count of distinct target assets that are referenced by at least one dependency link.",
+      "dimensions": [],
+      "field": "target_asset_id",
+      "filters": [],
+      "formula": null,
+      "grain": "month",
+      "label": "Assets depended upon",
+      "name": "assets_depended_upon",
+      "source_record": "dependency",
+      "time_field": "created_at",
+      "unit": null
+    }
+  ],
+  "migrations": [
+    {
+      "description": "Seed a small set of demo assets with unique UUID asset_id values, readable names, and status ACTIVE (including at least one RETIRED example) so listings and metrics return non-zero results after install.",
+      "name": "seed_demo_assets"
+    },
+    {
+      "description": "Seed demo dependency links between the seeded assets, including a multi-hop chain to demonstrate downstream_impact results.",
+      "name": "seed_demo_dependencies"
+    },
+    {
+      "description": "Safety migration that sets any missing or invalid asset status to ACTIVE.",
+      "name": "backfill_asset_status"
+    }
+  ],
+  "policies": [
+    {
+      "description": "Assets and dependencies are readable and writable only within the single authenticated workspace using standard workspace roles; no cross-workspace access.",
+      "name": "workspace_scoped_inventory_access"
+    },
+    {
+      "description": "Asset status must be ACTIVE or RETIRED; newly created assets default to ACTIVE.",
+      "name": "asset_status_lifecycle"
+    },
+    {
+      "description": "asset_id is assigned at creation and cannot be changed afterwards.",
+      "name": "asset_id_immutable"
+    },
+    {
+      "description": "A dependency may not have the same asset as both source and target.",
+      "name": "self_dependency_prohibited"
+    },
+    {
+      "description": "A source-to-target dependency pair may be recorded only once.",
+      "name": "duplicate_dependency_prohibited"
+    },
+    {
+      "description": "Downstream impact traversal follows directed source-to-target links only, never revisits a visited asset, excludes the starting asset, and truncates at a depth limit of 16 with truncated=true.",
+      "name": "impact_traversal_limits"
+    },
+    {
+      "description": "All reads and impact traversals are derived from persisted records; no cached or external data sources are used.",
+      "name": "persisted_results_only"
+    }
+  ],
+  "projections": [
+    {
+      "description": "Current list of assets with name and status, used by list_assets and get_asset.",
+      "name": "asset_directory",
+      "record": "asset",
+      "source_event": "asset_created"
+    },
+    {
+      "description": "Count of assets grouped by lifecycle status ACTIVE and RETIRED.",
+      "name": "asset_status_summary",
+      "record": "asset",
+      "source_event": "asset_status_changed"
+    },
+    {
+      "description": "Indexed adjacency view of source-to-target dependency edges used by the downstream_impact traversal.",
+      "name": "dependency_edge_index",
+      "record": "dependency",
+      "source_event": "dependency_created"
+    },
+    {
+      "description": "Tracks removed dependency edges so impact traversals only consider persisted links.",
+      "name": "dependency_removal_index",
+      "record": "dependency",
+      "source_event": "dependency_deleted"
+    }
+  ],
+  "provider_requirements": [
+    {
+      "capability": "standard_workspace_roles",
+      "category": "identity",
+      "description": "Standard workspace role model for authenticating a single workspace; no third-party or external integrations are required."
+    }
+  ],
+  "records": [
+    {
+      "description": "An inventory item tracked in the workspace, identified by a stable UUID and carrying a lifecycle status of ACTIVE or RETIRED.",
+      "fields": [
+        {
+          "description": "Stable unique identifier for the asset.",
+          "name": "asset_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Human-readable asset name.",
+          "name": "name",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 200,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Lifecycle status of the asset: ACTIVE or RETIRED. Defaults to ACTIVE on create.",
+          "name": "status",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "^(ACTIVE|RETIRED)$",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Timestamp when the asset record was created.",
+          "name": "created_at",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "datetime"
+        },
+        {
+          "description": "Timestamp of the most recent change to the asset record.",
+          "name": "updated_at",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "datetime"
+        }
+      ],
+      "name": "asset"
+    },
+    {
+      "description": "A directed link expressing that the source asset depends on the target asset; used to compute downstream impact.",
+      "fields": [
+        {
+          "description": "Stable unique identifier for the dependency link.",
+          "name": "dependency_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Asset that depends on the target asset; must reference an existing asset and must differ from target_asset_id.",
+          "name": "source_asset_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Asset being depended upon; must reference an existing asset and must differ from source_asset_id.",
+          "name": "target_asset_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Timestamp when the dependency link was recorded.",
+          "name": "created_at",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "datetime"
+        }
+      ],
+      "name": "dependency"
+    }
+  ],
+  "relationships": [
+    {
+      "description": "Each dependency originates from exactly one existing source asset.",
+      "from": "dependency.source_asset_id",
+      "name": "dependency_source_asset",
+      "to": "asset.asset_id"
+    },
+    {
+      "description": "Each dependency points to exactly one existing target asset.",
+      "from": "dependency.target_asset_id",
+      "name": "dependency_target_asset",
+      "to": "asset.asset_id"
+    }
+  ],
+  "summary": "Single-workspace asset inventory with assets, directed source-to-target dependencies, CRUD-style operations, and a cycle-safe downstream impact traversal limited to depth 16."
+}

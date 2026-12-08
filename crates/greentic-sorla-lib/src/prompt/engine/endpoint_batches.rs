@@ -4,6 +4,7 @@ use crate::sorla_ast::AgentEndpointDecl;
 use std::collections::BTreeSet;
 
 pub(super) const MAX_BATCH_ITEMS: usize = 4;
+const MAX_BATCH_ATTEMPTS: usize = 6;
 
 pub(super) fn context(
     prompt: &str,
@@ -109,8 +110,9 @@ pub(super) fn complete<Llm: LlmCapability>(
             .map(|endpoint| (&endpoint.id, &errors[&endpoint.id]))
             .collect::<BTreeMap<_, _>>();
         let mut previous_error = String::new();
+        let mut previous_response = String::new();
         let mut accepted = None;
-        for _ in 0..=MAX_ANSWER_REPAIRS {
+        for _ in 0..MAX_BATCH_ATTEMPTS {
             let response = llm.complete(LlmRequest {
                 provider: config.provider.clone(), model: config.model.clone(),
                 api_key: config.api_key.clone(), endpoint: config.endpoint.clone(),
@@ -125,6 +127,7 @@ pub(super) fn complete<Llm: LlmCapability>(
                         "inferred_endpoints":batch,
                         "validation_errors":diagnostics,
                         "previous_response_error":previous_error,
+                        "previous_response":previous_response,
                     }).to_string() },
                 ],
                 response_format: Some(LlmResponseFormat::JsonSchema {
@@ -136,7 +139,19 @@ pub(super) fn complete<Llm: LlmCapability>(
                     accepted = Some(candidate);
                     break;
                 }
-                Err(error) => previous_error = error,
+                Err(error) => {
+                    previous_error = error;
+                    // Give the repair attempt the actual rejected candidate, not
+                    // just an error referring to fields it cannot otherwise see.
+                    previous_response = response
+                        .content
+                        .chars()
+                        .scan(0usize, |bytes, ch| {
+                            *bytes += ch.len_utf8();
+                            (*bytes <= bounded_planner::MAX_RESPONSE_BYTES).then_some(ch)
+                        })
+                        .collect();
+                }
             }
         }
         let candidate = accepted.ok_or_else(|| format!(

@@ -1,0 +1,105 @@
+package:
+  name: derived-graph-example
+  version: 0.1.0
+records:
+  - name: edge
+    fields:
+      - { name: id, type: string, required: true, rules: { unique: true } }
+      - { name: source, type: string, required: true }
+      - { name: destination, type: string, required: true }
+      - { name: capacity, type: integer, required: true }
+actions:
+  - name: create_edge
+  - name: find_routes
+agent_endpoints:
+  - id: create_edge
+    title: Create edge
+    intent: Store one directed graph edge with its capacity.
+    inputs:
+      - { name: id, type: string, required: true }
+      - { name: source, type: string, required: true }
+      - { name: destination, type: string, required: true }
+      - { name: capacity, type: integer, required: true }
+    outputs:
+      - { name: id, type: string }
+    backing: { actions: [create_edge] }
+    side_effects: [records.create]
+    risk: low
+    approval: none
+    execution:
+      operation_contract:
+        kind: create
+        record: edge
+        collection: edges
+        inputs:
+          - { name: id, type: string, required: true }
+          - { name: source, type: string, required: true }
+          - { name: destination, type: string, required: true }
+          - { name: capacity, type: integer, required: true }
+        select: [id]
+        values: { id: '$input.id', source: '$input.source', destination: '$input.destination', capacity: '$input.capacity' }
+    examples:
+      - name: create_a_to_b
+        summary: Create an edge whose capacity is ten units.
+        input: { id: ab, source: a, destination: b, capacity: 10 }
+        expected_output: { id: ab }
+  - id: find_routes
+    title: Find routes and capacity
+    intent: Find bounded directed routes and calculate the highest bottleneck capacity among the returned paths.
+    inputs:
+      - { name: start, type: string, required: true }
+      - { name: end, type: string, required: true }
+    outputs:
+      - { name: paths, type: array }
+      - { name: path_count, type: integer }
+      - { name: best_capacity, type: integer }
+      - { name: truncated, type: boolean }
+    backing: { actions: [find_routes] }
+    side_effects: []
+    risk: low
+    approval: none
+    execution:
+      kind: record_query
+      entity: edge
+      collection: edges
+      steps:
+        - { op: query, as: links, entity: edge, collection: edges, where: {} }
+        - op: traverse_graph
+          as: walk
+          edges: '$steps.links.items'
+          start: '$input.start'
+          target: '$input.end'
+          from_field: source
+          to_field: destination
+          id_field: id
+          direction: outgoing
+          max_depth: 16
+          max_paths: 128
+        - op: calculate
+          as: summary
+          value:
+            best_capacity:
+              $calc: coalesce
+              args:
+                - $calc: max
+                  args:
+                    - $calc: map
+                      args:
+                        - '$steps.walk.paths'
+                        - $calc: coalesce
+                          args:
+                            - $calc: min
+                              args:
+                                - { $calc: pluck, args: ['$item.edges', capacity] }
+                            - 0
+                - 0
+      return:
+        paths: '$steps.walk.paths'
+        path_count: '$steps.walk.path_count'
+        best_capacity: '$steps.summary.value.best_capacity'
+        truncated: '$steps.walk.truncated'
+    examples:
+      - name: no_matching_routes
+        summary: An unpopulated graph returns no paths and zero available capacity.
+        input: { start: unknown-a, end: unknown-b }
+        expected_output: { paths: [], path_count: 0, best_capacity: 0, truncated: false }

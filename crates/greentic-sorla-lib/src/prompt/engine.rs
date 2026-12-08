@@ -479,7 +479,10 @@ where
 }
 
 fn record_operation_guidance() -> &'static str {
-    r#"- Prefer operation_json for record operations. Its schema is: kind=create|get|query|update|transition, record=exact record name, collection=explicit collection, inputs=[{name,type,required,sensitive}], select=[existing field names], aliases=an optional output-name to source-field map, where={field: literal or $input.name}, values={field: literal or $input.name or $generated.uuid or $now}, related=[{name,record,collection,select,where}]. A related predicate uses $record.field to join to the required parent result. Read-only get/query may not contain mutation values. Get/update/transition require a unique key predicate using required inputs. Query inputs include optional integer limit and offset. The compiler derives schemas and return mappings from actual record types; keep endpoint inputs/outputs consistent with the derived contract and supply matching examples. Never invent a success for unsupported pricing, reservation or provider behavior: custom operations require explicit supported native execution or precise capability diagnostics."#
+    r#"- Prefer operation_json for record operations. Its schema is: kind=create|get|query|update|transition, record=exact record name, collection=explicit collection, inputs=[{name,type,required,sensitive}], select=[existing field names], aliases=an optional output-name to source-field map, where={field: literal or $input.name}, values={field: literal or $input.name or $generated.uuid or $now}, related=[{name,record,collection,select,where}]. A related predicate uses $record.field to join to the required parent result. Read-only get/query may not contain mutation values. Get/update/transition require a unique key predicate using required inputs. Query inputs must include required integer limit and offset. The compiler derives schemas and return mappings from actual record types; keep endpoint inputs/outputs consistent with the derived contract and supply matching examples. Never invent a success for unsupported pricing, reservation or provider behavior: custom operations require explicit supported native execution or precise capability diagnostics.
+- execution_json is a JSON-encoded command object with kind=record_query|record_mutation, entity=exact record name, collection=explicit collection, steps=[native step objects], return={output_name:result expression}. Every step MUST use op for its operation and as for its unique result alias, never type/name/command or an object keyed by aliases. Native data ops are query, find_one, create, update_where, increment_where, delete_where, foreach. Query exposes $steps.alias.items (record data) and $steps.alias.records (stored wrappers); find_one exposes $steps.alias.data. Required outputs must all have explicit return entries. Exact example: {"kind":"record_query","entity":"asset","collection":"assets","steps":[{"op":"query","as":"page","entity":"asset","collection":"assets","where":{}},{"op":"calculate","as":"size","value":{"$calc":"count","args":["$steps.page.items"]}}],"return":{"assets":"$steps.page.items","count":"$steps.size.value"}}. foreach uses {"op":"foreach","as":"batch","items":"$input.items","do":[{"op":"create","entity":"asset","collection":"assets","input":"$item"}]}. All array paths use dot indices (items.0.id), not JavaScript brackets.
+- For graph traversal and derived calculations use explicit execution_json with native named steps, not operation_json CRUD. Query actual typed records, then use traverse_graph (edges=$steps.query.items, start=$input.start_id, optional target=$input.end_id, from_field/to_field/id_field, direction=outgoing|incoming|both, max_depth<=64, max_nodes<=10000, max_edges<=100000, max_paths<=1000). Results contain nodes, edges, paths (nodes/edges/edge_ids/hops/cost), node_count, edge_count, path_count, truncated. Always declare and return boolean truncated. Without target it computes reachability; with target it enumerates bounded simple paths, avoiding cycles. Weighted paths sort by cost within the bounded result set; do not claim global weighted-shortest completeness when truncated.
+- calculate steps take value as a JSON expression and expose $steps.alias.value. Expressions use {"$calc":"function","args":[...]}. Functions: add, subtract, multiply, divide, count, sum, avg, min, max, abs, floor, ceil, round, eq, ne, gt, gte, lt, lte, and, or, not, if, coalesce, map, filter, pluck, distinct, flatten, concat, contains, difference, any, all, get, sort, date_diff_seconds, to_json, join. References: $input.name, $steps.alias.path, $now; map/filter bind $item/$index and nested collection scopes expose $parent. get/pluck take dot field paths. sort takes array, field path (empty for scalars), asc|desc. date_diff_seconds subtracts two RFC3339 timestamps. to_json serializes computed objects/arrays; join takes string array and separator. Empty min/max/avg return null; handle missing data explicitly. Derive values from actual inputs/results, never placeholder success metrics. calculate and traverse_graph are read-only and valid inside record_query plans."#
 }
 
 /// Keep the reviewed records/actions deterministic; ask the model only for
@@ -528,6 +531,7 @@ fn complete_staged_endpoint_contracts<Llm: LlmCapability>(
     let schema = openai_strict_json_schema(serde_json::json!({
         "type":"object", "properties":{"agent_endpoints":endpoint_schema}
     }));
+    let mut previous_response = String::new();
     for _ in 0..=MAX_ANSWER_REPAIRS {
         let response = llm.complete(LlmRequest {
             provider: config.provider.clone(), model: config.model.clone(),
@@ -536,6 +540,7 @@ fn complete_staged_endpoint_contracts<Llm: LlmCapability>(
             messages: vec![LlmMessage { role:LlmRole::User, content:{
                 let mut context = endpoint_batches::context(business_prompt, follow_up_answers, &staged, draft);
                 context["validation_errors"] = serde_json::json!(validation_error);
+                context["previous_response"] = serde_json::json!(previous_response);
                 context["required_endpoint_ids"] = serde_json::json!(expected_ids);
                 context.to_string()
             } }],
@@ -549,6 +554,7 @@ fn complete_staged_endpoint_contracts<Llm: LlmCapability>(
                     .to_string();
             continue;
         }
+        previous_response = response.content.clone();
         let Some(output) = parse_json_value_response(&response.content).and_then(|value| {
             value
                 .get("agent_endpoints")
@@ -1011,7 +1017,7 @@ fn validate_answers_document_with_endpoint_checks(
         .into_iter()
         .filter(|diagnostic| {
             diagnostic.severity == crate::DiagnosticSeverity::Error
-                || diagnostic.code.starts_with("sorla.agent_endpoint.")
+                || (generated && diagnostic.code.starts_with("sorla.agent_endpoint."))
                 || (generated
                     && diagnostic.code == "sorla.parse.warning"
                     && diagnostic
@@ -2546,7 +2552,9 @@ A high-quality answers.json:
 - Provides explicit agent_endpoints.items for agent-facing actions, with required inputs before optional ones, actual typed outputs, backing references, and at least one realistic example consistent with those schemas. Do not rely on name-only action inference to invent contracts.
 - The structured response carries arbitrary endpoint payloads as JSON-encoded strings: execution_json for an explicit executable plan with native steps and a return object covering every declared output, and examples[].input_json / expected_output_json for example objects. They are decoded into execution, input, and expected_output before compilation. Include all required input values and output fields in examples. Never use empty or invented placeholder contracts to silence validation.
 - For agent-exposed business operations with non-trivial side effects, include explicit operational_indexes for uniqueness/idempotency constraints and agent_endpoints.items[].execution plans so sorla.yaml is the durable source of truth, not generator heuristics. Use generic steps such as find_one, create, delete_where, increment_where, query with order_by, and when guards.
-- Prefer operation_json for record operations. Its schema is: kind=create|get|query|update|transition, record=exact record name, collection=explicit collection, inputs=[{{name,type,required,sensitive}}], select=[existing field names], aliases=an optional output-name to source-field map, where={{field: literal or $input.name}}, values={{field: literal or $input.name or $generated.uuid or $now}}, related=[{{name,record,collection,select,where}}]. A related predicate uses $record.field to join to the required parent result. Read-only get/query may not contain mutation values. Get/update/transition require a unique key predicate using required inputs. Query inputs include optional integer limit and offset. The compiler derives schemas and return mappings from actual record types; keep endpoint inputs/outputs consistent with the derived contract and supply matching examples. Never invent a success for unsupported pricing, reservation or provider behavior: custom operations require explicit supported native execution or precise capability diagnostics.
+- Prefer operation_json for record operations. Its schema is: kind=create|get|query|update|transition, record=exact record name, collection=explicit collection, inputs=[{{name,type,required,sensitive}}], select=[existing field names], aliases=an optional output-name to source-field map, where={{field: literal or $input.name}}, values={{field: literal or $input.name or $generated.uuid or $now}}, related=[{{name,record,collection,select,where}}]. A related predicate uses $record.field to join to the required parent result. Read-only get/query may not contain mutation values. Get/update/transition require a unique key predicate using required inputs. Query inputs must include required integer limit and offset. The compiler derives schemas and return mappings from actual record types; keep endpoint inputs/outputs consistent with the derived contract and supply matching examples. Never invent a success for unsupported pricing, reservation or provider behavior: custom operations require explicit supported native execution or precise capability diagnostics.
+- For graph traversal and derived calculations use explicit execution_json with native named steps, not operation_json CRUD. Query actual typed records, then use traverse_graph (edges=$steps.query.items, start=$input.start_id, optional target=$input.end_id, from_field/to_field/id_field, direction=outgoing|incoming|both, max_depth<=64, max_nodes<=10000, max_edges<=100000, max_paths<=1000). Results contain nodes, edges, paths (nodes/edges/edge_ids/hops/cost), node_count, edge_count, path_count, truncated. Always declare and return boolean truncated. Without target it computes reachability; with target it enumerates bounded simple paths, avoiding cycles. Weighted paths sort by cost within the bounded result set; do not claim global weighted-shortest completeness when truncated.
+- calculate steps take value as a JSON expression and expose $steps.alias.value. Expressions use {{"$calc":"function","args":[...]}}. Functions: add, subtract, multiply, divide, count, sum, avg, min, max, abs, floor, ceil, round, eq, ne, gt, gte, lt, lte, and, or, not, if, coalesce, map, filter, pluck, distinct, flatten, concat, contains, difference, any, all, get, sort, date_diff_seconds, to_json, join. References: $input.name, $steps.alias.path, $now; map/filter bind $item/$index and nested collection scopes expose $parent. get/pluck take dot field paths. sort takes array, field path (empty for scalars), asc|desc. date_diff_seconds subtracts two RFC3339 timestamps. to_json serializes computed objects/arrays; join takes string array and separator. Empty min/max/avg return null; handle missing data explicitly. Derive values from actual inputs/results, never placeholder success metrics. calculate and traverse_graph are read-only and valid inside record_query plans.
 - Native query steps accept limit and offset expressions. Return paginated data from $steps.result.items and limit/offset/total from that same query result; its total is calculated before paging with identical filters. Do not invent separate count predicates.
 - Uses policies and approvals for ranking rules, fraud checks, additional permission gates, risky changes, or human review. Authorization roles decide who may invoke or mutate; approvals decide whether a permitted action still needs review.
 - Keeps provider requirements abstract and capability-oriented, not hardcoded to a vendor.
@@ -2589,8 +2597,11 @@ Apply this quality bar when repair requires filling missing business semantics:
 
 Endpoint parser warnings are generation failures: fix missing outputs and examples without dropping existing operations. Use explicit agent_endpoints.items with real typed outputs, backing references, and required inputs before optional ones. Arbitrary payloads use JSON-encoded strings in execution_json and examples[].input_json / expected_output_json; these are decoded before compilation.
 
+{native_guidance}
+
 The repaired answers must satisfy the Greentic SoRLa wizard schema enforced by the API response_format and local validation."#,
-        quality_rubric = sorla_quality_rubric()
+        quality_rubric = sorla_quality_rubric(),
+        native_guidance = record_operation_guidance()
     )
 }
 
@@ -5553,7 +5564,7 @@ mod tests {
 
     #[test]
     fn llm_prompts_explain_answers_json_objective() {
-        let schema = "{}";
+        let schema = r#"{"title":"schema-must-not-be-inlined"}"#;
         for prompt in [
             prompt_authoring_system_prompt(schema),
             planner_system_prompt(schema),
@@ -6688,3 +6699,37 @@ mod placeholder_rule_tests {
 #[cfg(test)]
 #[path = "cpq_replay_tests.rs"]
 mod cpq_replay_tests;
+
+#[cfg(test)]
+mod reviewed_base_regression_tests {
+    use super::*;
+    #[test]
+    fn reviewed_asset_dependency_answers_base_preserves_reviewed_tables() {
+        let draft: SorDesignDraft =
+            serde_json::from_str(include_str!("fixtures/reviewed-asset-dependencies.json"))
+                .unwrap();
+        let answers = reviewed_answers_base(&draft).expect(
+            "A reviewed schema must reach endpoint completion without a whole-model rewrite",
+        );
+        let original = serde_json::to_value(&draft).unwrap();
+        assert!(design_preservation_errors(&answers, &original).is_empty());
+        assert!(
+            validate_generated_answers_preserving_design(&answers, &draft).is_err(),
+            "Incomplete endpoint contracts must still be rejected at the public generation boundary"
+        );
+        assert!(
+            answers["events"]["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|e| e["name"] == "dependency_deleted")
+        );
+        assert!(
+            answers["projections"]["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|p| p["name"] == "dependency_removal_index")
+        );
+    }
+}
