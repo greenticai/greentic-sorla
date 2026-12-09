@@ -530,3 +530,315 @@ fn internal_schema_validation_completes_without_an_external_capability_question(
             .contains("record-driven JSON Schemas")
     );
 }
+
+struct NativeOnlyLlm {
+    good: Value,
+    deferred_id: Option<String>,
+}
+impl LlmCapability for NativeOnlyLlm {
+    fn complete(&self, request: LlmRequest) -> Result<LlmResponse, String> {
+        let batch: Value = serde_json::from_str(&request.messages[1].content).unwrap();
+        let mut items = vec![];
+        let mut gaps = vec![];
+        for id in batch["required_endpoint_ids"].as_array().unwrap() {
+            if self
+                .deferred_id
+                .as_deref()
+                .is_none_or(|d| id.as_str() == Some(d))
+            {
+                gaps.push(serde_json::json!({"endpoint_id":id,"category":"pricing",
+                    "capability":"deterministic_pricing_flow", "reason":"Native steps cannot evaluate the pricing policy or persist its multi-line results atomically."}));
+            } else {
+                items.push(
+                    self.good["agent_endpoints"]["items"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .find(|e| e["id"] == *id)
+                        .unwrap()
+                        .clone(),
+                );
+            }
+        }
+        Ok(LlmResponse {
+            content: serde_json::json!({
+                "agent_endpoints":{"enabled":true,"items":items},"capability_requirements":gaps
+            })
+            .to_string(),
+            usage: None,
+        })
+    }
+}
+
+#[test]
+fn native_only_mixed_batches_defer_only_unavailable_exports_and_keep_the_model() {
+    let good = fixture();
+    let llm = NativeOnlyLlm {
+        good: good.clone(),
+        deferred_id: Some("endpoint_1".into()),
+    };
+    let mut staged = good.clone();
+    for item in staged["agent_endpoints"]["items"].as_array_mut().unwrap() {
+        item["examples"] = serde_json::json!([]);
+    }
+    let result = complete(
+        &llm,
+        &config(),
+        "Exclude unsupported operations from executable scope.",
+        &[],
+        staged.clone(),
+        None,
+        &inferred(&staged),
+    )
+    .unwrap();
+    assert_eq!(result["records"], good["records"]);
+    assert_eq!(result["actions"], good["actions"]);
+    assert_eq!(result["policies"], good["policies"]);
+    assert_eq!(
+        result["deferred_operations"][0]["endpoint_id"],
+        "endpoint_1"
+    );
+    assert_eq!(
+        result["deferred_operations"][0]["reviewed_endpoint"]["id"],
+        "endpoint_1"
+    );
+    let exported = result["agent_endpoints"]["items"].as_array().unwrap();
+    assert_eq!(exported.len(), 8);
+    assert!(!exported.iter().any(|e| e["id"] == "endpoint_1"));
+    for endpoint in exported {
+        assert_eq!(
+            endpoint,
+            good["agent_endpoints"]["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|e| e["id"] == endpoint["id"])
+                .unwrap()
+        );
+    }
+    validate_generated_answers_document(&result).unwrap();
+}
+
+#[test]
+fn native_only_can_finish_with_records_when_all_exports_are_unavailable() {
+    let draft: SorDesignDraft = serde_json::from_value(serde_json::json!({
+        "summary":"Commercial pricing results", "records":[
+            {"name":"pricing_calculation","fields":[{"name":"id","type_name":"uuid","required":true}]},
+            {"name":"pricing_calculation_line","fields":[{"name":"id","type_name":"uuid","required":true}]}
+        ], "actions":[{"name":"calculate_pricing","description":"Evaluate deterministic pricing rules and persist multi-line results atomically."}]
+    })).unwrap();
+    let llm = NativeOnlyLlm {
+        good: Value::Null,
+        deferred_id: None,
+    };
+    let engine = DefaultPromptAuthoringEngine::new(llm);
+    let mut session = engine
+        .start_session(PromptSessionConfig {
+            locale: None,
+            schema_version: None,
+            package_name_hint: None,
+            package_version_hint: None,
+            llm: config(),
+        })
+        .unwrap();
+    session.business_prompt = Some("Omit unsupported executable endpoints.".into());
+    session.draft_model = Some(draft.clone());
+    session.phase = PromptPhase::AskingTargetedQuestions;
+    session.questions = vec![PromptQuestion {
+        id: "execution-capability.calculate_pricing.pricing.deterministic_pricing_flow".into(),
+        text: "Which installed capability binding should implement deterministic_pricing_flow?"
+            .into(),
+        help: None,
+        answer_kind: PromptAnswerKind::FreeText,
+        required: true,
+        risk: PromptQuestionRisk::High,
+        depends_on: vec![],
+    }];
+    let output = engine
+        .next_turn(PromptTurnInput {
+            session,
+            user_message: "generate answers".into(),
+        })
+        .unwrap();
+    assert_eq!(output.session.phase, PromptPhase::Completed);
+    assert!(output.next_questions.is_empty());
+    assert!(output.session.questions.is_empty());
+    assert!(output.assistant_message.contains("deferred"));
+    let result = output.answers_document.unwrap();
+    assert_eq!(result["records"]["items"].as_array().unwrap().len(), 2);
+    assert_eq!(result["actions"][0]["name"], "calculate_pricing");
+    assert_eq!(result["agent_endpoints"]["enabled"], false);
+    assert!(
+        result["agent_endpoints"]["items"]
+            .as_array()
+            .is_none_or(Vec::is_empty)
+    );
+    assert_eq!(
+        result["deferred_operations"][0]["endpoint_id"],
+        "calculate_pricing"
+    );
+    validate_generated_answers_preserving_design(&result, &draft).unwrap();
+    let diagnostics = super::super::super::deferred_operation_diagnostics(&result);
+    assert_eq!(diagnostics[0]["severity"], "info");
+    assert_eq!(diagnostics[0]["code"], "sorla.operation.deferred");
+    let compiled = crate::normalize_answers(result.clone(), NormalizeOptions).unwrap();
+    let package = greentic_sorla_lang::parser::parse_package(&compiled.source_yaml)
+        .unwrap()
+        .package;
+    assert!(package.agent_endpoints.is_empty());
+    assert_eq!(package.actions.len(), 1);
+    assert_eq!(package.records.len(), 2);
+    if let Ok(directory) = std::env::var("NATIVE_ONLY_REPLAY_OUTPUT") {
+        let directory = std::path::Path::new(&directory);
+        std::fs::create_dir_all(directory).unwrap();
+        std::fs::write(
+            directory.join("native-only-pricing-answers.json"),
+            serde_json::to_vec_pretty(&result).unwrap(),
+        )
+        .unwrap();
+        let normalized = crate::normalize_answers(result, NormalizeOptions).unwrap();
+        std::fs::write(
+            directory.join("native-only-pricing.sorla.yaml"),
+            normalized.source_yaml,
+        )
+        .unwrap();
+    }
+}
+
+#[test]
+fn original_cpq_prompt_explicitly_excludes_unsupported_endpoints() {
+    assert!(super::super::super::defers_unsupported_operations(
+        include_str!("../fixtures/native-only-cpq-v3-prompt.md")
+    ));
+    assert!(!super::super::super::defers_unsupported_operations(
+        include_str!("../fixtures/reviewed-cpq-v3-incomplete.json")
+    ));
+}
+
+fn cpq_native_read_fixture() -> (Value, Value) {
+    use serde_json::json;
+    let draft: SorDesignDraft = serde_json::from_value(json!({
+        "summary":"Native CPQ product and configuration reads",
+        "records":[
+            {"name":"product","fields":[{"name":"id","type_name":"uuid","required":true,"rules":{"unique":true}},{"name":"name","type_name":"string","required":true}]},
+            {"name":"schema_attribute","fields":[{"name":"id","type_name":"uuid","required":true,"rules":{"unique":true}},{"name":"schema_id","type_name":"uuid","required":true},{"name":"display_order","type_name":"integer","required":true}]}
+        ],
+        "actions":[{"name":"get_product","risk":"low"},{"name":"get_applicable_configuration_questions","risk":"low"}]
+    })).unwrap();
+    let staged = reviewed_answers_base(&draft).unwrap();
+    let mut good = staged.clone();
+    good["agent_endpoints"]["enabled"] = serde_json::json!(true);
+    let endpoints = inferred(&staged)
+        .iter()
+        .map(|e| serde_json::to_value(e).unwrap())
+        .collect::<Vec<_>>();
+    good["agent_endpoints"]["items"] = json!(endpoints);
+    let uuid = "00000000-0000-4000-8000-000000000001";
+    for e in good["agent_endpoints"]["items"].as_array_mut().unwrap() {
+        e["side_effects"] = json!([]);
+        if e["id"] == "get_product" {
+            e["inputs"] = json!([{"name":"product_id","type":"uuid","required":true}]);
+            e["outputs"] = json!([{"name":"product","type":"object"}]);
+            e["execution"] = json!({"kind":"record_query","entity":"product","collection":"products",
+                "steps":[{"op":"find_one","as":"found","entity":"product","collection":"products","filter":{"id":"$input.product_id"},"required":true}],
+                "return":{"product":"$steps.found.data"}});
+            e["examples"] = json!([{"name":"found","summary":"Product details","input":{"product_id":uuid},"expected_output":{"product":{"id":uuid,"name":"Example"}}}]);
+        } else {
+            e["inputs"] = json!([{"name":"schema_id","type":"uuid","required":true},{"name":"limit","type":"integer","required":true},{"name":"offset","type":"integer","required":true}]);
+            e["outputs"] = json!([{"name":"items","type":"array"},{"name":"limit","type":"integer"},{"name":"offset","type":"integer"},{"name":"total","type":"integer"}]);
+            e["execution"] = json!({"kind":"record_query","entity":"schema_attribute","collection":"schema_attributes",
+                "steps":[{"op":"query","as":"page","entity":"schema_attribute","collection":"schema_attributes","filter":{"schema_id":"$input.schema_id"},"limit":"$input.limit","offset":"$input.offset"}],
+                "return":{"items":"$steps.page.items","limit":"$steps.page.limit","offset":"$steps.page.offset","total":"$steps.page.total"}});
+            e["examples"] = json!([{"name":"empty","summary":"No configured attributes","input":{"schema_id":uuid,"limit":10,"offset":0},"expected_output":{"items":[],"limit":10,"offset":0,"total":0}}]);
+        }
+    }
+    normalize_answers_json_for_validation(&mut good);
+    validate_generated_answers_document(&good).unwrap();
+    (staged, good)
+}
+
+#[test]
+fn rejected_cpq_candidate_types_can_be_corrected_to_the_same_native_result_shapes() {
+    struct RepairTypes {
+        good: Value,
+        calls: std::cell::Cell<usize>,
+    }
+    impl LlmCapability for RepairTypes {
+        fn complete(&self, _: LlmRequest) -> Result<LlmResponse, String> {
+            let first = self.calls.get() == 0;
+            self.calls.set(self.calls.get() + 1);
+            let mut response = self.good.clone();
+            if first {
+                for e in response["agent_endpoints"]["items"].as_array_mut().unwrap() {
+                    e["outputs"][0]["type"] = if e["id"] == "get_product" {
+                        serde_json::json!("array")
+                    } else {
+                        serde_json::json!("object")
+                    };
+                    e["examples"] = serde_json::json!([]);
+                }
+            }
+            Ok(LlmResponse {
+                content: response.to_string(),
+                usage: None,
+            })
+        }
+    }
+    let (staged, good) = cpq_native_read_fixture();
+    let llm = RepairTypes {
+        good: good.clone(),
+        calls: std::cell::Cell::new(0),
+    };
+    let result = complete(
+        &llm,
+        &config(),
+        "Native CPQ reads",
+        &[],
+        staged.clone(),
+        None,
+        &inferred(&staged),
+    )
+    .unwrap();
+    assert_eq!(llm.calls.get(), 2);
+    assert_eq!(
+        result["agent_endpoints"]["items"],
+        good["agent_endpoints"]["items"]
+    );
+    assert_eq!(result["records"], staged["records"]);
+}
+
+#[test]
+fn object_type_aliases_are_equivalent_but_array_and_object_are_distinct() {
+    let before = serde_json::json!({"outputs":[{"name":"product","type":"json"}]});
+    let mut after = before.clone();
+    after["outputs"][0]["type"] = serde_json::json!("object");
+    repair::preserve_interface(&before, &after).unwrap();
+    after["outputs"][0]["type"] = serde_json::json!("array");
+    assert!(repair::preserve_interface(&before, &after).is_err());
+}
+
+#[test]
+fn candidate_type_correction_cannot_erase_a_native_return_or_reviewed_output_type() {
+    let (_, good) = cpq_native_read_fixture();
+    let actual = good["agent_endpoints"]["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["id"] == "get_applicable_configuration_questions")
+        .unwrap()
+        .clone();
+    let mut rejected = actual.clone();
+    rejected["outputs"][0]["type"] = serde_json::json!("object");
+    let records = &good["records"]["items"];
+    repair::preserve_failed_candidate(&rejected, &actual, records).unwrap();
+    let mut echo = actual.clone();
+    echo["execution"]["return"]["items"] = serde_json::json!("$input.items");
+    assert!(repair::preserve_failed_candidate(&rejected, &echo, records).is_err());
+    let mut constant = actual.clone();
+    constant["execution"]["return"]["items"] = serde_json::json!([]);
+    assert!(repair::preserve_failed_candidate(&rejected, &constant, records).is_err());
+    assert!(
+        repair::preserve_interface(&rejected, &actual).is_err(),
+        "A reviewed interface is still immutable; only failed proposals get grounded type correction"
+    );
+}

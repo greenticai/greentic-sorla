@@ -43,6 +43,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 pub mod derived_contract;
 pub mod operation_contract;
+mod optional_calculation_inputs;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -5296,6 +5297,21 @@ fn sorx_runtime_path(endpoint: &AgentEndpointIr, ir: &CanonicalIr) -> String {
 }
 
 fn sorx_runtime_command_spec(
+    endpoint: &AgentEndpointIr,
+    ir: &CanonicalIr,
+) -> Option<serde_json::Value> {
+    let mut command = sorx_runtime_command_spec_unlowered(endpoint, ir)?;
+    let optional = endpoint
+        .inputs
+        .iter()
+        .filter(|input| !input.required)
+        .map(|input| input.name.clone())
+        .collect();
+    optional_calculation_inputs::normalize(&mut command, &optional);
+    Some(command)
+}
+
+fn sorx_runtime_command_spec_unlowered(
     endpoint: &AgentEndpointIr,
     ir: &CanonicalIr,
 ) -> Option<serde_json::Value> {

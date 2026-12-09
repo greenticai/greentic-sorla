@@ -1705,6 +1705,10 @@ struct NamedAnswer {
 struct AgentEndpointAnswers {
     #[serde(default)]
     enabled: Option<bool>,
+    /// Host-authored native-only scope may keep logical actions without exports.
+    /// None preserves legacy action inference for ordinary wizard documents.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    infer_from_actions: Option<bool>,
     #[serde(default)]
     ids: Option<Vec<String>>,
     #[serde(default)]
@@ -2136,6 +2140,7 @@ fn answers_document_from_v2(answers: &prompt::AnswersV2) -> Result<AnswersDocume
                 .collect(),
         }),
         agent_endpoints: Some(AgentEndpointAnswers {
+            infer_from_actions: None,
             enabled: Some(true),
             ids: Some(
                 plan.agent_endpoints
@@ -8409,7 +8414,14 @@ fn resolve_create_answers(answers: &AnswersDocument) -> Result<ResolvedAnswers, 
     artifacts.dedup();
     let mut agent_endpoint_values =
         resolve_agent_endpoint_answers(answers.agent_endpoints.as_ref());
-    if agent_endpoint_values.items.is_empty() && !answers.actions.is_empty() {
+    if agent_endpoint_values.items.is_empty()
+        && !answers.actions.is_empty()
+        && answers
+            .agent_endpoints
+            .as_ref()
+            .and_then(|a| a.infer_from_actions)
+            != Some(false)
+    {
         agent_endpoint_values.enabled = true;
         agent_endpoint_values.ids = Vec::new();
         let record_items = answers
@@ -8608,7 +8620,14 @@ fn resolve_update_answers(
     };
     let mut agent_endpoint_values =
         resolve_agent_endpoint_update_answers(answers.agent_endpoints.as_ref(), &previous);
-    if agent_endpoint_values.items.is_empty() && !resolved_actions.is_empty() {
+    if agent_endpoint_values.items.is_empty()
+        && !resolved_actions.is_empty()
+        && answers
+            .agent_endpoints
+            .as_ref()
+            .and_then(|a| a.infer_from_actions)
+            != Some(false)
+    {
         agent_endpoint_values.enabled = true;
         agent_endpoint_values.ids = Vec::new();
         let record_items = answers
@@ -11906,6 +11925,7 @@ fn answers_document_from_qa_answers(answers: serde_json::Value) -> Result<Answer
             items: Vec::new(),
         }),
         agent_endpoints: Some(AgentEndpointAnswers {
+            infer_from_actions: None,
             enabled: Some(get_required_bool(object, "agent_endpoints_enabled")?),
             ids: object
                 .get("agent_endpoint_ids")

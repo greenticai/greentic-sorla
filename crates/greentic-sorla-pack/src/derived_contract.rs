@@ -418,15 +418,7 @@ pub fn uses_derived(steps: &Value) -> bool {
         matches!(s["op"].as_str(), Some("calculate" | "traverse_graph")) || uses_derived(&s["do"])
     })
 }
-pub fn validate(endpoint: &Value, records: &Value) -> Result<(), String> {
-    if uses_derived(&endpoint["execution"]["steps"])
-        && endpoint["execution"].get("record_selector").is_some()
-    {
-        return Err("Derived plans require statically bound records".into());
-    }
-    if endpoint["execution"]["kind"].as_str().is_none() {
-        return Err("Execution plans require a side-effect classification kind".into());
-    }
+fn execution_context<'a>(endpoint: &Value, records: &'a Value) -> Result<Context<'a>, String> {
     let inputs = object(
         endpoint["inputs"]
             .as_array()
@@ -444,6 +436,54 @@ pub fn validate(endpoint: &Value, records: &Value) -> Result<(), String> {
         mutation: false,
     };
     context.steps(&endpoint["execution"]["steps"], None)?;
+    Ok(context)
+}
+
+/// Infer wire result shapes from native steps and record schemas, independently
+/// of the output descriptors proposed by the authoring model. Unknown, nullable
+/// only, dynamic and literal/input-echo results are not type-repair evidence.
+pub fn inferred_output_types(
+    endpoint: &Value,
+    records: &Value,
+) -> Result<BTreeMap<String, String>, String> {
+    if endpoint["execution"]
+        .get("record_selector")
+        .is_some_and(|value| !value.is_null())
+    {
+        return Err("Output type inference requires statically bound records".into());
+    }
+    let mut context = execution_context(endpoint, records)?;
+    let returns = endpoint["execution"]["return"]
+        .as_object()
+        .ok_or("Execution requires explicit return mappings")?;
+    let mut result = BTreeMap::new();
+    for (name, expression) in returns {
+        if !expression
+            .as_str()
+            .is_some_and(|s| s.starts_with("$steps."))
+        {
+            continue;
+        }
+        let actual = context.expr(expression, None, None, 0)?;
+        if !matches!(actual, Type::Any | Type::Null) {
+            result.insert(name.clone(), type_name(&actual).to_owned());
+        }
+    }
+    Ok(result)
+}
+
+pub fn validate(endpoint: &Value, records: &Value) -> Result<(), String> {
+    if uses_derived(&endpoint["execution"]["steps"])
+        && endpoint["execution"]
+            .get("record_selector")
+            .is_some_and(|value| !value.is_null())
+    {
+        return Err("Derived plans require statically bound records".into());
+    }
+    if endpoint["execution"]["kind"].as_str().is_none() {
+        return Err("Execution plans require a side-effect classification kind".into());
+    }
+    let mut context = execution_context(endpoint, records)?;
     let mut problems = Vec::new();
     if endpoint["execution"]["kind"] == "record_query" && context.mutation {
         problems.push("Read-only execution plans cannot contain mutation steps".to_owned());

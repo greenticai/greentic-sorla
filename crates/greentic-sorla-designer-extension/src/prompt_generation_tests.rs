@@ -40,3 +40,29 @@ fn a_real_compiler_error_remains_an_error_with_the_original_plan() {
     assert_eq!(result["session"], serde_json::to_value(original).unwrap());
     assert_eq!(result["diagnostics"][0]["code"], "sorla.prompt.answers");
 }
+
+#[test]
+fn deferred_native_only_operations_are_successful_with_visible_limitations() {
+    let mut completed = session();
+    completed.phase = greentic_sorla_lib::prompt::PromptPhase::Completed;
+    let result = prompt_turn_json(Ok(greentic_sorla_lib::prompt::PromptTurnOutput {
+        session: completed,
+        assistant_message: "Unsupported pricing was deferred".into(),
+        next_questions: vec![],
+        design_plan: None,
+        answers_document: Some(json!({"deferred_operations":[{
+            "endpoint_id":"calculate_pricing","category":"pricing",
+            "capability":"deterministic_pricing_flow",
+            "reason":"A deterministic pricing evaluator is not installed."}]})),
+    }));
+    assert_eq!(result["status"], "valid");
+    assert_eq!(result["questions"], json!([]));
+    assert_eq!(result["diagnostics"][0]["severity"], "info");
+    assert_eq!(result["diagnostics"][0]["code"], "sorla.operation.deferred");
+    assert!(
+        result["diagnostics"][0]["message"]
+            .as_str()
+            .unwrap()
+            .contains("calculate_pricing")
+    );
+}

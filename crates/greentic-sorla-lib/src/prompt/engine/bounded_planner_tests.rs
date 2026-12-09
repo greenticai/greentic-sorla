@@ -360,3 +360,88 @@ fn metric_aliases_are_canonicalized_without_changing_business_values() {
         "equals"
     );
 }
+
+#[test]
+fn supplied_cpq_below_size_threshold_never_rewrites_the_whole_answers_document() {
+    struct BoundedOnly;
+    impl LlmCapability for BoundedOnly {
+        fn complete(&self, request: LlmRequest) -> Result<LlmResponse, String> {
+            assert!(request.system_prompt.contains("bounded planning step"));
+            assert!(
+                request.messages[1]
+                    .content
+                    .contains("unknown record `solution`")
+            );
+            Err("offline-bounded-cpq-repair-reached".into())
+        }
+    }
+    let draft: SorDesignDraft =
+        serde_json::from_str(include_str!("../fixtures/reviewed-cpq-v3-incomplete.json")).unwrap();
+    assert_eq!(draft.records.len(), 10);
+    assert!(!is_large(&draft));
+    assert!(
+        reviewed_answers_base(&draft)
+            .unwrap_err()
+            .contains("unknown record `solution`")
+    );
+    let mut session = DefaultPromptAuthoringEngine::new(BoundedOnly)
+        .start_session(PromptSessionConfig {
+            llm: config(),
+            locale: None,
+            schema_version: None,
+            package_name_hint: None,
+            package_version_hint: None,
+        })
+        .unwrap();
+    session.draft_model = Some(draft.clone());
+    session.business_prompt = Some(serde_json::to_string(&draft).unwrap());
+    let error = DefaultPromptAuthoringEngine::new(BoundedOnly)
+        .generate_answers(session)
+        .unwrap_err();
+    assert!(error.contains("offline-bounded-cpq-repair-reached"));
+    assert!(error.contains("unknown record `solution`"));
+}
+
+#[test]
+fn missing_event_record_is_added_incrementally_without_rewriting_existing_records() {
+    let draft: SorDesignDraft = serde_json::from_value(serde_json::json!({
+        "summary":"Customers and their draft solutions",
+        "records":[{"name":"customer","fields":[{"name":"id","type_name":"uuid","required":true,"rules":{"unique":true}}]}],
+        "events":[{"name":"solution_created","record":"solution"}]
+    })).unwrap();
+    let llm = QueueLlm::new(vec![response(vec![patch(
+        "add",
+        "/records/-",
+        serde_json::json!({
+            "name":"solution","fields":[{"name":"id","type_name":"uuid","required":true,"rules":{"unique":true}}]
+        }),
+    )])]);
+    let answers = generate_answers(
+        &llm,
+        &config(),
+        "Store customers and draft solutions",
+        &[],
+        &draft,
+    )
+    .unwrap();
+    validate_generated_answers_preserving_design(&answers, &draft).unwrap();
+    assert_eq!(answers["records"]["items"].as_array().unwrap().len(), 2);
+    assert_eq!(answers["events"]["items"][0]["record"], "solution");
+    assert_eq!(llm.requests.borrow().len(), 1);
+}
+
+#[test]
+fn no_progress_reports_original_schema_error_instead_of_rewriting_or_looping() {
+    let draft: SorDesignDraft = serde_json::from_value(serde_json::json!({
+        "summary":"Incomplete reviewed model",
+        "records":[{"name":"customer","fields":[{"name":"id","type_name":"uuid"}]}],
+        "events":[{"name":"solution_created","record":"solution"}]
+    }))
+    .unwrap();
+    let llm = QueueLlm::new(vec![response(vec![])]);
+    let error =
+        generate_answers(&llm, &config(), "Keep the reviewed model", &[], &draft).unwrap_err();
+    assert!(error.contains("no progress"));
+    assert!(error.contains("unknown record `solution`"));
+    assert_eq!(llm.requests.borrow().len(), 1);
+}

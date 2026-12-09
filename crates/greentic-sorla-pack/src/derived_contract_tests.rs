@@ -151,3 +151,45 @@ fn native_value_validation_can_feed_derived_calculations() {
             .contains("declares boolean")
     );
 }
+
+#[test]
+fn native_output_inference_is_independent_of_rejected_output_descriptors() {
+    let original = endpoint();
+    let expected = inferred_output_types(&original, &records()).unwrap();
+    let mut rejected = original.clone();
+    for output in rejected["outputs"].as_array_mut().unwrap() {
+        output["type"] = json!("array");
+    }
+    assert_eq!(
+        inferred_output_types(&rejected, &records()).unwrap(),
+        expected
+    );
+    assert_eq!(expected["path_count"], "integer");
+    assert_eq!(expected["truncated"], "boolean");
+    assert_eq!(expected["paths"], "string");
+}
+
+#[test]
+fn unknown_results_and_input_echoes_are_not_output_type_repair_evidence() {
+    let mut proposal = endpoint();
+    proposal["execution"]["return"]["paths"] = json!("$input.start");
+    assert!(
+        !inferred_output_types(&proposal, &records())
+            .unwrap()
+            .contains_key("paths")
+    );
+    proposal["execution"]["return"]["paths"] = json!("$steps.missing.paths");
+    assert!(inferred_output_types(&proposal, &records()).is_err());
+}
+
+#[test]
+fn null_optional_record_selector_keeps_static_type_inference() {
+    let original = endpoint();
+    let mut nullable = original.clone();
+    nullable["execution"]["record_selector"] = json!(null);
+    validate(&nullable, &records()).unwrap();
+    assert_eq!(
+        inferred_output_types(&nullable, &records()).unwrap(),
+        inferred_output_types(&original, &records()).unwrap()
+    );
+}
