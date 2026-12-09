@@ -1015,11 +1015,14 @@ pub fn generate_prompt_answers(input: serde_json::Value) -> serde_json::Value {
                     "version": pkg.version
                 });
             }
+            let mut session = request.session;
+            greentic_sorla_lib::prompt::clear_obsolete_capability_questions(&mut session);
+            let diagnostics = greentic_sorla_lib::prompt::deferred_operation_diagnostics(&answers);
             serde_json::json!({
                 "status": "valid",
-                "session": request.session,
+                "session": session,
                 "answers_json": answers,
-                "diagnostics": []
+                "diagnostics": diagnostics
             })
         }
         Err(err) => prompt_generation_error(request.session, err),
@@ -1102,7 +1105,9 @@ fn prompt_turn_json(
             "questions": output.next_questions,
             "design_plan": output.design_plan,
             "answers_json": output.answers_document,
-            "diagnostics": []
+            "diagnostics": output.answers_document.as_ref()
+                .map(greentic_sorla_lib::prompt::deferred_operation_diagnostics)
+                .unwrap_or_else(|| serde_json::json!([]))
         }),
         Err(err) => prompt_error("sorla.prompt.turn", err),
     }

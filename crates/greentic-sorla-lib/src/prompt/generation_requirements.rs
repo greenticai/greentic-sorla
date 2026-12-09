@@ -164,6 +164,29 @@ pub fn generation_clarification(
     })
 }
 
+/// Obsolete binding prompts must not block an explicitly native-only session.
+/// Ordinary clarification questions remain required.
+pub fn clear_obsolete_capability_questions(session: &mut PromptSessionState) {
+    if super::defers_unsupported_operations(session.business_prompt.as_deref().unwrap_or_default())
+    {
+        session
+            .questions
+            .retain(|question| !question.id.starts_with("execution-capability."));
+    }
+}
+
+/// Limitations are informational, preserved for the UI without claiming that
+/// the excluded operations have executable implementations.
+pub fn deferred_operation_diagnostics(answers: &Value) -> Value {
+    Value::Array(answers["deferred_operations"].as_array().into_iter().flatten().map(|item| {
+        serde_json::json!({"severity":"info", "code":"sorla.operation.deferred",
+            "path":format!("agent_endpoints.{}", item["endpoint_id"].as_str().unwrap_or_default()),
+            "message":format!("Deferred `{}` from executable exports under the native-only scope: {}",
+                item["endpoint_id"].as_str().unwrap_or_default(), item["reason"].as_str().unwrap_or_default()),
+            "suggestion":"The reviewed operation and data model are retained as future work. No capability binding is required for this build."})
+    }).collect())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

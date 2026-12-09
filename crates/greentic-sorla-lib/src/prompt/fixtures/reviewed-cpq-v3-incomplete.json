@@ -1,0 +1,1863 @@
+{
+  "actions": [
+    {
+      "description": "Create a customer or prospect record.",
+      "name": "create_customer",
+      "risk": "medium"
+    },
+    {
+      "description": "Update permitted customer master data.",
+      "name": "update_customer",
+      "risk": "medium"
+    },
+    {
+      "description": "Search active products by optional product family, lifecycle status and text against product code or name using AND semantics.",
+      "name": "search_products",
+      "risk": "low"
+    },
+    {
+      "description": "Retrieve a product with inline active variant summaries where supported.",
+      "name": "get_product",
+      "risk": "low"
+    },
+    {
+      "description": "List active variants for a product.",
+      "name": "list_product_variants",
+      "risk": "low"
+    },
+    {
+      "description": "Retrieve active visible attributes associated with a configuration schema ordered by section and display order.",
+      "name": "get_applicable_configuration_questions",
+      "risk": "low"
+    },
+    {
+      "description": "Retrieve allowed values from the applicable reference value set.",
+      "name": "list_allowed_attribute_values",
+      "risk": "low"
+    },
+    {
+      "description": "Create a draft working solution configuration owned by a session or customer.",
+      "name": "create_draft_solution",
+      "risk": "low"
+    },
+    {
+      "description": "Add or amend a draft solution line and selected attribute values.",
+      "name": "update_draft_solution_line",
+      "risk": "low"
+    },
+    {
+      "description": "Persist validation results for a draft solution using deterministic rules.",
+      "name": "validate_solution",
+      "risk": "medium"
+    },
+    {
+      "description": "Retrieve authorised price books, entries and commercial agreements for the caller.",
+      "name": "retrieve_authorised_pricing",
+      "risk": "low"
+    },
+    {
+      "description": "Persist authoritative pricing calculation results produced by a deterministic flow.",
+      "name": "calculate_and_persist_pricing",
+      "risk": "medium"
+    },
+    {
+      "description": "Create a draft quote from a solution using trusted deterministic flow or authorised human authority.",
+      "name": "create_draft_quote",
+      "risk": "medium"
+    },
+    {
+      "description": "Submit a draft quote for deterministic commercial checks and applicable approvals.",
+      "name": "submit_quote_for_approval",
+      "risk": "medium"
+    },
+    {
+      "description": "Record an authorised human approval or rejection decision; AI workers are not permitted.",
+      "name": "record_approval_decision",
+      "risk": "high"
+    },
+    {
+      "description": "Issue an approved quote and freeze its commercial snapshots.",
+      "name": "issue_quote",
+      "risk": "high"
+    },
+    {
+      "description": "Create a new quote revision for material changes and renew validation and approval.",
+      "name": "revise_quote",
+      "risk": "high"
+    },
+    {
+      "description": "Accept an issued quote under authorised permissions and freeze accepted snapshots.",
+      "name": "accept_quote",
+      "risk": "high"
+    },
+    {
+      "description": "Create an order from an exact accepted quote revision with idempotent prevention of duplicates.",
+      "name": "create_order_from_accepted_quote",
+      "risk": "high"
+    },
+    {
+      "description": "List authorised quotes with items, limit, offset, total and deterministic ordering.",
+      "name": "list_quotes",
+      "risk": "low"
+    },
+    {
+      "description": "Retrieve an authorised quote with revision, line and snapshot details.",
+      "name": "get_quote",
+      "risk": "low"
+    },
+    {
+      "description": "Search sales opportunities with native filters and pagination.",
+      "name": "search_opportunities",
+      "risk": "low"
+    },
+    {
+      "description": "Append an immutable audit record for sensitive commercial operations.",
+      "name": "record_audit_event",
+      "risk": "low"
+    }
+  ],
+  "approvals": [
+    {
+      "description": "Sales manager approval for discretionary discount above 10 percent, contractual value above QAR 250000, payment terms above 30 days, contract duration above 36 months, or non-standard billing and setup-charge waivers.",
+      "name": "sales_manager_commercial_approval",
+      "required": true
+    },
+    {
+      "description": "Senior commercial approval for discretionary discount above 20 percent, contractual value above QAR 1000000, payment terms above 60 days, contract duration above 60 months, non-standard contractual commitments or exceptional credit terms; supersedes sales manager approval for the same condition.",
+      "name": "senior_commercial_approval",
+      "required": true
+    },
+    {
+      "description": "Manual confirmation for products marked available on request or requiring manual confirmation.",
+      "name": "manual_delivery_confirmation",
+      "required": true
+    }
+  ],
+  "events": [
+    {
+      "description": "Draft solution was created.",
+      "name": "solution_created",
+      "record": "solution"
+    },
+    {
+      "description": "Draft solution or line configuration was updated.",
+      "name": "solution_updated",
+      "record": "solution"
+    },
+    {
+      "description": "Validation results were persisted for a solution.",
+      "name": "solution_validated",
+      "record": "solution_validation_result"
+    },
+    {
+      "description": "Deterministic pricing calculation was persisted.",
+      "name": "pricing_calculated",
+      "record": "pricing_calculation"
+    },
+    {
+      "description": "Draft quote was created.",
+      "name": "quote_drafted",
+      "record": "quote"
+    },
+    {
+      "description": "Quote was submitted for commercial approval.",
+      "name": "quote_submitted_for_approval",
+      "record": "quote"
+    },
+    {
+      "description": "Approval request was raised.",
+      "name": "approval_requested",
+      "record": "approval_request"
+    },
+    {
+      "description": "Approval decision was recorded.",
+      "name": "approval_decided",
+      "record": "approval_decision"
+    },
+    {
+      "description": "Quote was issued with immutable commercial snapshots.",
+      "name": "quote_issued",
+      "record": "quote"
+    },
+    {
+      "description": "A new quote revision was created.",
+      "name": "quote_revised",
+      "record": "quote_revision"
+    },
+    {
+      "description": "Issued quote was accepted.",
+      "name": "quote_accepted",
+      "record": "quote"
+    },
+    {
+      "description": "Issued quote was declined by the customer.",
+      "name": "quote_declined",
+      "record": "quote"
+    },
+    {
+      "description": "Quote validity expired.",
+      "name": "quote_expired",
+      "record": "quote"
+    },
+    {
+      "description": "Commercial order was created from an accepted quote revision.",
+      "name": "order_created",
+      "record": "commercial_order"
+    },
+    {
+      "description": "Audit record was appended.",
+      "name": "audit_appended",
+      "record": "audit_record"
+    }
+  ],
+  "metrics": [
+    {
+      "aggregate": "count",
+      "depends_on": [],
+      "description": "Count of products in the catalogue.",
+      "dimensions": [
+        "product_family_id",
+        "lifecycle_status"
+      ],
+      "field": null,
+      "filters": [],
+      "formula": null,
+      "grain": "month",
+      "label": "Products",
+      "name": "products_total",
+      "source_record": "product",
+      "time_field": "created_at",
+      "unit": null
+    },
+    {
+      "aggregate": "count",
+      "depends_on": [],
+      "description": "Count of sales opportunities with open status.",
+      "dimensions": [
+        "currency_code",
+        "owner_user_id"
+      ],
+      "field": null,
+      "filters": [
+        {
+          "field": "status",
+          "operator": "equals",
+          "value": "open"
+        }
+      ],
+      "formula": null,
+      "grain": "month",
+      "label": "Open Opportunities",
+      "name": "open_opportunities_count",
+      "source_record": "sales_opportunity",
+      "time_field": "created_at",
+      "unit": null
+    },
+    {
+      "aggregate": "count",
+      "depends_on": [],
+      "description": "Count of working solutions in draft status.",
+      "dimensions": [
+        "configuration_schema_id",
+        "currency_code"
+      ],
+      "field": null,
+      "filters": [
+        {
+          "field": "status",
+          "operator": "equals",
+          "value": "draft"
+        }
+      ],
+      "formula": null,
+      "grain": "month",
+      "label": "Draft Solutions",
+      "name": "draft_solutions_count",
+      "source_record": "solution",
+      "time_field": "created_at",
+      "unit": null
+    },
+    {
+      "aggregate": "count",
+      "depends_on": [],
+      "description": "Count of quotes issued to customers.",
+      "dimensions": [
+        "currency_code"
+      ],
+      "field": null,
+      "filters": [
+        {
+          "field": "status",
+          "operator": "equals",
+          "value": "issued"
+        }
+      ],
+      "formula": null,
+      "grain": "month",
+      "label": "Issued Quotes",
+      "name": "quotes_issued_count",
+      "source_record": "quote",
+      "time_field": "issued_at",
+      "unit": null
+    },
+    {
+      "aggregate": "sum",
+      "depends_on": [],
+      "description": "Sum of contractual value on issued quotes, segmented by currency.",
+      "dimensions": [
+        "currency_code"
+      ],
+      "field": "contractual_value_total",
+      "filters": [
+        {
+          "field": "status",
+          "operator": "equals",
+          "value": "issued"
+        }
+      ],
+      "formula": null,
+      "grain": "month",
+      "label": "Issued Quote Contractual Value",
+      "name": "quote_contractual_value_total",
+      "source_record": "quote",
+      "time_field": "issued_at",
+      "unit": null
+    },
+    {
+      "aggregate": "sum",
+      "depends_on": [],
+      "description": "Sum of committed contractual value on accepted orders, segmented by currency.",
+      "dimensions": [
+        "currency_code"
+      ],
+      "field": "contractual_value_total",
+      "filters": [
+        {
+          "field": "status",
+          "operator": "equals",
+          "value": "accepted"
+        }
+      ],
+      "formula": null,
+      "grain": "month",
+      "label": "Accepted Order Contractual Value",
+      "name": "accepted_orders_contractual_value",
+      "source_record": "commercial_order",
+      "time_field": "created_at",
+      "unit": null
+    },
+    {
+      "aggregate": "sum",
+      "depends_on": [],
+      "description": "Sum of estimated uncommitted usage value on accepted orders, segmented by currency.",
+      "dimensions": [
+        "currency_code"
+      ],
+      "field": "estimated_usage_value_total",
+      "filters": [
+        {
+          "field": "status",
+          "operator": "equals",
+          "value": "accepted"
+        }
+      ],
+      "formula": null,
+      "grain": "month",
+      "label": "Accepted Order Estimated Usage Value",
+      "name": "accepted_orders_estimated_usage_value",
+      "source_record": "commercial_order",
+      "time_field": "created_at",
+      "unit": null
+    },
+    {
+      "aggregate": "count",
+      "depends_on": [],
+      "description": "Count of approval requests awaiting decision.",
+      "dimensions": [
+        "approval_policy_id"
+      ],
+      "field": null,
+      "filters": [
+        {
+          "field": "status",
+          "operator": "equals",
+          "value": "pending"
+        }
+      ],
+      "formula": null,
+      "grain": "day",
+      "label": "Pending Approvals",
+      "name": "pending_approvals_count",
+      "source_record": "approval_request",
+      "time_field": "requested_at",
+      "unit": null
+    },
+    {
+      "aggregate": "average",
+      "depends_on": [],
+      "description": "Average discretionary discount percentage on issued quotes.",
+      "dimensions": [
+        "currency_code"
+      ],
+      "field": "average_discount_percent",
+      "filters": [
+        {
+          "field": "status",
+          "operator": "equals",
+          "value": "issued"
+        }
+      ],
+      "formula": null,
+      "grain": "month",
+      "label": "Average Issued Quote Discount",
+      "name": "average_issued_quote_discount",
+      "source_record": "quote",
+      "time_field": "issued_at",
+      "unit": "percent"
+    },
+    {
+      "aggregate": "count",
+      "depends_on": [],
+      "description": "Count of persisted deterministic pricing calculations.",
+      "dimensions": [
+        "currency_code",
+        "calculation_status"
+      ],
+      "field": null,
+      "filters": [
+        {
+          "field": "calculation_status",
+          "operator": "equals",
+          "value": "calculated"
+        }
+      ],
+      "formula": null,
+      "grain": "month",
+      "label": "Pricing Calculations",
+      "name": "pricing_calculations_count",
+      "source_record": "pricing_calculation",
+      "time_field": "calculated_at",
+      "unit": null
+    }
+  ],
+  "migrations": [
+    {
+      "description": "Seed common currencies and generic billing units for demonstration.",
+      "name": "seed_currencies_and_billing_units"
+    },
+    {
+      "description": "Seed editable synthetic sales-manager and senior-commercial approval thresholds.",
+      "name": "seed_synthetic_approval_policies"
+    },
+    {
+      "description": "Seed two generic product families with different configurable attribute schemas.",
+      "name": "seed_demo_product_families"
+    },
+    {
+      "description": "Seed reference value sets used by demonstration configuration questions.",
+      "name": "seed_demo_reference_values"
+    },
+    {
+      "description": "Seed demonstration currencies, billing units, pricing models and price book entries.",
+      "name": "seed_demo_price_books"
+    }
+  ],
+  "policies": [
+    {
+      "description": "All records and operations are scoped to the owning organisation.",
+      "name": "organisation_isolation"
+    },
+    {
+      "description": "Customer-specific prices, agreements and confidential details are visible only to authorised roles.",
+      "name": "customer_isolation"
+    },
+    {
+      "description": "Backend operations enforce sales worker, customer, approver and administrator permissions.",
+      "name": "role_based_permissions"
+    },
+    {
+      "description": "Issued quotes retain immutable configuration, pricing, discount, approval and commercial-term snapshots.",
+      "name": "immutable_issued_quote_snapshots"
+    },
+    {
+      "description": "Material changes to an issued quote require a new revision and renewed validation and approval.",
+      "name": "material_change_requires_new_revision"
+    },
+    {
+      "description": "Authoritative commercial prices are calculated only by deterministic flows, never by an LLM.",
+      "name": "deterministic_pricing_only"
+    },
+    {
+      "description": "Customer-facing AI workers may not approve exceptions or record approval decisions.",
+      "name": "no_ai_self_approval"
+    },
+    {
+      "description": "Automatic approval is allowed only when all applicable deterministic commercial checks pass.",
+      "name": "automatic_approval_requires_all_checks"
+    },
+    {
+      "description": "An accepted quote revision can produce at most one commercial order.",
+      "name": "duplicate_order_prevention"
+    },
+    {
+      "description": "Metrics and reports must not aggregate different currencies unless conversion is explicitly performed.",
+      "name": "no_currency_aggregation_without_conversion"
+    },
+    {
+      "description": "Audit records are append-only and protect sensitive commercial operations.",
+      "name": "audit_append_only"
+    },
+    {
+      "description": "Products marked available on request or requiring manual confirmation require manual delivery confirmation before order progression.",
+      "name": "manual_delivery_confirmation_rule"
+    }
+  ],
+  "projections": [
+    {
+      "description": "Native projection for product discovery with family, lifecycle, availability and text filters.",
+      "name": "product_search_view",
+      "record": "product"
+    },
+    {
+      "description": "Native projection for product details with variant summaries and availability.",
+      "name": "product_detail_view",
+      "record": "product"
+    },
+    {
+      "description": "Native projection for active product variants.",
+      "name": "product_variant_summary_view",
+      "record": "product_variant"
+    },
+    {
+      "description": "Native projection of active visible schema attributes ordered by section and display order.",
+      "name": "configuration_question_view",
+      "record": "schema_attribute_association"
+    },
+    {
+      "description": "Native projection of allowed values from reference value sets.",
+      "name": "allowed_attribute_value_view",
+      "record": "reference_value"
+    },
+    {
+      "description": "Native projection of working solutions, lines, validation status and totals.",
+      "name": "solution_summary_view",
+      "record": "solution"
+    },
+    {
+      "description": "Native projection of quote status, value, revision and approval state.",
+      "name": "quote_summary_view",
+      "record": "quote"
+    },
+    {
+      "description": "Native projection of quote lines, configuration and pricing snapshots.",
+      "name": "quote_line_detail_view",
+      "record": "quote_line"
+    },
+    {
+      "description": "Native projection of pending approval requests by policy and quote.",
+      "name": "approval_queue_view",
+      "record": "approval_request"
+    },
+    {
+      "description": "Native projection of accepted orders with committed and estimated values.",
+      "name": "order_summary_view",
+      "record": "commercial_order"
+    },
+    {
+      "description": "Native projection supporting catalogue, pipeline, approval and accepted-order metrics.",
+      "name": "commercial_metrics_view"
+    }
+  ],
+  "provider_requirements": [],
+  "records": [
+    {
+      "description": "Commercial tenant or legal entity that owns catalogue, pricing, customers and commercial settings.",
+      "fields": [
+        {
+          "description": "Primary identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Unique organisation code.",
+          "name": "code",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 64,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Organisation display name.",
+          "name": "name",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 255,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Lifecycle status; expected default active.",
+          "name": "status",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 32,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Creation timestamp.",
+          "name": "created_at",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "datetime"
+        }
+      ],
+      "name": "organisation"
+    },
+    {
+      "description": "Configurable commercial defaults and operational settings for an organisation.",
+      "fields": [
+        {
+          "description": "Primary identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Owning organisation reference.",
+          "name": "organisation_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Setting key.",
+          "name": "setting_key",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 128,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Setting value stored as text and interpreted by deterministic flows.",
+          "name": "setting_value",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 2048,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Optional setting description.",
+          "name": "description",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 1024,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Whether the setting is currently active.",
+          "name": "active",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "boolean"
+        }
+      ],
+      "name": "commercial_setting"
+    },
+    {
+      "description": "Hierarchical product family or category maintained by administrators.",
+      "fields": [
+        {
+          "description": "Primary identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Owning organisation reference.",
+          "name": "organisation_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Optional parent product family reference.",
+          "name": "parent_product_family_id",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Product family code.",
+          "name": "code",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 64,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Product family name.",
+          "name": "name",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 255,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Product family description.",
+          "name": "description",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 2048,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Whether the family is active.",
+          "name": "active",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "boolean"
+        },
+        {
+          "description": "Display ordering.",
+          "name": "sort_order",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "integer"
+        }
+      ],
+      "name": "product_family"
+    },
+    {
+      "description": "Sellable product definition independent of industry-specific attributes.",
+      "fields": [
+        {
+          "description": "Primary identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Owning organisation reference.",
+          "name": "organisation_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Product family reference.",
+          "name": "product_family_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Product code used for search and display.",
+          "name": "code",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 64,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Product name.",
+          "name": "name",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 255,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Product description.",
+          "name": "description",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 4096,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Commercial lifecycle status; expected default draft or active.",
+          "name": "lifecycle_status",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 32,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Generic product type label, such as simple, configurable or service.",
+          "name": "product_type",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 64,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Whether the product is administratively active.",
+          "name": "active",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "boolean"
+        },
+        {
+          "description": "Creation timestamp.",
+          "name": "created_at",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "datetime"
+        }
+      ],
+      "name": "product"
+    },
+    {
+      "description": "Version record for a product definition.",
+      "fields": [
+        {
+          "description": "Primary identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Product reference.",
+          "name": "product_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Version label.",
+          "name": "version_number",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 32,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Version status; expected draft, active or retired.",
+          "name": "status",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 32,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Effective start date.",
+          "name": "effective_from",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "date"
+        },
+        {
+          "description": "Effective end date.",
+          "name": "effective_to",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "date"
+        }
+      ],
+      "name": "product_version"
+    },
+    {
+      "description": "Optional sellable variant of a product.",
+      "fields": [
+        {
+          "description": "Primary identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Parent product reference.",
+          "name": "product_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Variant code.",
+          "name": "code",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 64,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Variant name.",
+          "name": "name",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 255,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Variant status; expected active or inactive.",
+          "name": "status",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 32,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Whether the variant is available for selection.",
+          "name": "active",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "boolean"
+        }
+      ],
+      "name": "product_variant"
+    },
+    {
+      "description": "Association between a product and a reusable attribute definition.",
+      "fields": [
+        {
+          "description": "Primary identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Product reference.",
+          "name": "product_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Attribute definition reference.",
+          "name": "attribute_definition_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Whether the attribute is required for this product.",
+          "name": "required",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "boolean"
+        },
+        {
+          "description": "Display ordering.",
+          "name": "display_order",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "integer"
+        }
+      ],
+      "name": "product_attribute"
+    },
+    {
+      "description": "Generic relationship between products, such as dependency, alternative or add-on.",
+      "fields": [
+        {
+          "description": "Primary identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Source product reference.",
+          "name": "source_product_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Target product reference.",
+          "name": "target_product_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Relationship type, such as dependency, alternative or add_on.",
+          "name": "relationship_type",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 32,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Whether the relationship is active.",
+          "name": "active",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "boolean"
+        }
+      ],
+      "name": "product_relationship"
+    },
+    {
+      "description": "Reference to product knowledge content used by sales workers and administrators.",
+      "fields": [
+        {
+          "description": "Primary identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Product reference.",
+          "name": "product_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Knowledge title.",
+          "name": "title",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 255,
+            "min": "",
+            "min_length": 1,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Knowledge reference URI.",
+          "name": "uri",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 2048,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "url"
+        },
+        {
+          "description": "Reference type label.",
+          "name": "reference_type",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 64,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        }
+      ],
+      "name": "product_knowledge_reference"
+    },
+    {
+      "description": "Administrator-maintained commercial availability and delivery lead time for a product.",
+      "fields": [
+        {
+          "description": "Primary identifier.",
+          "name": "id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": true
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Product reference.",
+          "name": "product_id",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "uuid"
+        },
+        {
+          "description": "Commercial availability status, such as available or available_on_request.",
+          "name": "availability_status",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 64,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "string"
+        },
+        {
+          "description": "Estimated delivery lead time in days.",
+          "name": "estimated_delivery_days",
+          "required": false,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "integer"
+        },
+        {
+          "description": "Whether manual delivery confirmation is required before order progression.",
+          "name": "manual_confirmation_required",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "boolean"
+        },
+        {
+          "description": "Whether the availability record is active.",
+          "name": "active",
+          "required": true,
+          "rules": {
+            "after": "",
+            "before": "",
+            "max": "",
+            "max_length": 0,
+            "min": "",
+            "min_length": 0,
+            "pattern": "",
+            "precision": 0,
+            "scale": 0,
+            "unique": false
+          },
+          "sensitive": false,
+          "type_name": "boolean"
+        }
+      ],
+      "name": "commercial_availability"
+    }
+  ],
+  "relationships": [
+    {
+      "description": "Organisation owns product families.",
+      "from": "organisation",
+      "name": "organisation_has_product_families",
+      "to": "product_family"
+    },
+    {
+      "description": "Product family contains products.",
+      "from": "product_family",
+      "name": "product_family_has_products",
+      "to": "product"
+    },
+    {
+      "description": "Product has versions.",
+      "from": "product",
+      "name": "product_has_versions",
+      "to": "product_version"
+    },
+    {
+      "description": "Product has optional variants.",
+      "from": "product",
+      "name": "product_has_variants",
+      "to": "product_variant"
+    },
+    {
+      "description": "Product has attribute associations.",
+      "from": "product",
+      "name": "product_has_attributes",
+      "to": "product_attribute"
+    },
+    {
+      "description": "Product has related products.",
+      "from": "product",
+      "name": "product_has_relationships",
+      "to": "product_relationship"
+    },
+    {
+      "description": "Product has knowledge references.",
+      "from": "product",
+      "name": "product_has_knowledge_references",
+      "to": "product_knowledge_reference"
+    },
+    {
+      "description": "Product has commercial availability details.",
+      "from": "product",
+      "name": "product_has_commercial_availability",
+      "to": "commercial_availability"
+    }
+  ],
+  "summary": "Generic, extensible commercial CPQ System of Record with data-driven catalogue, configuration schemas, working solutions, versioned pricing, customer agreements, immutable quote snapshots, approvals, orders and native projections and metrics."
+}

@@ -130,6 +130,7 @@ pub(super) fn complete<Llm: LlmCapability>(
             "capability_requirements":super::super::generation_requirements::schema()
         }
     }));
+    let mut deferred = BTreeMap::new();
     let generator = repair::BatchGenerator {
         llm,
         config,
@@ -137,9 +138,10 @@ pub(super) fn complete<Llm: LlmCapability>(
         common_context: &common_context,
         schema: &schema,
         initial_errors: &errors,
+        defer_unavailable: super::super::defers_unsupported_operations(prompt),
     };
     for (batch_index, batch) in pending.chunks(MAX_BATCH_ITEMS).enumerate() {
-        let items = generator.complete(batch).map_err(|error| {
+        let batch_result = generator.complete(batch).map_err(|error| {
             if super::super::generation_requirements::is_requirement(&error) {
                 return error;
             }
@@ -148,7 +150,8 @@ pub(super) fn complete<Llm: LlmCapability>(
                 batch_index + 1
             )
         })?;
-        for endpoint in items {
+        deferred.extend(batch_result.deferred);
+        for endpoint in batch_result.items {
             let id = endpoint["id"]
                 .as_str()
                 .ok_or("Missing completed endpoint id")?;
@@ -158,14 +161,25 @@ pub(super) fn complete<Llm: LlmCapability>(
     let mut result = staged;
     let items = inferred
         .iter()
+        .filter(|endpoint| !deferred.contains_key(&endpoint.id))
         .map(|endpoint| {
             completed
                 .remove(&endpoint.id)
                 .ok_or_else(|| format!("Missing completed endpoint {}", endpoint.id))
         })
         .collect::<Result<Vec<_>, _>>()?;
-    result["agent_endpoints"]["enabled"] = serde_json::json!(true);
+    result["agent_endpoints"]["enabled"] = serde_json::json!(!items.is_empty());
+    if let Some(ids) = result["agent_endpoints"]
+        .get_mut("ids")
+        .and_then(Value::as_array_mut)
+    {
+        ids.retain(|id| !id.as_str().is_some_and(|id| deferred.contains_key(id)));
+    }
     result["agent_endpoints"]["items"] = Value::Array(items);
+    if !deferred.is_empty() {
+        result["agent_endpoints"]["infer_from_actions"] = serde_json::json!(false);
+        result["deferred_operations"] = Value::Array(deferred.into_values().collect());
+    }
     normalize_answers_json_for_validation(&mut result);
     if let Some(draft) = draft {
         validate_generated_answers_preserving_design(&result, draft)?;

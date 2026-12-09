@@ -204,6 +204,88 @@ fn projected_schema(
     )
 }
 
+// Predicate operands do not populate a record. Optional query inputs are
+// allowed to filter required fields; mutation value validation stays strict.
+fn validate_query_filter(
+    values: &Map<String, Value>,
+    fields: &[Value],
+    inputs: &[OperationInput],
+) -> Result<(), String> {
+    let predicate_fields = fields
+        .iter()
+        .map(|f| {
+            let mut f = f.clone();
+            f["required"] = json!(false);
+            f
+        })
+        .collect::<Vec<_>>();
+    validate_values(values, &predicate_fields, inputs, None)
+}
+
+fn optional_query_predicates(contract: &OperationContract) -> Map<String, Value> {
+    contract
+        .filter
+        .iter()
+        .filter(|(_, value)| {
+            value
+                .as_str()
+                .and_then(|v| v.strip_prefix("$input."))
+                .is_some_and(|name| {
+                    contract
+                        .inputs
+                        .iter()
+                        .any(|i| i.name == name && (!i.required || i.nullable == Some(true)))
+                })
+        })
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect()
+}
+
+fn optional_query_steps(
+    contract: &OperationContract,
+    projection: &BTreeMap<String, String>,
+    optional: &Map<String, Value>,
+) -> Vec<Value> {
+    let fixed = contract
+        .filter
+        .iter()
+        .filter(|(key, _)| !optional.contains_key(*key))
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect::<Map<_, _>>();
+    let clauses = optional
+        .iter()
+        .map(|(field, input)| {
+            let path = input.as_str().unwrap().strip_prefix("$input.").unwrap();
+            let input = json!({"$calc":"get","args":["$input",path,null]});
+            json!({"$calc":"or","args":[
+                {"$calc":"eq","args":[input.clone(),null]},
+                {"$calc":"eq","args":[{"$calc":"get","args":["$item",field,null]},input]}
+            ]})
+        })
+        .collect::<Vec<_>>();
+    let limit = json!({"$calc":"coalesce","args":[{"$calc":"get","args":["$input","limit",null]},{"$calc":"count","args":["$steps.filtered.value"]}]});
+    let offset = json!({"$calc":"get","args":["$input","offset",0]});
+    let page = json!({"$calc":"filter","args":["$steps.filtered.value",{"$calc":"and","args":[
+        {"$calc":"gte","args":["$index",offset.clone()]},
+        {"$calc":"lt","args":["$index",{"$calc":"add","args":[offset.clone(),limit.clone()]}]}
+    ]}]});
+    let projected = projection
+        .iter()
+        .map(|(name, field)| {
+            (
+                name.clone(),
+                json!({"$calc":"get","args":["$item",field,null]}),
+            )
+        })
+        .collect::<Map<_, _>>();
+    vec![
+        json!({"op":"query","as":"source","entity":contract.record,"collection":contract.collection,"where":fixed}),
+        json!({"op":"calculate","as":"filtered","value":{"$calc":"filter","args":["$steps.source.items",{"$calc":"and","args":clauses}]}}),
+        json!({"op":"calculate","as":"page","value":{"items":{"$calc":"map","args":[page,projected]},
+            "limit":limit,"offset":offset,"total":{"$calc":"count","args":["$steps.filtered.value"]}}}),
+    ]
+}
+
 fn expression_type(
     value: &Value,
     inputs: &[OperationInput],
@@ -496,7 +578,11 @@ pub fn compile_operation_endpoint(endpoint: &Value, records: &Value) -> Result<V
         }
         schema_type(&input.type_name)?;
     }
-    validate_values(&contract.filter, fs, &contract.inputs, None)?;
+    if contract.kind == OperationKind::Query {
+        validate_query_filter(&contract.filter, fs, &contract.inputs)?;
+    } else {
+        validate_values(&contract.filter, fs, &contract.inputs, None)?;
+    }
     if contract.kind != OperationKind::Query && contract.kind != OperationKind::Create {
         require_unique_filter(&contract.filter, fs)?;
     }
@@ -541,14 +627,24 @@ pub fn compile_operation_endpoint(endpoint: &Value, records: &Value) -> Result<V
                     .to_string(),
             );
         }
-        steps.push(json!({"op":"query","as":"page","entity":contract.record,"collection":contract.collection,"where":contract.filter,"select":selection,"project":projection,"limit":"$input.limit","offset":"$input.offset"}));
+        let optional = optional_query_predicates(&contract);
+        if optional.is_empty() {
+            steps.push(json!({"op":"query","as":"page","entity":contract.record,"collection":contract.collection,"where":contract.filter,"select":selection,"project":projection,"limit":"$input.limit","offset":"$input.offset"}));
+        } else {
+            steps.extend(optional_query_steps(&contract, &projection, &optional));
+        }
         for (name, kind) in [
             ("items", "array"),
             ("limit", "integer"),
             ("offset", "integer"),
             ("total", "integer"),
         ] {
-            returns.insert(name.to_string(), json!(format!("$steps.page.{name}")));
+            let source = if optional.is_empty() {
+                "$steps.page"
+            } else {
+                "$steps.page.value"
+            };
+            returns.insert(name.to_string(), json!(format!("{source}.{name}")));
             outputs.push(json!({"name":name,"type":kind}));
         }
         output_schema = json!({"type":"object","required":["items","limit","offset","total"],"additionalProperties":false,"properties":{
@@ -691,6 +787,11 @@ pub fn compile_operation_endpoint(endpoint: &Value, records: &Value) -> Result<V
     let mut input_properties = Map::new();
     for input in &contract.inputs {
         let mut schema = schema_type(&input.type_name)?;
+        if contract.kind == OperationKind::Query
+            && matches!(input.name.as_str(), "limit" | "offset")
+        {
+            schema["minimum"] = json!(0);
+        }
         let implicit = contract.kind == OperationKind::Create
             && fs.iter().any(|f| {
                 f["name"] == input.name && f.get("required").and_then(Value::as_bool) != Some(true)
@@ -876,5 +977,45 @@ mod tests {
         );
         endpoint["operation"]["inputs"][0]["required"] = json!(false);
         assert!(compile_operation_endpoint(&endpoint, &records).is_err());
+    }
+}
+
+#[cfg(test)]
+mod optional_filter_tests {
+    use super::*;
+    #[test]
+    fn optional_query_predicates_do_not_inherit_mutation_requiredness() {
+        let records = json!([{"name":"product","fields":[{"name":"id","type":"uuid","required":true,"rules":{"unique":true}},{"name":"code","type":"string","required":true}]}]);
+        let proposal = json!({"id":"search_products","operation":{"kind":"query","record":"product","collection":"products",
+            "inputs":[{"name":"code","type":"string","required":false},{"name":"limit","type":"integer","required":true},{"name":"offset","type":"integer","required":true}],"where":{"code":"$input.code"}}});
+        let result = compile_operation_endpoint(&proposal, &records).unwrap();
+        assert_eq!(
+            result["inputs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|v| v["name"] == "code")
+                .unwrap()["required"],
+            false
+        );
+        assert_eq!(
+            result["execution"]["return"]["total"],
+            "$steps.page.value.total"
+        );
+        assert_eq!(result["execution"]["steps"][1]["where"], json!({}));
+        assert_eq!(
+            result["execution"]["input_schema"]["properties"]["limit"]["minimum"],
+            0
+        );
+        assert_eq!(records[0]["fields"][1]["required"], true);
+        let mut write = proposal.clone();
+        write["operation"]["kind"] = json!("create");
+        write["operation"]["where"] = json!({});
+        write["operation"]["values"] = json!({"id":"$generated.uuid","code":"$input.code"});
+        assert!(
+            compile_operation_endpoint(&write, &records)
+                .unwrap_err()
+                .contains("required record field cannot depend on an optional input")
+        );
     }
 }

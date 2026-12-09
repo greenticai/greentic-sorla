@@ -106,6 +106,7 @@ fn generic_answers(record: &str, label: &str) -> Value {
     items.push(endpoint("filter",json!({"kind":"query","record":record,"collection":"entries","inputs":query_inputs,"select":["id","code",label],"where":{"scope_id":"$input.scope_id","code":"$input.code"}})));
     items.push(endpoint("aliased_read",json!({"kind":"get","record":record,"collection":"entries","inputs":lookup_inputs,"where":predicate,"select":["id",label],"aliases":{"row_key":"id","display_text":label}})));
     items.push(endpoint("aliased_page",json!({"kind":"query","record":record,"collection":"entries","inputs":[input("scope_id","uuid",true),input("limit","integer",false),input("offset","integer",false)],"where":{"scope_id":"$input.scope_id"},"select":["id",label],"aliases":{"row_key":"id","display_text":label}})));
+    items.push(endpoint("optional_filter",json!({"kind":"query","record":record,"collection":"entries","inputs":[input("scope_id","uuid",true),json!({"name":"code","type":"string","required":false,"nullable":true}),input("active","boolean",false),input("limit","integer",true),input("offset","integer",true)],"select":["id","code",label],"where":{"scope_id":"$input.scope_id","code":"$input.code","active":"$input.active"}})));
     for item in &mut items {
         *item = greentic_sorla_pack::operation_contract::compile_operation_endpoint(item, &records)
             .unwrap();
@@ -222,6 +223,26 @@ fn generic_operations_execute_without_action_or_record_name_heuristics() {
         );
         assert_eq!(empty["items"], json!([]));
         assert_eq!(empty["total"], 0);
+        for (filter, total) in [
+            (json!({}), 2),
+            (json!({"code":null}), 2),
+            (json!({"code":"A"}), 1),
+            (json!({"active":false}), 1),
+            (json!({"code":"A","active":false}), 0),
+            (json!({"code":"missing"}), 0),
+        ] {
+            let mut input = json!({"scope_id":SCOPE,"limit":1,"offset":0});
+            input
+                .as_object_mut()
+                .unwrap()
+                .extend(filter.as_object().unwrap().clone());
+            let result = invoke(&runtime, "optional_filter", input);
+            assert_eq!(result["total"], total);
+            assert_eq!(
+                result["items"].as_array().unwrap().len(),
+                (total as usize).min(1)
+            );
+        }
         for action in ["amend", "fetch"] {
             assert!(runtime.invoke(invocation("tenant-a",action,action,json!({"scope_id":SCOPE,"id":"33333333-3333-4333-8333-333333333333",label:"Missing"}))).is_err());
         }
@@ -372,7 +393,10 @@ fn supplied_catalogue_batch_executes_persisted_reads_writes_and_nested_variants(
 #[test]
 fn compiled_internal_validation_preserves_typed_values_and_returns_real_failures() {
     let mut answers = generic_answers("item", "label");
-    answers["actions"].as_array_mut().unwrap().push(json!({"name":"check_value"}));
+    answers["actions"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"name":"check_value"}));
     answers["agent_endpoints"]["items"].as_array_mut().unwrap().push(json!({
         "id":"check_value", "title":"Check a typed value", "intent":"Evaluate supplied value constraints internally",
         "backing":{"actions":["check_value"]},"risk":"low","approval":"none",
@@ -385,10 +409,13 @@ fn compiled_internal_validation_preserves_typed_values_and_returns_real_failures
     }));
     let gateway = compile(answers);
     let (runtime, _) = runtime(&gateway);
-    assert_eq!(invoke(&runtime,"check_value",json!({"value":1.5}))["valid"],true);
-    for value in [json!(-1),json!(11),json!(1.3)] {
-        let result=invoke(&runtime,"check_value",json!({"value":value}));
-        assert_eq!(result["valid"],false);
+    assert_eq!(
+        invoke(&runtime, "check_value", json!({"value":1.5}))["valid"],
+        true
+    );
+    for value in [json!(-1), json!(11), json!(1.3)] {
+        let result = invoke(&runtime, "check_value", json!({"value":value}));
+        assert_eq!(result["valid"], false);
         assert!(!result["errors"].as_array().unwrap().is_empty());
     }
 }
